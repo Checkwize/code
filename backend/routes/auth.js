@@ -1,0 +1,283 @@
+import express from 'express';
+import jwt from 'jsonwebtoken';
+import User from '../models/User.js';
+import { authenticateToken, requireSuperAdmin, requireAdmin } from '../middleware/auth.js';
+
+const router = express.Router();
+
+const generateToken = (userId) => jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: '24h' });
+
+router.post('/register', async (req, res) => {
+  try {
+    const { username, email, password, firstName, lastName } = req.body;
+
+    const byEmail = await User.findOne({ email });
+    const byUsername = await User.findOne({ username });
+    if (byEmail || byUsername) {
+      return res.status(400).json({ message: 'User with this email or username already exists' });
+    }
+
+    const user = new User({ username, email, password, firstName, lastName });
+    await user.save();
+    const token = generateToken(user.data._id);
+
+    res.status(201).json({ message: 'User registered successfully', token, user: user.toJSON() });
+  } catch (error) {
+    console.error('Registration error:', error);
+    res.status(500).json({ message: 'Registration failed' });
+  }
+});
+
+router.post('/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    const user = await User.findOne({ email });
+    if (!user) return res.status(401).json({ message: 'Invalid credentials' });
+    if (!user.isActive) return res.status(401).json({ message: 'Account is deactivated' });
+
+    const isPasswordValid = await user.comparePassword(password);
+    if (!isPasswordValid) return res.status(401).json({ message: 'Invalid credentials' });
+
+    // Enforce 2FA for admins
+    if (user.role === 'admin' && user.requires2FA) {
+      if (!user.twoFactorEnabled) {
+        const tempToken = jwt.sign({ userId: user._id, twofa: true }, process.env.JWT_SECRET, { expiresIn: '10m' });
+        return res.status(200).json({
+          message: '2FA setup required',
+          requires2FASetup: true,
+          userId: user._id,
+          user: user.toJSON(),
+          tempToken
+        });
+      }
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      const last2FA = user.last2FAVerification && typeof user.last2FAVerification.toDate === 'function'
+        ? user.last2FAVerification.toDate()
+        : user.last2FAVerification;
+      if (!last2FA || last2FA < thirtyDaysAgo) {
+        const tempToken = jwt.sign({ userId: user._id, twofa: true }, process.env.JWT_SECRET, { expiresIn: '10m' });
+        return res.status(200).json({
+          message: '2FA verification required',
+          requires2FAVerification: true,
+          userId: user._id,
+          user: user.toJSON(),
+          tempToken
+        });
+      }
+    }
+
+    const updated = await User.updateById(user._id, { lastLogin: new Date() });
+    const token = generateToken(user._id);
+    res.json({ message: 'Login successful', token, user: updated.toJSON() });
+  } catch (error) {
+    console.error('Login error:', error);
+    res.status(500).json({ message: 'Login failed' });
+  }
+});
+
+router.post('/google', async (req, res) => {
+  try {
+    const { email, googleId, firstName, lastName, username } = req.body;
+    if (!email || !googleId) return res.status(400).json({ message: 'Missing Google credentials' });
+
+    let user = await User.findOne({ email });
+    if (!user) {
+      const newUser = new User({ email, username, firstName, lastName, authProvider: 'google', googleId });
+      await newUser.save();
+      user = await User.findById(newUser.data._id);
+    } else if (!user.googleId) {
+      user = await User.updateById(user._id, { googleId, authProvider: user.authProvider || 'local' });
+    }
+
+    if (!user.isActive) return res.status(401).json({ message: 'Account is deactivated' });
+
+    // Check if 2FA is required for admin users
+    if (user.role === 'admin' && user.requires2FA) {
+      if (!user.twoFactorEnabled) {
+        const tempToken = jwt.sign({ userId: user._id, twofa: true }, process.env.JWT_SECRET, { expiresIn: '10m' });
+        return res.status(200).json({
+          message: '2FA setup required',
+          requires2FASetup: true,
+          userId: user._id,
+          user: user.toJSON(),
+          tempToken
+        });
+      }
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      const last2FA = user.last2FAVerification && typeof user.last2FAVerification.toDate === 'function'
+        ? user.last2FAVerification.toDate()
+        : user.last2FAVerification;
+      if (!last2FA || last2FA < thirtyDaysAgo) {
+        const tempToken = jwt.sign({ userId: user._id, twofa: true }, process.env.JWT_SECRET, { expiresIn: '10m' });
+        return res.status(200).json({
+          message: '2FA verification required',
+          requires2FAVerification: true,
+          userId: user._id,
+          user: user.toJSON(),
+          tempToken
+        });
+      }
+    }
+
+    user = await User.updateById(user._id, { lastLogin: new Date() });
+    const token = generateToken(user._id);
+    res.json({ message: 'Google auth successful', token, user: user.toJSON() });
+  } catch (error) {
+    console.error('Google auth error:', error);
+    res.status(500).json({ message: 'Google authentication failed' });
+  }
+});
+
+router.get('/profile', authenticateToken, async (req, res) => {
+  try {
+    res.json({ user: req.user.toJSON() });
+  } catch (error) {
+    console.error('Profile error:', error);
+    res.status(500).json({ message: 'Failed to get profile' });
+  }
+});
+
+router.put('/profile', authenticateToken, async (req, res) => {
+  try {
+    const { username, firstName, lastName, email } = req.body;
+    const current = await User.findById(req.user._id);
+
+    if (username && username !== current.username) {
+      const existingUser = await User.findOne({ username });
+      if (existingUser) return res.status(400).json({ message: 'Username already exists' });
+    }
+    if (email && email !== current.email) {
+      const existingUser = await User.findOne({ email });
+      if (existingUser) return res.status(400).json({ message: 'Email already exists' });
+    }
+
+    const updated = await User.updateById(current._id, {
+      ...(username ? { username } : {}),
+      ...(firstName ? { firstName } : {}),
+      ...(lastName ? { lastName } : {}),
+      ...(email ? { email } : {}),
+    });
+
+    res.json({ message: 'Profile updated successfully', user: updated.toJSON() });
+  } catch (error) {
+    console.error('Profile update error:', error);
+    res.status(500).json({ message: 'Failed to update profile' });
+  }
+});
+
+router.put('/change-password', authenticateToken, async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    const current = await User.findById(req.user._id);
+
+    if (current.googleId || current.authProvider === 'google') {
+      return res.status(400).json({ message: 'Password cannot be changed for Google accounts. Please change your password through your Google Account settings.' });
+    }
+    if (!currentPassword || !newPassword) return res.status(400).json({ message: 'Current password and new password are required' });
+    if (newPassword.length < 6) return res.status(400).json({ message: 'New password must be at least 6 characters long' });
+
+    const isCurrentPasswordValid = await current.comparePassword(currentPassword);
+    if (!isCurrentPasswordValid) return res.status(400).json({ message: 'Current password is incorrect' });
+
+    await User.updateById(current._id, { password: newPassword });
+    res.json({ message: 'Password changed successfully' });
+  } catch (error) {
+    console.error('Password change error:', error);
+    res.status(500).json({ message: 'Failed to change password' });
+  }
+});
+
+router.get('/users', authenticateToken, requireAdmin, async (req, res) => {
+  try {
+    const users = await User.find({});
+    res.json({ users: users.map((u) => ({ ...u.toJSON() })) });
+  } catch (error) {
+    console.error('Get users error:', error);
+    res.status(500).json({ message: 'Failed to get users' });
+  }
+});
+
+router.post('/create-admin', authenticateToken, requireSuperAdmin, async (req, res) => {
+  try {
+    const { username, email, password, firstName, lastName } = req.body;
+
+    if (!username || !email || !password || !firstName || !lastName) {
+      return res.status(400).json({ message: 'username, password, firstName, lastName and email are required' });
+    }
+
+    const byEmail = await User.findOne({ email });
+    const byUsername = await User.findOne({ username });
+    if (byEmail || byUsername) return res.status(400).json({ message: 'User with this email or username already exists' });
+
+    const adminUser = new User({
+      username,
+      email,
+      password,
+      firstName,
+      lastName,
+      role: 'admin',
+      requires2FA: true,
+      twoFactorEnabled: false,
+    });
+    await adminUser.save();
+
+    res.status(201).json({ message: 'Admin user created successfully', user: adminUser.toJSON() });
+  } catch (error) {
+    console.error('Create admin error:', error);
+    res.status(500).json({ message: 'Failed to create admin user' });
+  }
+});
+
+router.put('/users/:userId/role', authenticateToken, requireSuperAdmin, async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const { role } = req.body;
+    if (!['user', 'admin', 'super_admin'].includes(role)) return res.status(400).json({ message: 'Invalid role' });
+
+    const user = await User.findById(userId);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    const updated = await User.updateById(user._id, { role });
+    res.json({ message: 'User role updated successfully', user: updated.toJSON() });
+  } catch (error) {
+    console.error('Update role error:', error);
+    res.status(500).json({ message: 'Failed to update user role' });
+  }
+});
+
+router.put('/users/:userId/status', authenticateToken, requireAdmin, async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const { isActive } = req.body;
+
+    const user = await User.findById(userId);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    if (req.user.role === 'admin' && user.role === 'super_admin') return res.status(403).json({ message: 'Cannot modify super admin status' });
+
+    const updated = await User.updateById(user._id, { isActive });
+    res.json({ message: `User ${isActive ? 'activated' : 'deactivated'} successfully`, user: updated.toJSON() });
+  } catch (error) {
+    console.error('Update status error:', error);
+    res.status(500).json({ message: 'Failed to update user status' });
+  }
+});
+
+router.delete('/users/:userId', authenticateToken, requireSuperAdmin, async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const user = await User.findById(userId);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    if (req.user._id.toString() === userId) return res.status(403).json({ message: 'Cannot delete your own account' });
+    if (user.role === 'super_admin' && req.user._id.toString() !== userId) return res.status(403).json({ message: 'Cannot delete other super admin accounts' });
+
+    await User.findByIdAndDelete(userId);
+    res.json({ message: 'User deleted successfully', deletedUser: { id: userId, email: user.email, username: user.username, role: user.role } });
+  } catch (error) {
+    console.error('Delete user error:', error);
+    res.status(500).json({ message: 'Failed to delete user' });
+  }
+});
+
+export default router;
