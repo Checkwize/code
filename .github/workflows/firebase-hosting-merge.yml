@@ -14,7 +14,7 @@ jobs:
 
       - run: |
           cd frontend
-          npm ci
+          npm install
           npm run build
 
       - uses: FirebaseExtended/action-hosting-deploy@v0
@@ -23,3 +23,4 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_HIRESHIELD_APP_E9BBD }}
           channelId: live
           projectId: hireshield-app-e9bbd
+          entryPoint: frontend
