@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -17,6 +17,7 @@ const LoginPage = () => {
   const [show2FASetup, setShow2FASetup] = useState(false);
   const [show2FAVerification, setShow2FAVerification] = useState(false);
   const [pendingUser, setPendingUser] = useState(null);
+  const [showPassword, setShowPassword] = useState(false);
   const { login, googleSignIn } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -24,6 +25,18 @@ const LoginPage = () => {
   const _from = location.state?.from?.pathname || '/dashboard';
 
   const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+
+  // Reset 2FA states when component mounts or location changes
+  useEffect(() => {
+    // Clear any pending 2FA tokens when navigating to login
+    if (location.pathname === '/login') {
+      window.pendingTwoFAToken = null;
+      setShow2FASetup(false);
+      setShow2FAVerification(false);
+      setPendingUser(null);
+      setLoading(false);
+    }
+  }, [location.pathname]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -112,16 +125,42 @@ const LoginPage = () => {
 
   const handle2FASetupComplete = () => {
     setShow2FASetup(false);
+    const user = pendingUser;
     setPendingUser(null);
-    // Redirect to admin dashboard
-    navigate('/admin');
+    // Redirect based on user role
+    if (user?.role === 'super_admin') {
+      navigate('/superadmin');
+    } else if (user?.role === 'admin') {
+      navigate('/admin');
+    } else {
+      navigate('/dashboard');
+    }
   };
 
   const handle2FAVerificationComplete = () => {
     setShow2FAVerification(false);
+    const user = pendingUser;
     setPendingUser(null);
-    // Redirect to admin dashboard
-    navigate('/admin');
+    // Redirect based on user role
+    if (user?.role === 'super_admin') {
+      navigate('/superadmin');
+    } else if (user?.role === 'admin') {
+      navigate('/admin');
+    } else {
+      navigate('/dashboard');
+    }
+  };
+
+  const handle2FABackToLogin = () => {
+    console.log('Back to login clicked - resetting 2FA states');
+    // Reset all 2FA states
+    setShow2FASetup(false);
+    setShow2FAVerification(false);
+    setPendingUser(null);
+    setLoading(false);
+    // Clear any pending tokens
+    window.pendingTwoFAToken = null;
+    console.log('2FA states reset, should show login form now');
   };
 
   // Show 2FA setup if required
@@ -130,6 +169,7 @@ const LoginPage = () => {
       <TwoFactorSetup 
         userId={pendingUser._id} 
         onSetupComplete={handle2FASetupComplete}
+        onBackToLogin={handle2FABackToLogin}
       />
     );
   }
@@ -140,6 +180,7 @@ const LoginPage = () => {
       <TwoFactorVerification 
         userId={pendingUser._id} 
         onVerificationComplete={handle2FAVerificationComplete}
+        onBackToLogin={handle2FABackToLogin}
       />
     );
   }
@@ -181,15 +222,37 @@ const LoginPage = () => {
           </div>
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">{t('password')}</label>
-            <input 
-              type="password" 
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              required
-              className="w-full rounded-xl border-2 border-gray-200 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-200 bg-white/80 backdrop-blur-sm" 
-              placeholder={t('enterPassword')} 
-            />
+            <div className="relative">
+              <input 
+                type={showPassword ? 'text' : 'password'} 
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                required
+                className="w-full rounded-xl border-2 border-gray-200 px-4 py-3 pr-12 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-200 bg-white/80 backdrop-blur-sm" 
+                placeholder={t('enterPassword')} 
+              />
+              <button
+                type="button"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                onClick={() => setShowPassword(v => !v)}
+                className="absolute inset-y-0 right-3 my-auto h-8 w-8 flex items-center justify-center text-gray-500 hover:text-gray-700"
+              >
+                {showPassword ? (
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
+                    <path d="M3 3l18 18" />
+                    <path d="M10.58 10.58a3 3 0 104.24 4.24" />
+                    <path d="M9.88 5.07A10.94 10.94 0 0112 5c7 0 10 7 10 7a18.51 18.51 0 01-3.17 4.65" />
+                    <path d="M6.1 6.1A18.5 18.5 0 002 12s3 7 10 7a10.94 10.94 0 004.93-1.12" />
+                  </svg>
+                ) : (
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
+                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                )}
+              </button>
+            </div>
           </div>
           <button 
             type="submit" 

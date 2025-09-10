@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useMemo, useState, useEffect, useRef } from 'react'
 import { storage, db, auth } from '../firebase'
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage'
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
@@ -7,6 +7,11 @@ import toast from 'react-hot-toast'
 import { signInAnonymously } from 'firebase/auth'
 
 const SERVICES = {
+  'all-services': {
+    label: 'All Services',
+    description: 'Submit all required documents and information for comprehensive verification in one go.',
+    isAllServices: true,
+  },
   address: {
     label: 'Address Verification',
     description: 'Upload proof of address documents.',
@@ -35,13 +40,6 @@ const SERVICES = {
     documents: [
       { key: 'certificates', label: 'Education Certificates (Degree/Diploma/etc.)', multiple: true },
       { key: 'tenthMarks', label: '10th Marks Sheet', multiple: false },
-    ],
-  },
-  references: {
-    label: 'References Verification',
-    description: 'Provide references details and any supporting documents.',
-    extraFields: [
-      { key: 'numReferences', type: 'number', label: 'Number of references (colleagues/friends)', min: 1, max: 10 },
     ],
   },
   cv: {
@@ -81,13 +79,13 @@ const SERVICES = {
 
 const FileInput = ({ id, label, multiple, onChange }) => (
   <div>
-    <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor={id}>{label}</label>
+    <label className="block text-sm font-medium text-gray-300 mb-2" htmlFor={id}>{label}</label>
     <input
       id={id}
       type="file"
       multiple={!!multiple}
       onChange={(e) => onChange(multiple ? Array.from(e.target.files || []) : e.target.files?.[0] || null)}
-      className="block w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-cyan-50 file:text-cyan-700 hover:file:bg-cyan-100"
+      className="block w-full text-sm text-gray-300 bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-3 py-2 file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-emerald-500/20 file:text-emerald-300 hover:file:bg-emerald-500/30 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
     />
   </div>
 )
@@ -98,11 +96,38 @@ const ServiceRequestForm = () => {
   const [notes, setNotes] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [formState, setFormState] = useState({})
+  const [numReferences, setNumReferences] = useState(1)
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false)
+  const dropdownRef = useRef(null)
 
   const current = useMemo(() => SERVICES[serviceKey], [serviceKey])
 
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsDropdownOpen(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [])
+
   const handleDocumentChange = (docKey, value) => {
     setFormState((prev) => ({ ...prev, [docKey]: value }))
+  }
+
+  const handleAllServicesDocumentChange = (serviceKey, docKey, value) => {
+    setFormState((prev) => ({
+      ...prev,
+      [serviceKey]: {
+        ...prev[serviceKey],
+        [docKey]: value
+      }
+    }))
   }
 
   const addEmployment = () => {
@@ -122,6 +147,83 @@ const ServiceRequestForm = () => {
       const list = [...(prev.employments || [])]
       list.splice(index, 1)
       return { ...prev, employments: list }
+    })
+  }
+
+  const addAllServicesEmployment = () => {
+    setFormState((prev) => ({
+      ...prev,
+      employment: {
+        ...prev.employment,
+        employments: [...(prev.employment?.employments || []), {}]
+      }
+    }))
+  }
+
+  const updateAllServicesEmployment = (index, fieldKey, value) => {
+    setFormState((prev) => {
+      const list = [...(prev.employment?.employments || [])]
+      list[index] = { ...(list[index] || {}), [fieldKey]: value }
+      return {
+        ...prev,
+        employment: {
+          ...prev.employment,
+          employments: list
+        }
+      }
+    })
+  }
+
+  const removeAllServicesEmployment = (index) => {
+    setFormState((prev) => {
+      const list = [...(prev.employment?.employments || [])]
+      list.splice(index, 1)
+      return {
+        ...prev,
+        employment: {
+          ...prev.employment,
+          employments: list
+        }
+      }
+    })
+  }
+
+
+  const addAllServicesReferenceName = (serviceKey) => {
+    setFormState((prev) => ({
+      ...prev,
+      [serviceKey]: {
+        ...prev[serviceKey],
+        referenceNames: [...(prev[serviceKey]?.referenceNames || ['']), '']
+      }
+    }))
+  }
+
+  const updateAllServicesReferenceName = (serviceKey, index, value) => {
+    setFormState((prev) => {
+      const newNames = [...(prev[serviceKey]?.referenceNames || [])]
+      newNames[index] = value
+      return {
+        ...prev,
+        [serviceKey]: {
+          ...prev[serviceKey],
+          referenceNames: newNames
+        }
+      }
+    })
+  }
+
+  const removeAllServicesReferenceName = (serviceKey, index) => {
+    setFormState((prev) => {
+      const newNames = [...(prev[serviceKey]?.referenceNames || [])]
+      newNames.splice(index, 1)
+      return {
+        ...prev,
+        [serviceKey]: {
+          ...prev[serviceKey],
+          referenceNames: newNames
+        }
+      }
     })
   }
 
@@ -163,7 +265,160 @@ const ServiceRequestForm = () => {
       }
 
       const uid = resolveUserId()
-      const basePath = `users/${uid}/${serviceKey}/${Date.now()}`
+      const timestamp = Date.now()
+
+      if (serviceKey === 'all-services') {
+        // Handle all services submission
+        const basePath = `users/${uid}/all-services/${timestamp}`
+        const requests = []
+        
+        // Define all services for comprehensive submission
+        const allServices = {
+          address: {
+            documents: [
+              { key: 'aadhaar', label: 'Aadhaar Card', multiple: false },
+              { key: 'passport', label: 'Passport', multiple: false },
+              { key: 'rentalAgreement', label: 'Rental Agreement', multiple: false },
+            ],
+          },
+          employment: {
+            repeatableGroup: {
+              key: 'employments',
+              fields: [
+                { key: 'payslips', label: 'Last 3 Months Payslips', multiple: true },
+                { key: 'appointmentLetter', label: 'Appointment Letter', multiple: false },
+                { key: 'relievingLetter', label: 'Relieving Letter', multiple: false },
+              ],
+            },
+          },
+          education: {
+            documents: [
+              { key: 'certificates', label: 'Education Certificates (Degree/Diploma/etc.)', multiple: true },
+              { key: 'tenthMarks', label: '10th Marks Sheet', multiple: false },
+            ],
+          },
+          cv: {
+            documents: [
+              { key: 'cvDocument', label: 'Detailed CV', multiple: false },
+            ],
+          },
+          id: {
+            documents: [
+              { key: 'govtId', label: 'Govt ID (driver license/etc.)', multiple: false },
+              { key: 'voterId', label: 'Voter ID', multiple: false },
+              { key: 'aadhaar', label: 'Aadhaar Card', multiple: false },
+              { key: 'passport', label: 'Passport', multiple: false },
+              { key: 'tenthMarks', label: '10th Marks Card', multiple: false },
+            ],
+          },
+          court: {
+            documents: [
+              { key: 'pan', label: 'PAN Card', multiple: false },
+              { key: 'tenthMarks', label: '10th Marks Sheet', multiple: false },
+            ],
+          },
+          drug: {
+            documents: [
+              { key: 'sample', label: 'Diagnostic Centre Request/Report', multiple: false },
+            ],
+          },
+        }
+
+        for (const [serviceKey, service] of Object.entries(allServices)) {
+          const serviceData = formState[serviceKey]
+          if (!serviceData) continue
+
+          const payload = {
+            serviceKey,
+            notes: notes || '',
+            userId: uid,
+            status: 'submitted',
+            createdAt: serverTimestamp(),
+            isAllServicesSubmission: true,
+            allServicesTimestamp: timestamp
+          }
+
+          // Handle documents
+          if (service.documents) {
+            for (const doc of service.documents) {
+              if (serviceData[doc.key]) {
+                payload[doc.key] = await uploadFileOrFiles(basePath, `${serviceKey}_${doc.key}`, serviceData[doc.key])
+              }
+            }
+          }
+
+          // Handle employment repeatable group
+          if (service.repeatableGroup?.key === 'employments' && serviceData.employments) {
+            const items = []
+            for (const [index, emp] of serviceData.employments.entries()) {
+              const empBase = `${basePath}/employment_${index + 1}`
+              const record = {}
+              for (const f of service.repeatableGroup.fields) {
+                if (emp[f.key]) {
+                  record[f.key] = await uploadFileOrFiles(empBase, f.key, emp[f.key])
+                }
+              }
+              items.push(record)
+            }
+            payload.employments = items
+          }
+
+          // Handle extra fields
+          if (service.extraFields) {
+            for (const f of service.extraFields) {
+              payload[f.key] = serviceData[f.key] ?? null
+            }
+          }
+
+          // Handle reference names
+          if (service.referenceNames && serviceData.referenceNames) {
+            payload.referenceNames = serviceData.referenceNames.filter(name => name.trim() !== '')
+          }
+
+          // Only submit if there's actual data
+          const hasData = Object.keys(payload).some(key => 
+            key !== 'serviceKey' && 
+            key !== 'notes' && 
+            key !== 'userId' && 
+            key !== 'status' && 
+            key !== 'createdAt' && 
+            key !== 'isAllServicesSubmission' && 
+            key !== 'allServicesTimestamp' && 
+            payload[key] !== null && 
+            payload[key] !== undefined
+          )
+
+          if (hasData) {
+            requests.push(addDoc(collection(db, 'serviceRequests'), payload))
+          }
+        }
+
+        // Handle references submission separately
+        if (formState.references?.referenceNames && formState.references.referenceNames.some(name => name.trim() !== '')) {
+          const referencesPayload = {
+            serviceKey: 'references',
+            notes: notes || '',
+            userId: uid,
+            status: 'submitted',
+            createdAt: serverTimestamp(),
+            isAllServicesSubmission: true,
+            allServicesTimestamp: timestamp,
+            referenceNames: formState.references.referenceNames.filter(name => name.trim() !== '')
+          }
+          requests.push(addDoc(collection(db, 'serviceRequests'), referencesPayload))
+        }
+
+        if (requests.length === 0) {
+          toast.error('Please upload at least one document to submit.')
+          setSubmitting(false)
+          return
+        }
+
+        await Promise.all(requests)
+        toast.success(`Successfully submitted ${requests.length} service request(s)!`)
+      } else {
+        // Handle single service submission
+        const basePath = `users/${uid}/${serviceKey}/${timestamp}`
       const payload = { serviceKey, notes: notes || '', userId: uid, status: 'submitted', createdAt: serverTimestamp() }
 
       if (current.documents) {
@@ -191,10 +446,14 @@ const ServiceRequestForm = () => {
         }
       }
 
+
       await addDoc(collection(db, 'serviceRequests'), payload)
       toast.success('Request submitted successfully!')
+      }
+
       setFormState({})
       setNotes('')
+      setNumReferences(1)
     } catch (err) {
       console.error(err)
       toast.error('Failed to submit request.')
@@ -204,27 +463,236 @@ const ServiceRequestForm = () => {
   }
 
   return (
-    <div className="bg-white rounded-lg shadow p-6">
-      <h3 className="text-lg font-semibold text-gray-900 mb-2">Apply for Verification</h3>
-      <p className="text-sm text-gray-600 mb-4">Select a service and upload required documents.</p>
-      <form onSubmit={handleSubmit} className="space-y-5">
+    <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm rounded-xl shadow-2xl border border-white/10 p-6">
+      <div className="mb-6">
+        <h3 className="text-xl font-bold text-white mb-2">Apply for Verification</h3>
+        <p className="text-gray-300">Select a service and upload required documents.</p>
+      </div>
+      <form onSubmit={handleSubmit} className="space-y-6">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Service</label>
-          <select
-            value={serviceKey}
-            onChange={(e) => { setServiceKey(e.target.value); setFormState({}) }}
-            className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2"
-          >
-            {Object.entries(SERVICES).map(([key, svc]) => (
-              <option key={key} value={key}>{svc.label}</option>
-            ))}
-          </select>
-          <p className="text-xs text-gray-500 mt-1">{current.description}</p>
+          <label className="block text-sm font-medium text-gray-300 mb-2">Service</label>
+          <div className="relative" ref={dropdownRef}>
+            <button
+              type="button"
+              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              className="w-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent flex items-center justify-between"
+            >
+              <span>{SERVICES[serviceKey]?.label}</span>
+              <svg 
+                className={`w-5 h-5 text-gray-400 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`}
+                fill="none" 
+                stroke="currentColor" 
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            
+            {isDropdownOpen && (
+              <div className="absolute z-50 w-full mt-1 bg-slate-800 border border-white/20 rounded-lg shadow-xl max-h-60 overflow-y-auto">
+                {Object.entries(SERVICES).map(([key, svc]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => {
+                      setServiceKey(key)
+                      setFormState({})
+                      setIsDropdownOpen(false)
+                    }}
+                    className={`w-full text-left px-4 py-3 text-sm transition-colors duration-200 first:rounded-t-lg last:rounded-b-lg ${
+                      key === serviceKey 
+                        ? 'bg-gradient-to-r from-emerald-500 to-cyan-600 text-white' 
+                        : 'text-gray-300 hover:bg-gradient-to-r hover:from-emerald-500/20 hover:to-cyan-600/20 hover:text-white'
+                    }`}
+                  >
+                    {svc.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <p className="text-xs text-gray-400 mt-2">{current.description}</p>
+        </div>
+
+        {/* All Services Form */}
+        {serviceKey === 'all-services' && (
+          <div className="space-y-8">
+            {Object.entries(SERVICES).filter(([key]) => key !== 'all-services').map(([serviceKey, service]) => (
+              <div key={serviceKey} className="bg-white/5 backdrop-blur-sm rounded-xl p-6 border border-white/10 shadow-lg hover:bg-white/10 transition-all duration-300">
+                <div className="mb-6">
+                  <h4 className="text-lg font-semibold text-white mb-2">{service.label}</h4>
+                  <p className="text-sm text-gray-300">{service.description}</p>
         </div>
 
         {/* Static documents */}
-        {current.documents && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {service.documents && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    {service.documents.map((doc) => (
+                      <FileInput
+                        key={doc.key}
+                        id={`${serviceKey}-${doc.key}`}
+                        label={doc.label}
+                        multiple={doc.multiple}
+                        onChange={(val) => handleAllServicesDocumentChange(serviceKey, doc.key, val)}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {/* Repeatable employment section */}
+                {service.repeatableGroup?.key === 'employments' && (
+                  <div className="space-y-4 mb-6">
+                    <div className="flex items-center justify-between">
+                      <h5 className="font-medium text-white">Employment Items</h5>
+                      <button 
+                        type="button" 
+                        onClick={addAllServicesEmployment} 
+                        className="px-4 py-2 bg-gradient-to-r from-emerald-500 to-cyan-600 text-white rounded-lg hover:from-emerald-600 hover:to-cyan-700 text-sm font-medium shadow-lg hover:shadow-xl transition-all duration-200"
+                      >
+                        Add Employment
+                      </button>
+                    </div>
+                    {(formState[serviceKey]?.employments || []).map((emp, idx) => (
+                      <div key={idx} className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-lg p-4 space-y-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {service.repeatableGroup.fields.map((f) => (
+                            <FileInput
+                              key={f.key}
+                              id={`emp-${idx}-${f.key}`}
+                              label={f.label}
+                              multiple={f.multiple}
+                              onChange={(val) => updateAllServicesEmployment(idx, f.key, val)}
+                            />
+                          ))}
+                        </div>
+                        <div className="flex justify-end">
+                          <button 
+                            type="button" 
+                            onClick={() => removeAllServicesEmployment(idx)} 
+                            className="px-4 py-2 bg-red-500/20 text-red-300 border border-red-500/30 rounded-lg hover:bg-red-500/30 hover:text-red-200 text-sm font-medium transition-all duration-200"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Extra fields */}
+                {service.extraFields && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    {service.extraFields.map((f) => (
+                      <div key={f.key}>
+                        <label className="block text-sm font-medium text-gray-300 mb-2">{f.label}</label>
+                        <input
+                          type={f.type || 'text'}
+                          min={f.min}
+                          max={f.max}
+                          value={f.key === 'numReferences' ? numReferences : (formState[serviceKey]?.[f.key] ?? '')}
+                          onChange={(e) => {
+                            if (f.key === 'numReferences') {
+                              setNumReferences(e.target.value)
+                            } else {
+                              setFormState((prev) => ({
+                                ...prev,
+                                [serviceKey]: {
+                                  ...prev[serviceKey],
+                                  [f.key]: e.target.value
+                                }
+                              }))
+                            }
+                          }}
+                          className="mt-1 block w-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Reference Names Section */}
+                {service.referenceNames && (
+                  <div className="space-y-4 mb-6">
+                    <div className="flex items-center justify-between">
+                      <h5 className="font-medium text-white">Reference Names</h5>
+                      <button 
+                        type="button" 
+                        onClick={() => addAllServicesReferenceName(serviceKey)} 
+                        className="px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg hover:from-green-600 hover:to-emerald-700 text-sm font-medium shadow-lg hover:shadow-xl transition-all duration-200"
+                      >
+                        Add Reference
+                      </button>
+                    </div>
+                    <p className="text-xs text-gray-400">Add names of people who can provide references for you</p>
+                    {(formState[serviceKey]?.referenceNames || ['']).map((name, idx) => (
+                      <div key={idx} className="flex items-center space-x-3">
+                        <input
+                          type="text"
+                          value={name}
+                          onChange={(e) => updateAllServicesReferenceName(serviceKey, idx, e.target.value)}
+                          placeholder={`Reference ${idx + 1} name`}
+                          className="flex-1 bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                        />
+                        <button 
+                          type="button" 
+                          onClick={() => removeAllServicesReferenceName(serviceKey, idx)} 
+                          className="px-4 py-2 bg-red-500/20 text-red-300 border border-red-500/30 rounded-lg hover:bg-red-500/30 hover:text-red-200 text-sm font-medium transition-all duration-200"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {/* Dedicated References Section for All Services */}
+            <div className="bg-white/5 backdrop-blur-sm rounded-xl p-6 border border-white/10 shadow-lg hover:bg-white/10 transition-all duration-300">
+              <div className="mb-6">
+                <h4 className="text-lg font-semibold text-white mb-2">References</h4>
+                <p className="text-sm text-gray-300">Provide references details. You can add reference names.</p>
+              </div>
+
+              {/* Reference Names Section */}
+              <div className="space-y-4 mb-6">
+                <div className="flex items-center justify-between">
+                  <h5 className="font-medium text-white">Reference Names</h5>
+                  <button 
+                    type="button" 
+                    onClick={() => addAllServicesReferenceName('references')} 
+                    className="px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg hover:from-green-600 hover:to-emerald-700 text-sm font-medium shadow-lg hover:shadow-xl transition-all duration-200"
+                  >
+                    Add Reference
+                  </button>
+                </div>
+                <p className="text-xs text-gray-400">Add names of people who can provide references for you</p>
+                {(formState.references?.referenceNames || ['']).map((name, idx) => (
+                  <div key={idx} className="flex items-center space-x-3">
+                    <input
+                      type="text"
+                      value={name}
+                      onChange={(e) => updateAllServicesReferenceName('references', idx, e.target.value)}
+                      placeholder={`Reference ${idx + 1} name`}
+                      className="flex-1 bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                    />
+                    <button 
+                      type="button" 
+                      onClick={() => removeAllServicesReferenceName('references', idx)} 
+                      className="px-4 py-2 bg-red-500/20 text-red-300 border border-red-500/30 rounded-lg hover:bg-red-500/30 hover:text-red-200 text-sm font-medium transition-all duration-200"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Single Service Form */}
+        {serviceKey !== 'all-services' && current.documents && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {current.documents.map((doc) => (
               <FileInput
                 key={doc.key}
@@ -237,16 +705,16 @@ const ServiceRequestForm = () => {
           </div>
         )}
 
-        {/* Repeatable employment section */}
-        {current.repeatableGroup?.key === 'employments' && (
-          <div className="space-y-3">
+        {/* Repeatable employment section for single services */}
+        {serviceKey !== 'all-services' && current.repeatableGroup?.key === 'employments' && (
+          <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h4 className="font-medium">Employment Items</h4>
-              <button type="button" onClick={addEmployment} className="px-3 py-1.5 bg-cyan-600 text-white rounded-md hover:bg-cyan-700">Add Employment</button>
+              <h4 className="font-medium text-white">Employment Items</h4>
+              <button type="button" onClick={addEmployment} className="px-4 py-2 bg-gradient-to-r from-emerald-500 to-cyan-600 text-white rounded-lg hover:from-emerald-600 hover:to-cyan-700 text-sm font-medium shadow-lg hover:shadow-xl transition-all duration-200">Add Employment</button>
             </div>
             {(formState.employments || []).map((emp, idx) => (
-              <div key={idx} className="border rounded-md p-3 space-y-3">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div key={idx} className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-lg p-4 space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {current.repeatableGroup.fields.map((f) => (
                     <FileInput
                       key={f.key}
@@ -258,50 +726,54 @@ const ServiceRequestForm = () => {
                   ))}
                 </div>
                 <div className="flex justify-end">
-                  <button type="button" onClick={() => removeEmployment(idx)} className="px-3 py-1.5 bg-red-100 text-red-700 rounded-md hover:bg-red-200">Remove</button>
+                  <button type="button" onClick={() => removeEmployment(idx)} className="px-4 py-2 bg-red-500/20 text-red-300 border border-red-500/30 rounded-lg hover:bg-red-500/30 hover:text-red-200 text-sm font-medium transition-all duration-200">Remove</button>
                 </div>
               </div>
             ))}
           </div>
         )}
 
-        {/* Extra fields */}
-        {current.extraFields && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Extra fields for single services */}
+        {serviceKey !== 'all-services' && current.extraFields && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {current.extraFields.map((f) => (
               <div key={f.key}>
-                <label className="block text-sm font-medium text-gray-700 mb-1">{f.label}</label>
+                <label className="block text-sm font-medium text-gray-300 mb-2">{f.label}</label>
                 <input
                   type={f.type || 'text'}
                   min={f.min}
                   max={f.max}
                   value={formState[f.key] ?? ''}
                   onChange={(e) => setFormState((prev) => ({ ...prev, [f.key]: e.target.value }))}
-                  className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2"
+                  className="mt-1 block w-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                 />
               </div>
             ))}
           </div>
         )}
 
+
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Notes (optional)</label>
+          <label className="block text-sm font-medium text-gray-300 mb-2">Notes (optional)</label>
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
-            className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2"
+            className="mt-1 block w-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
             placeholder="Any additional information for the verifier"
           />
         </div>
 
-        <div className="flex justify-end">
+        <div className="flex justify-end pt-4">
           <button
             type="submit"
             disabled={submitting}
-            className="px-4 py-2 bg-cyan-700 text-white rounded-md hover:bg-cyan-800 disabled:opacity-60"
+            className="px-8 py-3 bg-gradient-to-r from-emerald-500 to-cyan-600 text-white rounded-lg hover:from-emerald-600 hover:to-cyan-700 disabled:opacity-60 font-medium shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105 cursor-pointer"
           >
-            {submitting ? 'Submitting...' : 'Submit Request'}
+            {submitting 
+              ? (serviceKey === 'all-services' ? 'Submitting All Services...' : 'Submitting...') 
+              : (serviceKey === 'all-services' ? 'Submit All Services' : 'Submit Request')
+            }
           </button>
         </div>
       </form>

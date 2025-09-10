@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { db } from '../firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import toast from 'react-hot-toast';
 
 const ContactPage = () => {
@@ -19,6 +21,16 @@ const ContactPage = () => {
     companyAddress: ''
   });
   const [loading, setLoading] = useState(false);
+
+  const validateEmail = (email) => {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
+    return re.test(String(email).toLowerCase());
+  };
+
+  const validatePhone = (phone) => {
+    const digitsOnly = String(phone).replace(/\D/g, '');
+    return digitsOnly.length === 10;
+  };
 
   const handleChange = (e) => {
     setFormData({
@@ -39,19 +51,56 @@ const ContactPage = () => {
     setLoading(true);
 
     try {
-      // Save contact form data to localStorage for admin viewing
-      const existingContacts = JSON.parse(localStorage.getItem('contactSubmissions') || '[]');
-      const newContact = {
-        id: Date.now(),
-        ...formData,
-        companyInfo: companyData,
-        submittedAt: new Date().toISOString(),
+      // Basic validations
+      if (!validateEmail(formData.email)) {
+        setLoading(false);
+        toast.error('Please enter a valid email address');
+        return;
+      }
+      if (!validatePhone(formData.phone)) {
+        setLoading(false);
+        toast.error('Please enter a valid 10-digit phone number');
+        return;
+      }
+      if (companyData.companyEmail && !validateEmail(companyData.companyEmail)) {
+        setLoading(false);
+        toast.error('Please enter a valid company email address');
+        return;
+      }
+      if (companyData.companyPhone && !validatePhone(companyData.companyPhone)) {
+        setLoading(false);
+        toast.error('Please enter a valid 10-digit company phone number');
+        return;
+      }
+
+      // Prepare contact data for Firebase
+      const contactData = {
+        // Personal information
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        message: formData.message,
+        
+        // Company information
+        companyInfo: {
+          companyName: companyData.companyName || null,
+          companyPhone: companyData.companyPhone || null,
+          companyEmail: companyData.companyEmail || null,
+          companyAddress: companyData.companyAddress || null
+        },
+        
+        // Metadata
         userId: user?._id || null,
-        userRole: user?.role || 'guest'
+        userRole: user?.role || 'guest',
+        submittedAt: serverTimestamp(),
+        status: 'new', // new, read, responded
+        isRead: false
       };
+
+      // Save contact form data to Firebase "Contact" collection
+      const docRef = await addDoc(collection(db, 'Contact'), contactData);
       
-      const updatedContacts = [...existingContacts, newContact];
-      localStorage.setItem('contactSubmissions', JSON.stringify(updatedContacts));
+      console.log('Contact form submitted with ID:', docRef.id);
       
       // Dispatch event to update admin dashboards
       window.dispatchEvent(new Event('contactUpdated'));
@@ -60,6 +109,7 @@ const ContactPage = () => {
       setFormData({ name: '', email: '', phone: '', message: '' });
       setCompanyData({ companyName: '', companyPhone: '', companyEmail: '', companyAddress: '' });
     } catch (error) {
+      console.error('Error submitting contact form:', error);
       toast.error('Failed to submit message. Please try again.');
     } finally {
       setLoading(false);
@@ -67,23 +117,26 @@ const ContactPage = () => {
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-gradient-to-b from-cyan-50 to-cyan-900">
-      {/* Content */}
-      <div className="relative z-10 container mx-auto px-4 py-12">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-cyan-900 mb-4 drop-shadow-lg">{t('contactTitle')}</h1>
-          <p className="text-xl text-black max-w-2xl mx-auto">
-            {t('haveQuestions')}
-          </p>
+    <div className="relative">
+      {/* Background blur effects to match About/Team */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-cyan-300/30 blur-3xl"/>
+        <div className="absolute top-1/2 -right-20 h-64 w-64 rounded-full bg-teal-200/30 blur-3xl"/>
+      </div>
+
+      <div className="container mx-auto px-4 py-12">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold mb-2">{t('contactTitle')}</h1>
+          <p className="text-gray-600 max-w-2xl">{t('haveQuestions')}</p>
         </div>
 
         <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12">
           {/* Contact Form */}
-          <div className="bg-white/95 backdrop-blur-sm border border-white/20 rounded-2xl p-8 shadow-2xl">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6">{t('sendMessage')}</h2>
+          <div className="rounded-2xl p-8 shadow-2xl bg-gradient-to-r from-cyan-700 to-teal-600 text-white">
+            <h2 className="text-2xl font-bold mb-6">{t('sendMessage')}</h2>
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
-                <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="name" className="block text-sm font-medium mb-2">
                   {t('fullName')} *
                 </label>
                 <input
@@ -93,13 +146,13 @@ const ContactPage = () => {
                   required
                   value={formData.name}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all duration-200"
+                  className="w-full px-4 py-3 rounded-xl bg-white/10 text-white placeholder-white/80 border border-white/30 outline-none focus:outline-none focus:ring-2 focus:ring-white focus:border-transparent transition-all duration-200"
                   placeholder={`Enter your ${t('fullName').toLowerCase()}`}
                 />
               </div>
 
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="email" className="block text-sm font-medium mb-2">
                   {t('emailAddress')} *
                 </label>
                 <input
@@ -109,13 +162,14 @@ const ContactPage = () => {
                   required
                   value={formData.email}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all duration-200"
+                  className="w-full px-4 py-3 rounded-xl bg-white/10 text-white placeholder-white/80 border border-white/30 outline-none focus:outline-none focus:ring-2 focus:ring-white focus:border-transparent transition-all duration-200"
                   placeholder={`Enter your ${t('email').toLowerCase()}`}
+                  inputMode="email"
                 />
               </div>
 
               <div>
-                <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="phone" className="block text-sm font-medium mb-2">
                   {t('phoneNumber')} <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -124,14 +178,20 @@ const ContactPage = () => {
                   name="phone"
                   required
                   value={formData.phone}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all duration-200"
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/\D/g, '');
+                    setFormData({ ...formData, phone: digits.slice(0, 10) });
+                  }}
+                  className="w-full px-4 py-3 rounded-xl bg-white/10 text-white placeholder-white/80 border border-white/30 outline-none focus:outline-none focus:ring-2 focus:ring-white focus:border-transparent transition-all duration-200"
                   placeholder={`Enter your ${t('phone').toLowerCase()}`}
+                  inputMode="tel"
+                  pattern="^[0-9]{10}$"
+                  maxLength="10"
                 />
               </div>
 
               <div>
-                <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="message" className="block text-sm font-medium mb-2">
                   {t('message')} *
                 </label>
                 <textarea
@@ -141,7 +201,7 @@ const ContactPage = () => {
                   rows="5"
                   value={formData.message}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all duration-200 resize-none"
+                  className="w-full px-4 py-3 rounded-xl bg-white/10 text-white placeholder-white/80 border border-white/30 outline-none focus:outline-none focus:ring-2 focus:ring-white focus:border-transparent transition-all duration-200 resize-none"
                   placeholder="Tell us how we can help you..."
                 />
               </div>
@@ -149,7 +209,7 @@ const ContactPage = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full px-6 py-4 rounded-xl bg-gradient-to-r from-cyan-600 to-cyan-700 text-white font-semibold hover:from-cyan-700 hover:to-cyan-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 transform hover:scale-[1.02] shadow-lg"
+                className="w-full px-6 py-4 rounded-xl bg-white text-cyan-800 font-semibold hover:bg-cyan-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 transform hover:scale-[1.02] shadow-lg"
               >
                 {loading ? t('loading') : t('sendMessage')}
               </button>
@@ -159,13 +219,13 @@ const ContactPage = () => {
           {/* Company Information Form */}
           <div className="space-y-8">
             {/* Company Info Form */}
-            <div className="bg-white/95 backdrop-blur-sm border border-white/20 rounded-2xl p-8 shadow-2xl">
-              <h2 className="text-2xl font-bold text-gray-800 mb-6">{t('companyInformation')}</h2>
-              <p className="text-sm text-gray-600 mb-6">{t('pleaseProvideCompany')}</p>
+            <div className="rounded-2xl p-8 shadow-2xl bg-gradient-to-r from-cyan-700 to-teal-600 text-white">
+              <h2 className="text-2xl font-bold mb-2">{t('companyInformation')}</h2>
+              <p className="text-sm text-white/90 mb-6">{t('pleaseProvideCompany')}</p>
               
               <div className="space-y-4">
                 <div>
-                  <label htmlFor="companyName" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="companyName" className="block text-sm font-medium mb-2">
                     {t('companyName')}
                   </label>
                   <input
@@ -174,13 +234,13 @@ const ContactPage = () => {
                     name="companyName"
                     value={companyData.companyName}
                     onChange={handleCompanyChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all duration-200"
+                    className="w-full px-4 py-3 rounded-xl bg-white/10 text-white placeholder-white/80 border border-white/30 outline-none focus:outline-none focus:ring-2 focus:ring-white focus:border-transparent transition-all duration-200"
                     placeholder={t('enterCompanyName')}
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="companyPhone" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="companyPhone" className="block text-sm font-medium mb-2">
                     {t('companyPhone')}
                   </label>
                   <input
@@ -188,14 +248,20 @@ const ContactPage = () => {
                     id="companyPhone"
                     name="companyPhone"
                     value={companyData.companyPhone}
-                    onChange={handleCompanyChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all duration-200"
+                    onChange={(e) => {
+                      const digits = e.target.value.replace(/\D/g, '');
+                      setCompanyData({ ...companyData, companyPhone: digits.slice(0, 10) });
+                    }}
+                    className="w-full px-4 py-3 rounded-xl bg-white/10 text-white placeholder-white/80 border border-white/30 outline-none focus:outline-none focus:ring-2 focus:ring-white focus:border-transparent transition-all duration-200"
                     placeholder={t('enterCompanyPhone')}
+                    inputMode="tel"
+                    pattern="^[0-9]{10}$"
+                    maxLength="10"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="companyEmail" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="companyEmail" className="block text-sm font-medium mb-2">
                     {t('companyEmail')}
                   </label>
                   <input
@@ -204,13 +270,14 @@ const ContactPage = () => {
                     name="companyEmail"
                     value={companyData.companyEmail}
                     onChange={handleCompanyChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all duration-200"
+                    className="w-full px-4 py-3 rounded-xl bg-white/10 text-white placeholder-white/80 border border-white/30 outline-none focus:outline-none focus:ring-2 focus:ring-white focus:border-transparent transition-all duration-200"
                     placeholder={t('enterCompanyEmail')}
+                    inputMode="email"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="companyAddress" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="companyAddress" className="block text-sm font-medium mb-2">
                     {t('companyAddress')}
                   </label>
                   <textarea
@@ -219,7 +286,7 @@ const ContactPage = () => {
                     rows="3"
                     value={companyData.companyAddress}
                     onChange={handleCompanyChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all duration-200 resize-none"
+                    className="w-full px-4 py-3 rounded-xl bg-white/10 text-white placeholder-white/80 border border-white/30 outline-none focus:outline-none focus:ring-2 focus:ring-white focus:border-transparent transition-all duration-200 resize-none"
                     placeholder={t('enterCompanyAddress')}
                   />
                 </div>
@@ -227,24 +294,24 @@ const ContactPage = () => {
             </div>
 
             {/* Business Hours Info */}
-            <div className="bg-white/95 backdrop-blur-sm border border-white/20 rounded-2xl p-8 shadow-2xl">
-              <h2 className="text-2xl font-bold text-gray-800 mb-6">{t('businessHours')}</h2>
+            <div className="rounded-2xl p-8 shadow-2xl bg-gradient-to-r from-cyan-700 to-teal-600 text-white">
+              <h2 className="text-2xl font-bold mb-6">{t('businessHours')}</h2>
               <div className="space-y-3">
                 <div className="flex justify-between">
-                  <span className="text-gray-600">{t('mondayFriday')}</span>
-                  <span className="font-semibold text-gray-800">9:00 AM - 6:00 PM</span>
+                  <span className="text-white/90">{t('mondayFriday')}</span>
+                  <span className="font-semibold">9:00 AM - 6:00 PM</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-600">{t('saturday')}</span>
-                  <span className="font-semibold text-gray-800">10:00 AM - 4:00 PM</span>
+                  <span className="text-white/90">{t('saturday')}</span>
+                  <span className="font-semibold">10:00 AM - 4:00 PM</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-600">{t('sunday')}</span>
-                  <span className="font-semibold text-gray-800">{t('closed')}</span>
+                  <span className="text-white/90">{t('sunday')}</span>
+                  <span className="font-semibold">{t('closed')}</span>
                 </div>
               </div>
-              <div className="mt-4 p-3 bg-cyan-50 rounded-lg">
-                <p className="text-sm text-cyan-800">
+              <div className="mt-4 p-3 bg-white/10 rounded-lg">
+                <p className="text-sm">
                   <strong>{t('emergencySupport')}</strong> {t('available247')}
                 </p>
               </div>

@@ -1,16 +1,97 @@
 import React, { useState } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
 import ServiceRequestForm from './ServiceRequestForm';
+import { 
+  FaUser, 
+  FaBolt, 
+  FaCheckCircle, 
+  FaHome, 
+  FaBriefcase, 
+  FaGraduationCap, 
+  FaIdCard,
+  FaUserEdit,
+  FaLock,
+  FaTimes,
+  FaFileAlt,
+  FaClock,
+  FaEye,
+  FaExclamationTriangle,
+  FaCheck,
+  FaTimes as FaReject
+} from 'react-icons/fa';
 
 const UserDashboard = () => {
+  const { t } = useLanguage();
   const { user, updateProfile, changePassword } = useAuth();
   const [showProfileEdit, setShowProfileEdit] = useState(false);
   const [showPasswordChange, setShowPasswordChange] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
+  const [applications, setApplications] = useState([]);
+  const [showApplicationView, setShowApplicationView] = useState(false);
+  const [selectedApplication, setSelectedApplication] = useState(null);
 
   // Check if user signed up through Google (has googleId)
   const isGoogleUser = user?.googleId || user?.authProvider === 'google';
+
+  // Initialize applications with mock data
+  React.useEffect(() => {
+    // Mock applications data - in real app, this would come from API
+    const mockApplications = [
+      {
+        id: '1',
+        type: 'Address Verification',
+        status: 'Pending',
+        submittedAt: new Date('2024-01-15'),
+        reviewedAt: null,
+        reviewedBy: null,
+        documents: ['utility_bill.pdf', 'bank_statement.pdf'],
+        notes: 'Application submitted successfully'
+      },
+      {
+        id: '2',
+        type: 'Employment Verification',
+        status: 'Under Review',
+        submittedAt: new Date('2024-01-10'),
+        reviewedAt: new Date('2024-01-12'),
+        reviewedBy: 'Admin User',
+        documents: ['employment_letter.pdf', 'salary_certificate.pdf'],
+        notes: 'Currently being reviewed by our team'
+      },
+      {
+        id: '3',
+        type: 'Education Verification',
+        status: 'Insufficient',
+        submittedAt: new Date('2024-01-05'),
+        reviewedAt: new Date('2024-01-08'),
+        reviewedBy: 'Super Admin',
+        documents: ['transcript.pdf'],
+        notes: 'Please provide additional documents: degree certificate and institution verification letter'
+      },
+      {
+        id: '4',
+        type: 'ID Verification',
+        status: 'Approved',
+        submittedAt: new Date('2023-12-20'),
+        reviewedAt: new Date('2023-12-22'),
+        reviewedBy: 'Admin User',
+        documents: ['passport.pdf', 'drivers_license.pdf'],
+        notes: 'All documents verified successfully'
+      },
+      {
+        id: '5',
+        type: 'Address Verification',
+        status: 'Rejected',
+        submittedAt: new Date('2023-12-15'),
+        reviewedAt: new Date('2023-12-18'),
+        reviewedBy: 'Super Admin',
+        documents: ['utility_bill.pdf'],
+        notes: 'Documents provided are not recent enough. Please provide documents from the last 3 months.'
+      }
+    ];
+    setApplications(mockApplications);
+  }, []);
 
   const [profileForm, setProfileForm] = useState({
     firstName: user?.firstName || '',
@@ -28,7 +109,12 @@ const UserDashboard = () => {
     e.preventDefault();
     const result = await updateProfile(profileForm);
     if (result.success) {
-      toast.success('Profile updated successfully!');
+      // Check if 2FA setup is required after email change
+      if (result.data?.requires2FASetup) {
+        toast.success('Profile updated successfully! 2FA setup will be required on next login due to email change.', { duration: 5000 });
+      } else {
+        toast.success('Profile updated successfully!');
+      }
       setShowProfileEdit(false);
     } else {
       toast.error(result.error);
@@ -57,13 +143,33 @@ const UserDashboard = () => {
       : 'bg-red-100 text-red-800';
   };
 
-  const getRoleBadge = (role) => {
+
+  const getApplicationStatusBadge = (status) => {
     const badges = {
-      super_admin: 'bg-purple-100 text-purple-800',
-      admin: 'bg-blue-100 text-blue-800',
-      user: 'bg-gray-100 text-gray-800'
+      'Pending': 'bg-yellow-100 text-yellow-800',
+      'Under Review': 'bg-blue-100 text-blue-800',
+      'Insufficient': 'bg-orange-100 text-orange-800',
+      'Approved': 'bg-green-100 text-green-800',
+      'Rejected': 'bg-red-100 text-red-800'
     };
-    return badges[role] || 'bg-gray-100 text-gray-800';
+    return badges[status] || 'bg-gray-100 text-gray-800';
+  };
+
+  const getApplicationStatusIcon = (status) => {
+    const icons = {
+      'Pending': FaClock,
+      'Under Review': FaEye,
+      'Insufficient': FaExclamationTriangle,
+      'Approved': FaCheck,
+      'Rejected': FaReject
+    };
+    const IconComponent = icons[status] || FaFileAlt;
+    return <IconComponent className="w-4 h-4" />;
+  };
+
+  const handleViewApplication = (application) => {
+    setSelectedApplication(application);
+    setShowApplicationView(true);
   };
 
   // Safe date formatter to handle Firestore Timestamps, numbers, and strings
@@ -94,13 +200,13 @@ const UserDashboard = () => {
       {/* Header */}
       <div className="border-white/10">
         <div className="max-w-7xl mx-auto px-2 sm:px-4 md:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4 sm:py-6">
+          <div className="flex justify-between items-center py-3 sm:py-4">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg text-center sm:text-left">
-                User Dashboard
+              <h1 className="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg text-center sm:text-left pt-4">
+                {t('dashboard')}
               </h1>
               <p className="text-indigo-100 mt-1 drop-shadow-md italic text-center sm:text-left text-sm sm:text-base">
-                Welcome back, {user?.firstName} {user?.lastName}
+                {t('welcomeBack')}, {user?.firstName} {user?.lastName}
               </p>
             </div>
           </div>
@@ -108,12 +214,13 @@ const UserDashboard = () => {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="max-w-7xl mx-auto px-2 sm:px-4 md:px-6 lg:px-8 mt-6 sm:mt-8">
+      <div className="max-w-7xl mx-auto px-2 sm:px-4 md:px-6 lg:px-8 mt-4 sm:mt-6">
         <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-1 sm:p-2 border border-white/10 shadow-2xl">
           <nav className="flex flex-col sm:flex-row space-y-1 sm:space-y-0 sm:space-x-2">
             {[
-              { id: 'overview', name: 'Overview', icon: '' },
-              { id: 'services', name: 'Verification Services', icon: '' },
+              { id: 'overview', name: t('overview'), icon: '' },
+              { id: 'services', name: t('verificationServices'), icon: '' },
+              { id: 'applications', name: t('myApplications') || 'My Applications', icon: '' },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -148,7 +255,7 @@ const UserDashboard = () => {
                   Your Profile
                 </h3>
                 <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
-                  <span className="text-white text-sm sm:text-lg">👤</span>
+                  <FaUser className="text-white text-sm sm:text-lg" />
                 </div>
               </div>
               <div className="space-y-2 sm:space-y-3">
@@ -176,12 +283,7 @@ const UserDashboard = () => {
                     {user?.isActive ? 'Active' : 'Inactive'}
                   </span>
                 </div>
-                <div className="flex items-center justify-between p-2 bg-white/5 rounded-lg">
-                  <span className="text-gray-300 text-sm sm:text-base">Role:</span>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${getRoleBadge(user?.role)}`}>
-                    {user?.role?.replace('_', ' ')}
-                  </span>
-                </div>
+             
               </div>
             </div>
 
@@ -192,20 +294,20 @@ const UserDashboard = () => {
                   Quick Actions
                 </h3>
                 <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-full flex items-center justify-center">
-                  <span className="text-white text-sm sm:text-lg">⚡</span>
+                  <FaBolt className="text-white text-sm sm:text-lg" />
                 </div>
               </div>
               <div className="space-y-3">
                 <button
                   onClick={() => setShowProfileEdit(true)}
-                  className="w-full px-3 py-2 text-xs font-medium text-white bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg hover:from-blue-600 hover:to-purple-700 transition-all duration-200"
+                  className="w-full px-3 py-2 text-sm font-medium text-white bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg hover:from-blue-600 hover:to-purple-700 transition-all duration-200 cursor-pointer"
                 >
                   Edit Profile
                 </button>
                 {!isGoogleUser && (
                   <button
                     onClick={() => setShowPasswordChange(true)}
-                    className="w-full px-3 py-2 text-xs font-medium text-white bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg hover:from-green-600 hover:to-emerald-700 transition-all duration-200"
+                    className="w-full px-3 py-2 text-sm font-medium text-white bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg hover:from-green-600 hover:to-emerald-700 transition-all duration-200 cursor-pointer"
                   >
                     Change Password
                   </button>
@@ -226,9 +328,7 @@ const UserDashboard = () => {
                   Account Status
                 </h3>
                 <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg flex items-center justify-center">
-                  <svg className="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
+                  <FaCheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                 </div>
               </div>
               <div className="space-y-2 sm:space-y-3">
@@ -242,24 +342,165 @@ const UserDashboard = () => {
                   <span className="text-gray-300 text-sm sm:text-base">Last Login:</span>
                   <span className="text-sm text-gray-300">{formatDate(user?.lastLogin)}</span>
                 </div>
-                <div className="flex items-center justify-between p-2 bg-white/5 rounded-lg">
-                  <span className="text-gray-300 text-sm sm:text-base">Account Type:</span>
-                  <span className="text-sm text-gray-300">
-                    {isGoogleUser ? 'Google Account' : 'Regular Account'}
-                  </span>
-                </div>
+              
               </div>
             </div>
           </div>
         )}
 
         {activeTab === 'services' && (
-          <div className="bg-white/10 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 p-6">
-            <div className="mb-6">
-              <h3 className="text-lg font-semibold text-white mb-2">Verification Services</h3>
-              <p className="text-sm text-gray-300">Apply for different verification services by uploading required documents.</p>
+          <div className="bg-gradient-to-br from-slate-800/90 via-slate-900/90 to-slate-800/90 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 p-6 relative overflow-hidden">
+            {/* Decorative background elements */}
+            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-emerald-500/20 to-transparent rounded-full blur-2xl"></div>
+            <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-blue-500/20 to-transparent rounded-full blur-2xl"></div>
+            
+            <div className="relative z-10">
+              <div className="mb-8">
+                <div className="flex items-center space-x-3 mb-4">
+                  <div className="w-12 h-12 bg-gradient-to-r from-emerald-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
+                    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 className="text-2xl font-bold text-white mb-1">{t('verificationServices')}</h3>
+                    <p className="text-gray-300">{t('applyVerificationHelp') || 'Apply for different verification services by uploading required documents.'}</p>
+                  </div>
+                </div>
+                
+                {/* Service highlights */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+                  {[
+                    { name: t('addressVerification'), icon: FaHome, color: 'from-blue-500 to-cyan-500' },
+                    { name: t('employmentVerification'), icon: FaBriefcase, color: 'from-green-500 to-emerald-500' },
+                    { name: t('educationVerification'), icon: FaGraduationCap, color: 'from-purple-500 to-pink-500' },
+                    { name: t('idVerification'), icon: FaIdCard, color: 'from-orange-500 to-red-500' }
+                  ].map((service, index) => {
+                    const IconComponent = service.icon;
+                    return (
+                      <div key={index} className="bg-white/5 backdrop-blur-sm rounded-lg p-3 border border-white/10 hover:bg-white/10 transition-all duration-300 hover:scale-105">
+                        <div className="text-center">
+                          <div className={`w-8 h-8 mx-auto mb-2 bg-gradient-to-r ${service.color} rounded-lg flex items-center justify-center text-sm`}>
+                            <IconComponent className="text-white text-sm" />
+                          </div>
+                          <p className="text-xs text-gray-300 font-medium">{service.name}</p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              
+              {/* Service Request Form with enhanced styling */}
+              <div className="bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 p-6 shadow-xl">
+                <ServiceRequestForm />
+              </div>
             </div>
-            <ServiceRequestForm />
+          </div>
+        )}
+
+        {activeTab === 'applications' && (
+          <div className="bg-gradient-to-br from-slate-800/90 via-slate-900/90 to-slate-800/90 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 p-6 relative overflow-hidden">
+            {/* Decorative background elements */}
+            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-emerald-500/20 to-transparent rounded-full blur-2xl"></div>
+            <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-blue-500/20 to-transparent rounded-full blur-2xl"></div>
+            
+            <div className="relative z-10">
+              <div className="mb-8">
+                <div className="flex items-center space-x-3 mb-4">
+                  <div className="w-12 h-12 bg-gradient-to-r from-emerald-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
+                    <FaFileAlt className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-2xl font-bold text-white mb-1">My Applications</h3>
+                    <p className="text-gray-300">Track the status of your verification applications</p>
+                  </div>
+                </div>
+                
+                {/* Application Statistics */}
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+                  {[
+                    { status: 'Pending', count: applications.filter(app => app.status === 'Pending').length, color: 'from-yellow-500 to-orange-500' },
+                    { status: 'Under Review', count: applications.filter(app => app.status === 'Under Review').length, color: 'from-blue-500 to-cyan-500' },
+                    { status: 'Insufficient', count: applications.filter(app => app.status === 'Insufficient').length, color: 'from-orange-500 to-red-500' },
+                    { status: 'Approved', count: applications.filter(app => app.status === 'Approved').length, color: 'from-green-500 to-emerald-500' },
+                    { status: 'Rejected', count: applications.filter(app => app.status === 'Rejected').length, color: 'from-red-500 to-pink-500' }
+                  ].map((stat, index) => (
+                    <div key={index} className="bg-white/5 backdrop-blur-sm rounded-lg p-3 border border-white/10 hover:bg-white/10 transition-all duration-300 hover:scale-105">
+                      <div className="text-center">
+                        <div className={`w-8 h-8 mx-auto mb-2 bg-gradient-to-r ${stat.color} rounded-lg flex items-center justify-center text-sm`}>
+                          {getApplicationStatusIcon(stat.status)}
+                        </div>
+                        <p className="text-xs text-gray-300 font-medium">{stat.status}</p>
+                        <p className="text-lg font-bold text-white">{stat.count}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              
+              {/* Applications List */}
+              <div className="bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 p-6 shadow-xl">
+                <h4 className="text-lg font-semibold text-white mb-4">Application History</h4>
+                {applications.length === 0 ? (
+                  <div className="text-center py-8">
+                    <FaFileAlt className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                    <p className="text-gray-300 text-lg">No applications found</p>
+                    <p className="text-gray-400 text-sm">Submit your first verification application to get started</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {applications.map((application) => (
+                      <div key={application.id} className="bg-white/5 backdrop-blur-sm rounded-lg p-4 border border-white/10 hover:bg-white/10 transition-all duration-300">
+                        <div className="flex items-center justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center space-x-3 mb-2">
+                              <h5 className="text-white font-semibold">{application.type}</h5>
+                              <span className={`px-2 py-1 rounded-full text-xs font-medium flex items-center space-x-1 ${getApplicationStatusBadge(application.status)}`}>
+                                {getApplicationStatusIcon(application.status)}
+                                <span>{application.status}</span>
+                              </span>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-300">
+                              <div>
+                                <span className="font-medium">Submitted:</span> {formatDate(application.submittedAt)}
+                              </div>
+                              {application.reviewedAt && (
+                                <div>
+                                  <span className="font-medium">Reviewed:</span> {formatDate(application.reviewedAt)}
+                                </div>
+                              )}
+                              {application.reviewedBy && (
+                                <div>
+                                  <span className="font-medium">Reviewed by:</span> {application.reviewedBy}
+                                </div>
+                              )}
+                              <div>
+                                <span className="font-medium">Documents:</span> {application.documents.length} file(s)
+                              </div>
+                            </div>
+                            {application.notes && (
+                              <div className="mt-2 p-2 bg-white/5 rounded text-sm text-gray-300">
+                                <span className="font-medium">Notes:</span> {application.notes}
+                              </div>
+                            )}
+                          </div>
+                          <div className="ml-4">
+                            <button
+                              onClick={() => handleViewApplication(application)}
+                              className="px-3 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg hover:from-blue-600 hover:to-purple-700 transition-all duration-200 text-sm font-medium flex items-center space-x-2"
+                            >
+                              <FaEye className="w-4 h-4" />
+                              <span>View Details</span>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         )}
 
@@ -332,9 +573,7 @@ const UserDashboard = () => {
               <div className="flex items-center justify-between p-6 border-b border-white/20">
                 <div className="flex items-center">
                   <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full flex items-center justify-center">
-                    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                    </svg>
+                    <FaUserEdit className="w-6 h-6 text-white" />
                   </div>
                   <div className="ml-3">
                     <h3 className="text-lg font-semibold text-white">Edit Profile</h3>
@@ -345,9 +584,7 @@ const UserDashboard = () => {
                   onClick={() => setShowProfileEdit(false)}
                   className="text-gray-400 hover:text-white transition-colors duration-200"
                 >
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
+                  <FaTimes className="w-6 h-6" />
                 </button>
               </div>
 
@@ -418,9 +655,7 @@ const UserDashboard = () => {
               <div className="flex items-center justify-between p-6 border-b border-white/20">
                 <div className="flex items-center">
                   <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-600 rounded-full flex items-center justify-center">
-                    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                    </svg>
+                    <FaLock className="w-6 h-6 text-white" />
                   </div>
                   <div className="ml-3">
                     <h3 className="text-lg font-semibold text-white">Change Password</h3>
@@ -431,9 +666,7 @@ const UserDashboard = () => {
                   onClick={() => setShowPasswordChange(false)}
                   className="text-gray-400 hover:text-white transition-colors duration-200"
                 >
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
+                  <FaTimes className="w-6 h-6" />
                 </button>
               </div>
 
@@ -489,6 +722,120 @@ const UserDashboard = () => {
                 >
                   Change Password
                 </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Application View Modal */}
+      {showApplicationView && selectedApplication && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm overflow-y-auto h-full w-full z-[9999] flex items-center justify-center modal-backdrop">
+          <div className="relative mx-auto p-0 w-full max-w-2xl">
+            <div className="relative bg-white/10 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 transform transition-all">
+              {/* Header */}
+              <div className="flex items-center justify-between p-6 border-b border-white/20">
+                <div className="flex items-center">
+                  <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-r from-emerald-500 to-blue-600 rounded-full flex items-center justify-center">
+                    <FaFileAlt className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="ml-3">
+                    <h3 className="text-lg font-semibold text-white">Application Details</h3>
+                    <p className="text-sm text-gray-300">{selectedApplication.type}</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setShowApplicationView(false)}
+                  className="text-gray-400 hover:text-white transition-colors duration-200"
+                >
+                  <FaTimes className="w-6 h-6" />
+                </button>
+              </div>
+
+              {/* Content */}
+              <div className="px-6 py-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Application Information */}
+                  <div className="space-y-4">
+                    <h4 className="font-semibold text-white border-b border-white/20 pb-2">
+                      Application Information
+                    </h4>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300">Application Type</label>
+                      <p className="text-sm text-white">{selectedApplication.type}</p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300">Status</label>
+                      <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getApplicationStatusBadge(selectedApplication.status)}`}>
+                        {getApplicationStatusIcon(selectedApplication.status)}
+                        <span className="ml-1">{selectedApplication.status}</span>
+                      </span>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300">Submitted Date</label>
+                      <p className="text-sm text-white">{formatDate(selectedApplication.submittedAt)}</p>
+                    </div>
+                    {selectedApplication.reviewedAt && (
+                      <div>
+                        <label className="block text-sm font-medium text-gray-300">Reviewed Date</label>
+                        <p className="text-sm text-white">{formatDate(selectedApplication.reviewedAt)}</p>
+                      </div>
+                    )}
+                    {selectedApplication.reviewedBy && (
+                      <div>
+                        <label className="block text-sm font-medium text-gray-300">Reviewed By</label>
+                        <p className="text-sm text-white">{selectedApplication.reviewedBy}</p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Documents and Notes */}
+                  <div className="space-y-4">
+                    <h4 className="font-semibold text-white border-b border-white/20 pb-2">
+                      Documents & Notes
+                    </h4>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300">Uploaded Documents</label>
+                      <div className="mt-2 space-y-2">
+                        {selectedApplication.documents.map((doc, index) => (
+                          <div key={index} className="flex items-center space-x-2 p-2 bg-white/5 rounded-lg">
+                            <FaFileAlt className="w-4 h-4 text-gray-400" />
+                            <span className="text-sm text-white">{doc}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    {selectedApplication.notes && (
+                      <div>
+                        <label className="block text-sm font-medium text-gray-300">Notes</label>
+                        <p className="text-sm text-white bg-white/10 backdrop-blur-sm p-3 rounded-lg border border-white/20 mt-2">
+                          {selectedApplication.notes}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="flex items-center justify-end space-x-3 px-6 py-4 bg-white/5 rounded-b-2xl">
+                <button
+                  onClick={() => setShowApplicationView(false)}
+                  className="px-4 py-2 text-sm font-medium text-gray-300 bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+                >
+                  Close
+                </button>
+                {selectedApplication.status === 'Insufficient' && (
+                  <button
+                    onClick={() => {
+                      setShowApplicationView(false);
+                      setActiveTab('services');
+                    }}
+                    className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-blue-500 to-purple-600 border border-transparent rounded-lg hover:from-blue-600 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200"
+                  >
+                    Resubmit Application
+                  </button>
+                )}
               </div>
             </div>
           </div>

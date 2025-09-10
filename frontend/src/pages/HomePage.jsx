@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useLanguage } from '../context/LanguageContext'
 import ImageCarousel from '../../utils/ImageCarousel'
 import { FiZap, FiShield, FiTrendingUp } from 'react-icons/fi'
+import { FaHome, FaBriefcase, FaGraduationCap, FaIdCard } from 'react-icons/fa'
 
 
 
@@ -32,6 +33,13 @@ const HomePage = () => {
           <div className="absolute top-1/3 -right-20 h-72 w-72 rounded-full bg-teal-200/30 blur-3xl"/>
           <div className="absolute bottom-0 w-full h-40 bg-gradient-to-b from-transparent to-cyan-50"/>
         </div>
+
+        {/* Additional soft background accents below the carousel */}
+        <div aria-hidden className="pointer-events-none absolute left-0 right-0 -z-10">
+          <div className="absolute -top-10 left-1/3 h-56 w-56 rounded-full bg-cyan-300/25 blur-3xl"/>
+          <div className="absolute top-32 right-10 h-64 w-64 rounded-full bg-teal-200/25 blur-3xl"/>
+          <div className="absolute top-[28rem] left-6 h-48 w-48 rounded-full bg-cyan-200/25 blur-3xl"/>
+        </div>
                  <div className="bg-gradient-to-b from-cyan-50/60 to-white/80">
            <div className="container mx-auto px-4 py-16 sm:py-20 md:py-24 lg:py-28">
              {/* Mobile Layout - Single Column */}
@@ -46,10 +54,10 @@ const HomePage = () => {
                </div>
                <div className="rounded-xl border border-cyan-100/70 bg-white/70 p-4 backdrop-blur-sm mb-6">
                  <p className="text-sm leading-relaxed text-gray-800 mb-3">
-                   At <span className="font-semibold text-cyan-800">Hireshield</span> we believe that every great hire begins with <span className="bg-cyan-100/60 text-cyan-900 px-1 py-0.5 rounded">{t('trust')}</span>. As a next-gen background verification company, we specialize in delivering <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('fast')}</span>, <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('reliable')}</span>, and <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('compliant')}</span> screening services.
+                   {t('heroIntro1_p1')} <span className="font-semibold text-cyan-800">Hireshield</span> {t('heroIntro1_p2')} <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('fast')}</span>, <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('reliable')}</span> {t('heroIntro1_and')} <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('compliant')}</span> {t('heroIntro1_tail')}
                  </p>
                  <p className="text-sm leading-relaxed text-gray-800">
-                   Our tech-enabled platform ensures that every candidate is vetted with <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('precision')}</span>, <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('transparency')}</span>, and <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('care')}</span>.
+                   {t('heroIntro2_p1')} <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('precision')}</span>, <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('transparency')}</span>, {t('heroIntro1_and')} <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('care')}</span>{t('heroIntro2_tail')}
                  </p>
                </div>
                <div className="flex flex-col gap-3">
@@ -71,10 +79,10 @@ const HomePage = () => {
                  </div>
                  <div className="rounded-xl border border-cyan-100/70 bg-white/70 p-5 backdrop-blur-sm">
                    <p className="text-[1.05rem] lg:text-[1.125rem] leading-relaxed text-gray-800 mb-3">
-                     At <span className="font-semibold text-cyan-800">Hireshield</span> we believe that every great hire begins with <span className="bg-cyan-100/60 text-cyan-900 px-1 py-0.5 rounded">{t('trust')}</span>. As a next-gen background verification company, we specialize in delivering <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('fast')}</span>, <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('reliable')}</span>, and <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('compliant')}</span> screening services that empower organizations to make confident hiring decisions.
+                     {t('heroIntro1_p1')} <span className="font-semibold text-cyan-800">Hireshield</span> {t('heroIntro1_p2')} <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('fast')}</span>, <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('reliable')}</span> {t('heroIntro1_and')} <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('compliant')}</span> {t('heroIntro1_tail')}
                    </p>
                    <p className="text-[1.05rem] lg:text-[1.125rem] leading-relaxed text-gray-800">
-                     Whether you're a startup scaling rapidly or an enterprise managing complex onboarding workflows, our tech-enabled platform ensures that every candidate is vetted with <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('precision')}</span>, <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('transparency')}</span>, and <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('care')}</span>.
+                     {t('heroIntro2_p1')} <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('precision')}</span>, <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('transparency')}</span>, {t('heroIntro1_and')} <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('care')}</span>{t('heroIntro2_tail')}
                    </p>
                  </div>
                  <div className="flex gap-3 flex-wrap mt-5">
@@ -94,6 +102,14 @@ const HomePage = () => {
            </div>
          </div>
       </section>
+
+      {/* Background effects for sections below hero */}
+      <div className="relative">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+          <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-cyan-200/30 blur-3xl"/>
+          <div className="absolute top-1/3 -left-20 h-64 w-64 rounded-full bg-teal-200/30 blur-3xl"/>
+          <div className="absolute bottom-0 right-1/4 h-48 w-48 rounded-full bg-cyan-300/20 blur-3xl"/>
+        </div>
 
       <section className="container mx-auto px-4 py-8 sm:py-12">
         <div className="grid gap-3 sm:gap-4 grid-cols-2 md:grid-cols-4">
@@ -125,29 +141,40 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* Services teaser */}
+      {/* Services teaser - upgraded UI */}
       <section className="container mx-auto px-4 py-12">
-        <div className="bg-white rounded-2xl shadow-sm border p-6 md:p-8">
-          <div className="flex items-center justify-between flex-wrap gap-4 mb-4">
-            <h2 className="text-xl md:text-2xl font-semibold">Verification Services</h2>
+        <div className="rounded-2xl p-6 md:p-8 bg-gradient-to-br from-cyan-50 to-teal-50 border border-cyan-100 shadow-sm">
+          <div className="flex items-center justify-between flex-wrap gap-4 mb-6">
+            <h2 className="text-xl md:text-2xl font-semibold text-gray-900">{t('verificationServices')}</h2>
             <div className="flex gap-3">
-              <Link to="/services" className="px-4 py-2 rounded-md bg-white text-cyan-800 font-medium border border-cyan-200 hover:bg-cyan-50">Explore Services</Link>
-              <Link to="/dashboard" className="px-4 py-2 rounded-md bg-cyan-700 text-white font-medium hover:bg-cyan-800">Apply Now</Link>
+              <Link to="/services" className="px-4 py-2 rounded-md bg-white text-cyan-800 font-medium border border-cyan-200 hover:bg-cyan-50">{t('ourServices')}</Link>
+              <Link to="/dashboard" className="px-4 py-2 rounded-md bg-gradient-to-r from-cyan-700 to-teal-600 text-white font-medium hover:from-cyan-800 hover:to-teal-700">{t('applyNow')}</Link>
             </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-4 rounded-lg border">
-              <h3 className="font-semibold mb-1">Address Verification</h3>
-              <p className="text-sm text-gray-600">Aadhaar, passport, rental agreement</p>
-            </div>
-            <div className="p-4 rounded-lg border">
-              <h3 className="font-semibold mb-1">Employment</h3>
-              <p className="text-sm text-gray-600">Payslips, appointment letter, relieving letter</p>
-            </div>
-            <div className="p-4 rounded-lg border">
-              <h3 className="font-semibold mb-1">Education & IDs</h3>
-              <p className="text-sm text-gray-600">Certificates, 10th marks, PAN, voter ID</p>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            {[
+              { icon: FaHome, title: t('addressVerification'), desc: t('addressVerificationDesc') },
+              { icon: FaBriefcase, title: t('employmentVerification'), desc: t('employmentVerificationDesc') },
+              { icon: FaGraduationCap, title: t('educationVerification'), desc: t('educationVerificationDesc') },
+              { icon: FaIdCard, title: t('idVerification'), desc: t('idVerificationDesc') },
+            ].map((s) => {
+              const Icon = s.icon
+              return (
+                <div key={s.title} className="group relative rounded-xl p-[1px] bg-gradient-to-b from-cyan-200 to-teal-200">
+                  <div className="h-full w-full rounded-xl bg-white p-5 shadow-sm transition-transform duration-200 group-hover:-translate-y-0.5">
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-600 to-teal-500 text-white flex items-center justify-center shrink-0 leading-none mt-0.5 md:mt-1">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-gray-900 mb-1">{s.title}</h3>
+                        <p className="text-sm text-gray-600">{s.desc}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
           </div>
         </div>
       </section>
@@ -218,6 +245,8 @@ const HomePage = () => {
           </div>
         </div>
       </section>
+
+      </div>{/* end background effects wrapper */}
     </div>
   )
 }

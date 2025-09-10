@@ -1,10 +1,38 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { db } from '../firebase';
+import { collection, getDocs, doc, deleteDoc } from 'firebase/firestore';
 import toast from 'react-hot-toast';
+import { 
+  FaUser, 
+  FaChartBar, 
+  FaBolt, 
+  FaCheckCircle, 
+  FaUserEdit,
+  FaLock,
+  FaTimes,
+  FaEye,
+  FaTrash,
+  FaSearch,
+  FaChevronDown,
+  FaUsers,
+  FaEnvelope,
+  FaShieldAlt,
+  FaHome,
+  FaBriefcase,
+  FaGraduationCap,
+  FaIdCard,
+  FaFileAlt,
+  FaClock,
+  FaExclamationTriangle,
+  FaCheck,
+  FaTimes as FaReject,
+  FaEdit
+} from 'react-icons/fa';
 
 const SuperAdminDashboard = () => {
-  const { user, getAllUsers, createAdmin, updateUserRole, updateUserStatus, deleteUser } = useAuth();
+  const { user, getAllUsers, createAdmin, updateUserStatus, deleteUser } = useAuth();
   const { t } = useLanguage();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -85,6 +113,10 @@ const SuperAdminDashboard = () => {
   const [showContactDeleteConfirm, setShowContactDeleteConfirm] = useState(false);
   const [contactDeleteTarget, setContactDeleteTarget] = useState({ id: '', name: '' });
 
+  // Application management states
+  const [applicationSearchTerm, setApplicationSearchTerm] = useState("");
+  const [applicationsPerPage, setApplicationsPerPage] = useState(5);
+
   useEffect(() => {
     loadUsers();
     loadContacts();
@@ -148,10 +180,23 @@ const SuperAdminDashboard = () => {
     setLoading(false);
   };
 
-  const loadContacts = () => {
-    const savedContacts = localStorage.getItem('contactSubmissions');
-    if (savedContacts) {
-      setContacts(JSON.parse(savedContacts));
+  const loadContacts = async () => {
+    try {
+      const contactsSnapshot = await getDocs(collection(db, 'Contact'));
+      const contactsData = contactsSnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+      // Sort by submission date (newest first)
+      contactsData.sort((a, b) => {
+        const dateA = a.submittedAt?.toDate ? a.submittedAt.toDate() : new Date(a.submittedAt);
+        const dateB = b.submittedAt?.toDate ? b.submittedAt.toDate() : new Date(b.submittedAt);
+        return dateB - dateA;
+      });
+      setContacts(contactsData);
+    } catch (error) {
+      console.error('Error loading contacts:', error);
+      toast.error('Failed to load contacts');
     }
   };
 
@@ -220,18 +265,6 @@ const SuperAdminDashboard = () => {
     }
   };
 
-
-
-  const handleRoleChange = async (userId, newRole) => {
-    const result = await updateUserRole(userId, newRole);
-    if (result.success) {
-      toast.success('User role updated successfully!');
-      loadUsers();
-    } else {
-      toast.error(result.error);
-    }
-  };
-
   const handleStatusChange = async (userId, isActive) => {
     const result = await updateUserStatus(userId, isActive);
     if (result.success) {
@@ -277,20 +310,19 @@ const SuperAdminDashboard = () => {
     setShowContactDeleteConfirm(true);
   };
 
-  const confirmContactDelete = () => {
+  const confirmContactDelete = async () => {
     if (!contactDeleteTarget.id) return;
 
-    const existingContacts = JSON.parse(localStorage.getItem('contactSubmissions') || '[]');
-    const updatedContacts = existingContacts.filter(contact => contact.id !== contactDeleteTarget.id);
-    localStorage.setItem('contactSubmissions', JSON.stringify(updatedContacts));
-    
-    // Dispatch event to update admin dashboards
-    window.dispatchEvent(new Event('contactUpdated'));
-    
-    toast.success(t('contactDeleted'));
-    setShowContactDeleteConfirm(false);
-    setContactDeleteTarget({ id: '', name: '' });
-    loadContacts();
+    try {
+      await deleteDoc(doc(db, 'Contact', contactDeleteTarget.id));
+      setContacts(contacts.filter(contact => contact.id !== contactDeleteTarget.id));
+      setShowContactDeleteConfirm(false);
+      setContactDeleteTarget({ id: '', name: '' });
+      toast.success('Contact deleted successfully!');
+    } catch (error) {
+      console.error('Error deleting contact:', error);
+      toast.error('Failed to delete contact');
+    }
   };
 
   const cancelContactDelete = () => {
@@ -404,9 +436,9 @@ const SuperAdminDashboard = () => {
       {/* Header */}
       <div className="border-white/10">
         <div className="max-w-7xl mx-auto px-2 sm:px-4 md:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4 sm:py-6">
+          <div className="flex justify-between items-center py-3 sm:py-4">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg text-center sm:text-left">{t('superAdminDashboard')}</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg text-center sm:text-left pt-4">{t('superAdminDashboard')}</h1>
               <p className="text-indigo-100 mt-1 drop-shadow-md italic text-center sm:text-left text-sm sm:text-base">{t('welcomeBack')}, {user?.firstName} {user?.lastName}</p>
             </div>
           </div>
@@ -414,14 +446,15 @@ const SuperAdminDashboard = () => {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="max-w-7xl mx-auto px-2 sm:px-4 md:px-6 lg:px-8 mt-6 sm:mt-8">
+      <div className="max-w-7xl mx-auto px-2 sm:px-4 md:px-6 lg:px-8 mt-4 sm:mt-6">
         <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-1 sm:p-2 border border-white/10 shadow-2xl">
           <nav className="flex flex-col sm:flex-row space-y-1 sm:space-y-0 sm:space-x-2">
             {[
               { id: 'overview', name: t('overview'), icon: '' },
               { id: 'users', name: t('userManagement'), count: newUsersCount, icon: '' },
-              { id: 'admins', name: t('Admin Management'), count: newContactsCount, icon: '' },
-              { id: '2fa', name: '2FA Management', icon: '' },
+              { id: 'admins', name: t('adminManagement') || 'Admin Management', count: newContactsCount, icon: '' },
+              { id: 'applications', name: t('applicationManagement') || 'Application Management', count: 0, icon: '' },
+              { id: '2fa', name: t('twoFAManagement') || '2FA Management', icon: '' },
               { id: 'contacts', name: t('contactManagement'), count: newContactsCount, icon: '' }
             ].map((tab) => (
               <button
@@ -462,7 +495,7 @@ const SuperAdminDashboard = () => {
               <div className="flex items-center justify-between mb-3 sm:mb-4">
                 <h3 className="text-base sm:text-lg font-semibold text-white">{t('userStatistics')}</h3>
                 <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
-                  <span className="text-white text-sm sm:text-lg">📊</span>
+                  <FaChartBar className="text-white text-sm sm:text-lg" />
                 </div>
               </div>
               <div className="space-y-3 sm:space-y-4">
@@ -497,33 +530,33 @@ const SuperAdminDashboard = () => {
               <div className="flex items-center justify-between mb-3 sm:mb-4">
                 <h3 className="text-base sm:text-lg font-semibold text-white">{t('quickActions')}</h3>
                 <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-full flex items-center justify-center">
-                  <span className="text-white text-sm sm:text-lg">⚡</span>
+                  <FaBolt className="text-white text-sm sm:text-lg" />
                 </div>
               </div>
               <div className="space-y-2 sm:space-y-3">
                 <button
                   onClick={() => setShowCreateAdmin(true)}
-                  className="w-full px-3 sm:px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 transition-colors duration-200 text-sm sm:text-base" 
+                  className="w-full px-3 sm:px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 transition-colors duration-200 text-sm sm:text-base cursor-pointer" 
                 >
-                  👥 {t('createNewAdmin')}
+                  <FaUsers className="inline mr-2" /> {t('createNewAdmin')}
                 </button>
                 <button
                   onClick={() => setActiveTab('users')}
-                  className="w-full px-3 sm:px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 text-sm sm:text-base"
+                  className="w-full px-3 sm:px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 text-sm sm:text-base cursor-pointer"
                 >
-                  👤 {t('manageUsers')}
+                  <FaUser className="inline mr-2" /> {t('manageUsers')}
                 </button>
                 <button
                   onClick={() => setActiveTab('contacts')}
-                  className="w-full px-3 sm:px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors duration-200 text-sm sm:text-base"
+                  className="w-full px-3 sm:px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors duration-200 text-sm sm:text-base cursor-pointer"
                 >
-                  📧 {t('viewContacts')}
+                  <FaEnvelope className="inline mr-2" /> {t('viewContacts')}
                 </button>
                 <button
                   onClick={() => setActiveTab('2fa')}
-                  className="w-full px-3 sm:px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 text-sm sm:text-base"
+                  className="w-full px-3 sm:px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 text-sm sm:text-base cursor-pointer"
                 >
-                  🔒 2FA Management
+                  <FaShieldAlt className="inline mr-2" /> 2FA Management
                 </button>
               </div>
             </div>
@@ -532,7 +565,7 @@ const SuperAdminDashboard = () => {
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold text-white">Your Profile</h3>
                 <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
-                  <span className="text-white text-lg">👤</span>
+                  <FaUser className="text-white text-lg" />
                 </div>
               </div>
               <div className="space-y-3">
@@ -569,7 +602,7 @@ const SuperAdminDashboard = () => {
               </div>
               {isGoogleUser && (
                 <div className="mt-4 text-sm text-gray-300 bg-white/10 backdrop-blur-sm p-3 rounded-lg border border-white/20">
-                  <p className="font-medium text-white mb-1">🔐 Google Account</p>
+                  <p className="font-medium text-white mb-1"><FaLock className="inline mr-2" />Google Account</p>
                   <p>Your password is managed by Google. To change your password, please visit your Google Account settings.</p>
                 </div>
               )}
@@ -591,9 +624,7 @@ const SuperAdminDashboard = () => {
                   <label htmlFor="search" className="sr-only">Search users</label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                      </svg>
+                      <FaSearch className="h-5 w-5 text-gray-400" />
                     </div>
                     <input
                       id="search"
@@ -695,10 +726,7 @@ const SuperAdminDashboard = () => {
                                 className="text-indigo-400 hover:text-indigo-300 p-2 rounded-full hover:bg-white/10 transition-colors duration-200"
                                 title="View User"
                               >
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                </svg>
+                                <FaEye className="w-5 h-5" />
                               </button>
                               <button
                                 onClick={() => {
@@ -716,9 +744,7 @@ const SuperAdminDashboard = () => {
                                 title="Delete User"
                                 disabled={userItem.role === 'super_admin'}
                               >
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
+                                <FaTrash className="w-5 h-5" />
                               </button>
                             </div>
                           </td>
@@ -873,6 +899,76 @@ const SuperAdminDashboard = () => {
           </div>
         )}
 
+        {activeTab === 'applications' && (
+          <div className="bg-white/10 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20">
+            <div className="px-6 py-4 border-b border-white/10">
+              <h3 className="text-lg font-semibold text-white">
+                Application Management
+              </h3>
+              <p className="text-sm text-gray-300 mt-1">
+                Review and manage user verification applications
+              </p>
+            </div>
+
+            {/* Search Bar */}
+            <div className="px-6 py-4 border-b border-white/20">
+              <div className="flex items-center justify-between">
+                <div className="w-[80%]">
+                  <label htmlFor="applicationSearch" className="sr-only">
+                    Search applications
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <FaSearch className="h-5 w-5 text-gray-400" />
+                    </div>
+                    <input
+                      id="applicationSearch"
+                      type="text"
+                      placeholder="Search by type, status, or user..."
+                      value={applicationSearchTerm}
+                      onChange={(e) => setApplicationSearchTerm(e.target.value)}
+                      className="block w-full pl-10 pr-3 py-2 border border-white/20 rounded-lg leading-5 bg-white/10 backdrop-blur-sm text-white placeholder-gray-400 focus:outline-none focus:placeholder-gray-300 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    />
+                  </div>
+                </div>
+
+                {/* Applications per page selector */}
+                <div className="flex items-center space-x-2">
+                  <label
+                    htmlFor="applicationsPerPage"
+                    className="text-sm font-medium text-gray-300"
+                  >
+                    Show:
+                  </label>
+                  <div className="relative">
+                    <select
+                      id="applicationsPerPage"
+                      value={applicationsPerPage}
+                      onChange={(e) =>
+                        setApplicationsPerPage(Number(e.target.value))
+                      }
+                      className="block w-15 pr-8 pl-3 py-2 border border-white/20 rounded-lg leading-5 bg-cyan-700 backdrop-blur-sm text-white focus:outline-none focus:ring-1 focus:ring-cyan-600 focus:border-cyan-700 sm:text-sm appearance-none"
+                    >
+                      <option value={5}>5</option>
+                      <option value={10}>10</option>
+                      <option value={15}>15</option>
+                      <option value={20}>20</option>
+                    </select>
+                    <FaChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-300" />
+                  </div>
+                  <span className="text-sm text-gray-300">per page</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-6 text-center">
+              <FaFileAlt className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+              <p className="text-gray-300 text-lg">Application Management</p>
+              <p className="text-gray-400 text-sm">This feature will be available soon for managing user applications</p>
+            </div>
+          </div>
+        )}
+
         {activeTab === '2fa' && (
           <div className="bg-white/10 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20">
             <div className="px-6 py-4 border-b border-white/20">
@@ -935,7 +1031,7 @@ const SuperAdminDashboard = () => {
               </div>
               
               <div className="bg-emerald-900/20 border border-emerald-500/30 rounded-xl p-4">
-                <h5 className="text-emerald-400 font-semibold mb-2">ℹ️ 2FA Information</h5>
+                <h5 className="text-emerald-400 font-semibold mb-2"><FaShieldAlt className="inline mr-2" />2FA Information</h5>
                 <ul className="text-sm text-gray-300 space-y-1">
                   <li>• New admin users automatically have 2FA enabled</li>
                   <li>• Admins must complete 2FA setup on first login</li>
@@ -961,9 +1057,7 @@ const SuperAdminDashboard = () => {
                   <label htmlFor="contactSearch" className="sr-only">Search contacts</label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                      </svg>
+                      <FaSearch className="h-5 w-5 text-gray-400" />
                     </div>
                     <input
                       id="contactSearch"
@@ -993,9 +1087,7 @@ const SuperAdminDashboard = () => {
                       <option value={15}>15</option>
                       <option value={20}>20</option>
                     </select>
-                    <svg className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                    </svg>
+                    <FaChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-300" />
                   </div>
                   <span className="text-sm text-gray-300">per page</span>
                 </div>
@@ -1092,7 +1184,7 @@ const SuperAdminDashboard = () => {
                             </div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
-                             {new Date(contact.submittedAt).toLocaleDateString()}
+                             {formatDate(contact.submittedAt)}
                            </td>
                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                              <div className="flex space-x-2">
@@ -1101,19 +1193,14 @@ const SuperAdminDashboard = () => {
                                  className="text-indigo-400 hover:text-indigo-300 p-2 rounded-full hover:bg-white/10 transition-colors duration-200"
                                  title="View Details"
                                >
-                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                 </svg>
+                                 <FaEye className="w-5 h-5" />
                                </button>
                                                              <button
                                 onClick={() => handleDeleteContact(contact.id, contact.name)}
                                 className="text-red-400 hover:text-red-300 p-2 rounded-full hover:bg-white/10 transition-colors duration-200"
                                 title="Delete Contact"
                               >
-                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                 </svg>
+                                 <FaTrash className="w-5 h-5" />
                                </button>
                              </div>
                            </td>
@@ -1176,9 +1263,9 @@ const SuperAdminDashboard = () => {
               {/* Header */}
               <div className="flex items-center justify-between p-6 border-b border-white/20">
                 <div className="flex items-center">
-                  <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-full flex items-center justify-center">
-                    <span className="text-white text-lg">👤</span>
-                  </div>
+                    <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-full flex items-center justify-center">
+                      <FaUser className="text-white text-lg" />
+                    </div>
                   <div className="ml-3">
                     <h3 className="text-lg font-semibold text-white">Create New Admin</h3>
                     <p className="text-sm text-gray-300">Add details; 2FA will be required on first login</p>
@@ -1188,9 +1275,7 @@ const SuperAdminDashboard = () => {
                   onClick={() => setShowCreateAdmin(false)}
                   className="text-gray-400 hover:text-white transition-colors duration-200"
                 >
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
+                  <FaTimes className="w-6 h-6" />
                 </button>
               </div>
 
@@ -1327,7 +1412,7 @@ const SuperAdminDashboard = () => {
               <div className="flex items-center justify-between p-6 border-b border-white/20">
                 <div className="flex items-center">
                   <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full flex items-center justify-center">
-                    <span className="text-white text-lg">👤</span>
+                    <FaUser className="text-white text-lg" />
                   </div>
                   <div className="ml-3">
                     <h3 className="text-lg font-semibold text-white">User Details</h3>
@@ -1335,9 +1420,7 @@ const SuperAdminDashboard = () => {
                   </div>
                 </div>
                 <button onClick={() => setShowUserView(false)} className="text-gray-400 hover:text-white transition-colors duration-200">
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
+                  <FaTimes className="w-6 h-6" />
                 </button>
               </div>
               <div className="px-6 py-4 space-y-3">
@@ -1379,9 +1462,7 @@ const SuperAdminDashboard = () => {
                <div className="flex items-center justify-between p-6 border-b border-white/20">
                  <div className="flex items-center">
                    <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full flex items-center justify-center">
-                     <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                     </svg>
+                     <FaUserEdit className="w-6 h-6 text-white" />
                    </div>
                    <div className="ml-3">
                      <h3 className="text-lg font-semibold text-white">Contact Details</h3>
@@ -1392,9 +1473,7 @@ const SuperAdminDashboard = () => {
                    onClick={() => setShowContactView(false)}
                    className="text-gray-400 hover:text-white transition-colors duration-200"
                  >
-                   <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                   </svg>
+                   <FaTimes className="w-6 h-6" />
                  </button>
                </div>
                
@@ -1479,7 +1558,7 @@ const SuperAdminDashboard = () => {
                      </div>
                      <div>
                        <label className="block text-sm font-medium text-gray-300">Submitted Date</label>
-                       <p className="text-sm text-white">{new Date(selectedContact.submittedAt).toLocaleString()}</p>
+                       <p className="text-sm text-white">{formatDate(selectedContact.submittedAt)}</p>
                      </div>
                      <div>
                        <label className="block text-sm font-medium text-gray-300">Contact ID</label>
@@ -1497,12 +1576,7 @@ const SuperAdminDashboard = () => {
                  >
                    Close
                  </button>
-                                   <button
-                    onClick={() => handleDeleteContact(selectedContact.id, selectedContact.name)}
-                    className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-red-500 to-red-600 border border-transparent rounded-lg hover:from-red-600 hover:to-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-all duration-200"
-                  >
-                    Delete Contact
-                  </button>
+                                   
                </div>
              </div>
            </div>

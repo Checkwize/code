@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import LoadingOverlay from './LoadingOverlay';
 import { useAuth } from '../context/AuthContext';
 
-const TwoFactorSetup = ({ userId, onSetupComplete }) => {
+const TwoFactorSetup = ({ userId, onSetupComplete, onBackToLogin }) => {
   const navigate = useNavigate();
   const { hydrateFromToken } = useAuth();
   const [loading, setLoading] = useState(false);
@@ -97,11 +97,11 @@ const TwoFactorSetup = ({ userId, onSetupComplete }) => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-900 to-slate-900 flex items-center justify-center px-4">
-      <div className="max-w-md w-full bg-white/95 backdrop-blur-sm border border-white/20 rounded-2xl p-8 shadow-2xl">
-        <div className="text-center mb-8">
-          <h2 className="text-2xl font-bold text-gray-800 mb-2">Two-Factor Authentication Setup</h2>
-          <p className="text-gray-600">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-900 to-slate-900 flex items-center justify-center px-4 py-8">
+      <div className="max-w-md w-full bg-white/95 backdrop-blur-sm border border-white/20 rounded-2xl p-6 shadow-2xl my-8">
+        <div className="text-center mb-6">
+          <h2 className="text-xl font-bold text-gray-800 mb-2">Two-Factor Authentication Setup</h2>
+          <p className="text-gray-600 text-sm">
             {step === 1 ? 'Setting up 2FA for your admin account...' : 'Scan the QR code with your authenticator app'}
           </p>
         </div>
@@ -114,15 +114,15 @@ const TwoFactorSetup = ({ userId, onSetupComplete }) => {
         )}
 
         {step === 2 && (
-          <div className="space-y-6">
+          <div className="space-y-4">
             <div className="text-center">
-              <div className="bg-white p-4 rounded-lg inline-block mb-4">
-                <img src={qrCode} alt="2FA QR Code" className="w-48 h-48" />
+              <div className="bg-white p-3 rounded-lg inline-block mb-4">
+                <img src={qrCode} alt="2FA QR Code" className="w-40 h-40" />
               </div>
-              <p className="text-sm text-gray-600 mb-2">
+              <p className="text-sm text-gray-600 mb-3">
                 Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.)
               </p>
-              <div className="bg-gray-100 p-3 rounded-lg">
+              <div className="bg-gray-100 p-2 rounded-lg">
                 <p className="text-xs text-gray-700 font-mono break-all">
                   Manual entry code: {secret}
                 </p>
@@ -158,10 +158,18 @@ const TwoFactorSetup = ({ userId, onSetupComplete }) => {
 
             <div className="text-center">
               <button
-                onClick={() => setStep(1)}
+                onClick={() => {
+                  if (onBackToLogin) {
+                    onBackToLogin();
+                  } else {
+                    // Fallback: Clear any pending tokens and go back to login
+                    window.pendingTwoFAToken = null;
+                    navigate('/login', { replace: true });
+                  }
+                }}
                 className="text-emerald-600 hover:text-emerald-700 text-sm font-medium transition-colors duration-200"
               >
-                ← Back to Setup
+                ← Back to Login
               </button>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import LanguageSwitcher from './LanguageSwitcher';
@@ -9,6 +9,7 @@ const Header = () => {
   const { user, isAuthenticated, logout, isSuperAdmin, isAdmin, updateProfile, updateSuperAdminProfile, changePassword } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const location = useLocation();
   const [showDropdown, setShowDropdown] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
@@ -60,7 +61,12 @@ const Header = () => {
     console.log('Profile update result:', result);
     
     if (result.success) {
-      toast.success(t('profileUpdated'));
+      // Check if 2FA setup is required after email change
+      if (result.data?.requires2FASetup) {
+        toast.success('Profile updated successfully! 2FA setup will be required on next login due to email change.', { duration: 5000 });
+      } else {
+        toast.success(t('profileUpdated'));
+      }
       setShowProfileEdit(false);
     } else {
       toast.error(result.error);
@@ -141,14 +147,7 @@ const Header = () => {
     return '/dashboard';
   };
 
-  const getRoleBadge = (role) => {
-    const badges = {
-      super_admin: 'bg-purple-100 text-purple-800',
-      admin: 'bg-blue-100 text-blue-800',
-      user: 'bg-gray-100 text-gray-800'
-    };
-    return badges[role] || 'bg-gray-100 text-gray-800';
-  };
+  // getRoleBadge was unused; removed to satisfy linter
 
      const isScrolled = scrollProgress > 0.02;
    // Use darker colors for better visibility, especially on mobile
@@ -162,13 +161,20 @@ const Header = () => {
       };
 
   const averageLightness = (fromLightness + toLightness) / 2;
-  const isDarkBackground = averageLightness < 50; // switch text palette when background is darker
+  // Use gradient-based contrast just for the title, independent of route theme
+  const isTitleOnDark = averageLightness < 50;
+  
+  // Determine if we're on a dashboard page (dark background) or other pages (light background)
+  const isDashboardPage = location.pathname === '/dashboard' || 
+                         location.pathname === '/admin' || 
+                         location.pathname === '/superadmin';
+  const isDarkBackground = isDashboardPage; // Dashboard pages have dark backgrounds, others have light
 
   const navLinkClass = ({ isActive }) => {
     if (isActive) {
       return `px-3 py-2 text-md font-medium rounded-md ${isDarkBackground ? 'text-cyan-900 bg-white/90' : 'text-white bg-cyan-700'}`;
     }
-    return `px-3 py-2 text-sm font-medium rounded-md ${isDarkBackground ? 'text-white/90 hover:text-white hover:bg-white/10' : 'text-cyan-700 hover:text-cyan-900 hover:bg-cyan-50'}`;
+    return `px-3 py-2 text-sm font-medium rounded-md ${isDarkBackground ? 'text-white/90 hover:text-white hover:bg-white/10' : 'text-cyan-100 hover:text-cyan-900 hover:bg-cyan-50'}`;
   };
 
      return (
@@ -179,8 +185,8 @@ const Header = () => {
          <Link to="/" className="hidden sm:flex items-center gap-1 sm:gap-2">
            <img src="./hire_logo.png" alt="hire shield logo" className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12"/>
            <div className='text-lg sm:text-xl md:text-2xl'>
-           <span className={`font-semibold ${isDarkBackground ? 'text-white' : 'text-gray-800'}`}>Hire</span>
-           <span className={`font-bold ${isDarkBackground ? 'text-cyan-300' : 'text-cyan-700'}`}>Shield</span>
+           <span className={`font-semibold ${isTitleOnDark ? 'text-white' : 'text-gray-800'}`}>Hire</span>
+           <span className={`font-bold ${isTitleOnDark ? 'text-cyan-300' : 'text-cyan-700'}`}>Shield</span>
            </div>
          </Link>
          
@@ -211,23 +217,28 @@ const Header = () => {
              <div className="relative profile-dropdown-container">
                <button
                  onClick={() => setShowDropdown(!showDropdown)}
-                 className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-2 text-sm sm:text-md font-medium rounded-md cursor-pointer ${isDarkBackground ? 'text-white/90 hover:text-white hover:bg-white/10' : 'text-gray-700 hover:text-blue-700 hover:bg-gray-50'}`}
+                 className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-2 text-sm sm:text-md font-medium rounded-md cursor-pointer ${isDarkBackground ? 'text-white/90 hover:text-white hover:bg-white/10' : 'text-gray-100 hover:text-blue-700 hover:bg-gray-50'}`}
                >
                  <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs sm:text-sm font-medium">
                    {user?.firstName?.charAt(0)}{user?.lastName?.charAt(0)}
                  </div>
                  <span className="hidden sm:block">{user?.firstName} {user?.lastName}</span>
-                 <span className={`hidden lg:block px-2 py-1 rounded-full text-xs font-medium ${getRoleBadge(user?.role)}`}>
-                   {user?.role?.replace('_', ' ')}
-                 </span>
                </button>
               
               {showDropdown && (
-                <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-0 z-[9999]">
+                <div className={`absolute right-[-4] mt-2 w-48 backdrop-blur-sm rounded-xl shadow-2xl py-0 z-[9999] ${
+                  isDarkBackground 
+                    ? 'bg-white/10 border border-white/20' 
+                    : 'bg-white/95 border border-gray-200/50'
+                }`}>
                   <Link
                     to={getDashboardLink()}
                     onClick={() => setShowDropdown(false)}
-                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center space-x-2"
+                    className={`block px-4 py-2 text-sm hover:rounded-t-xl flex items-center space-x-2 font-semibold transition-colors duration-200 ${
+                      isDarkBackground 
+                        ? 'text-white hover:bg-white/10' 
+                        : 'text-gray-700 hover:bg-gray-100'
+                    }`}
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z" />
@@ -240,7 +251,11 @@ const Header = () => {
                       setShowProfileEdit(true);
                       setShowDropdown(false);
                     }}
-                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer flex items-center space-x-2"
+                    className={`block w-full text-left px-4 py-2 text-sm cursor-pointer flex items-center space-x-2 font-semibold transition-colors duration-200 ${
+                      isDarkBackground 
+                        ? 'text-white hover:bg-white/10' 
+                        : 'text-gray-700 hover:bg-gray-100'
+                    }`}
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -253,7 +268,11 @@ const Header = () => {
                         setShowPasswordChange(true);
                         setShowDropdown(false);
                       }}
-                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer flex items-center space-x-2"
+                      className={`block w-full text-left px-4 py-2 text-sm cursor-pointer flex items-center space-x-2 font-semibold transition-colors duration-200 ${
+                        isDarkBackground 
+                          ? 'text-white hover:bg-white/10' 
+                          : 'text-gray-700 hover:bg-gray-100'
+                      }`}
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
@@ -261,10 +280,16 @@ const Header = () => {
                       <span>{t('changePassword')}</span>
                     </button>
                   )}
-                  <div className="border-t border-gray-100 my-1"></div>
+                  <div className={`border-t my-1 ${
+                    isDarkBackground ? 'border-white/20' : 'border-gray-200/50'
+                  }`}></div>
                   <button
                     onClick={handleLogout}
-                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:rounded-b-md hover:bg-red-800 hover:text-white flex items-center cursor-pointer space-x-2"
+                    className={`block w-full text-left px-4 py-2 text-sm hover:rounded-b-xl flex items-center cursor-pointer space-x-2 font-semibold transition-colors duration-200 ${
+                      isDarkBackground 
+                        ? 'text-white hover:bg-red-500/20 hover:text-red-300' 
+                        : 'text-gray-700 hover:bg-red-50 hover:text-red-600'
+                    }`}
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -276,7 +301,7 @@ const Header = () => {
             </div>
                      ) : (
              <>
-               <Link to="/login" className={`px-2 sm:px-3 py-2 text-xs sm:text-sm font-medium ${isDarkBackground ? 'text-white hover:text-cyan-200' : 'text-gray-800 hover:text-gray-900'}`}>
+               <Link to="/login" className={`px-2 sm:px-3 py-2 text-xs sm:text-sm font-medium ${isDarkBackground ? 'text-white hover:text-cyan-200' : 'text-cyan-100 hover:text-gray-100'}`}>
                  {t('login')}
                </Link>
                <Link to="/signup" className={`px-2 sm:px-3 py-2 text-xs sm:text-sm font-medium rounded-md transition-all duration-200 ${

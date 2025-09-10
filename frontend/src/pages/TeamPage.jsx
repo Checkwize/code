@@ -40,14 +40,14 @@ const TeamPage = () => {
   const { t } = useLanguage();
   const team = [
     {
-      name: 'Kumar Jagannath',
-      title: 'Business Strategy & Operations',
+      name: t('kumarJagannathName'),
+      title: t('kumarJagannathTitle'),
       phone: '7996969355',
       bio: t('kumarJagannathBio')
     },
     {
-      name: 'Divya Murugan',
-      title: 'Brand & Growth Strategy',
+      name: t('divyaMuruganName'),
+      title: t('divyaMuruganTitle'),
       phone: '8105159428',
       bio: t('divyaMuruganBio')
     }

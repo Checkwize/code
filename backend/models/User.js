@@ -95,6 +95,9 @@ class UserModel {
       last2FASetup: null,
       requires2FA: false,
       last2FAVerification: null,
+      // Email change tracking for superadmin 2FA requirements
+      lastEmailChange: null,
+      emailChangeCount: 0,
       ...data,
     };
   }

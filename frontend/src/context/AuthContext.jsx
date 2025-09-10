@@ -158,7 +158,6 @@ function AuthProvider  ({ children }) {
       console.log('updateProfile response:', { status: response.status, data });
 
       if (response.ok) {
-
         setUser(data.user);
         return { success: true, data };
       } else {
@@ -187,7 +186,6 @@ function AuthProvider  ({ children }) {
       console.log('updateSuperAdminProfile response:', { status: response.status, data });
 
       if (response.ok) {
-
         setUser(data.user);
         return { success: true, data };
       } else {

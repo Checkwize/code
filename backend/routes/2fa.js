@@ -48,10 +48,10 @@ router.post('/setup', authenticateTokenOrTwoFA, async (req, res) => {
 
     const user = await UserModel.findById(userId);
     if (!user) return res.status(404).json({ message: 'User not found' });
-    if (user.role !== 'admin') return res.status(400).json({ message: '2FA can only be set up for admin users' });
+    if (user.role !== 'admin' && user.role !== 'super_admin') return res.status(400).json({ message: '2FA can only be set up for admin and super admin users' });
 
     const secret = speakeasy.generateSecret({
-      name: `HireShield Admin - ${user.email}`,
+      name: `HireShield ${user.role === 'super_admin' ? 'Super Admin' : 'Admin'} - ${user.email}`,
       issuer: 'HireShield',
       length: 20
     });

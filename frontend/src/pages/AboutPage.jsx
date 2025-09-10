@@ -1,5 +1,6 @@
 import React from 'react'
 import { useLanguage } from '../context/LanguageContext'
+import { FaBullseye, FaEye, FaStar, FaRocket, FaLock, FaMobileAlt } from 'react-icons/fa'
 
 const AboutPage = () => {
   const { t } = useLanguage();
@@ -50,8 +51,8 @@ const AboutPage = () => {
         <div className="grid gap-6 md:grid-cols-3 mb-8">
           <div className="group relative rounded-xl p-[1px] bg-gradient-to-b from-cyan-200 to-teal-200">
             <div className="h-full w-full rounded-xl bg-white p-6 shadow-sm transition-transform duration-200 group-hover:-translate-y-0.5">
-              <div className="w-12 h-12 mx-auto rounded-full bg-gradient-to-br from-cyan-600 to-teal-500 text-white flex items-center justify-center text-lg font-semibold shadow mb-4">
-                🎯
+              <div className="w-12 h-12 mx-auto rounded-full bg-gradient-to-br from-cyan-600 to-teal-500 text-white flex items-center justify-center shadow mb-4">
+                <FaBullseye className="w-7 h-7" />
               </div>
               <h3 className="font-semibold text-gray-900 text-center mb-3">{t('mission')}</h3>
               <p className="text-sm text-gray-600 text-center">
@@ -62,8 +63,8 @@ const AboutPage = () => {
           
           <div className="group relative rounded-xl p-[1px] bg-gradient-to-b from-cyan-200 to-teal-200">
             <div className="h-full w-full rounded-xl bg-white p-6 shadow-sm transition-transform duration-200 group-hover:-translate-y-0.5">
-              <div className="w-12 h-12 mx-auto rounded-full bg-gradient-to-br from-cyan-600 to-teal-500 text-white flex items-center justify-center text-lg font-semibold shadow mb-4">
-                🔮
+              <div className="w-12 h-12 mx-auto rounded-full bg-gradient-to-br from-cyan-600 to-teal-500 text-white flex items-center justify-center shadow mb-4">
+                <FaEye className="w-7 h-7" />
               </div>
               <h3 className="font-semibold text-gray-900 text-center mb-3">{t('vision')}</h3>
               <p className="text-sm text-gray-600 text-center">
@@ -74,8 +75,8 @@ const AboutPage = () => {
           
           <div className="group relative rounded-xl p-[1px] bg-gradient-to-b from-cyan-200 to-teal-200">
             <div className="h-full w-full rounded-xl bg-white p-6 shadow-sm transition-transform duration-200 group-hover:-translate-y-0.5">
-              <div className="w-12 h-12 mx-auto rounded-full bg-gradient-to-br from-cyan-600 to-teal-500 text-white flex items-center justify-center text-lg font-semibold shadow mb-4">
-                ⭐
+              <div className="w-12 h-12 mx-auto rounded-full bg-gradient-to-br from-cyan-600 to-teal-500 text-white flex items-center justify-center shadow mb-4">
+                <FaStar className="w-7 h-7" />
               </div>
               <h3 className="font-semibold text-gray-900 text-center mb-3">{t('values')}</h3>
               <p className="text-sm text-gray-600 text-center">
@@ -90,8 +91,8 @@ const AboutPage = () => {
           <h2 className="text-2xl font-semibold mb-4 text-gray-800">{t('whyChooseHiresheild')}</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-full bg-cyan-600 text-white flex items-center justify-center text-sm font-semibold flex-shrink-0">
-                🚀
+              <div className="w-9 h-9 rounded-full bg-cyan-600 text-white flex items-center justify-center flex-shrink-0">
+                <FaRocket className="w-5 h-5" />
               </div>
               <div>
                 <h4 className="font-medium text-gray-900 mb-1">{t('fastEfficient')}</h4>
@@ -99,8 +100,8 @@ const AboutPage = () => {
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center text-sm font-semibold flex-shrink-0">
-                🔒
+              <div className="w-9 h-9 rounded-full bg-teal-600 text-white flex items-center justify-center flex-shrink-0">
+                <FaLock className="w-5 h-5" />
               </div>
               <div>
                 <h4 className="font-medium text-gray-900 mb-1">{t('secureCompliant')}</h4>
@@ -108,8 +109,8 @@ const AboutPage = () => {
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-full bg-cyan-600 text-white flex items-center justify-center text-sm font-semibold flex-shrink-0">
-                📱
+              <div className="w-9 h-9 rounded-full bg-cyan-600 text-white flex items-center justify-center flex-shrink-0">
+                <FaMobileAlt className="w-5 h-5" />
               </div>
               <div>
                 <h4 className="font-medium text-gray-900 mb-1">{t('mobileFirst')}</h4>
@@ -117,8 +118,8 @@ const AboutPage = () => {
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center text-sm font-semibold flex-shrink-0">
-                🎯
+              <div className="w-9 h-9 rounded-full bg-teal-600 text-white flex items-center justify-center flex-shrink-0">
+                <FaBullseye className="w-5 h-5" />
               </div>
               <div>
                 <h4 className="font-medium text-gray-900 mb-1">{t('scalableSolution')}</h4>

@@ -38,8 +38,37 @@ router.post('/login', async (req, res) => {
     const isPasswordValid = await user.comparePassword(password);
     if (!isPasswordValid) return res.status(401).json({ message: 'Invalid credentials' });
 
-    // Enforce 2FA for admins
+    // Enforce 2FA for admins and superadmins
     if (user.role === 'admin' && user.requires2FA) {
+      if (!user.twoFactorEnabled) {
+        const tempToken = jwt.sign({ userId: user._id, twofa: true }, process.env.JWT_SECRET, { expiresIn: '10m' });
+        return res.status(200).json({
+          message: '2FA setup required',
+          requires2FASetup: true,
+          userId: user._id,
+          user: user.toJSON(),
+          tempToken
+        });
+      }
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      const last2FA = user.last2FAVerification && typeof user.last2FAVerification.toDate === 'function'
+        ? user.last2FAVerification.toDate()
+        : user.last2FAVerification;
+      if (!last2FA || last2FA < thirtyDaysAgo) {
+        const tempToken = jwt.sign({ userId: user._id, twofa: true }, process.env.JWT_SECRET, { expiresIn: '10m' });
+        return res.status(200).json({
+          message: '2FA verification required',
+          requires2FAVerification: true,
+          userId: user._id,
+          user: user.toJSON(),
+          tempToken
+        });
+      }
+    }
+
+    // Enforce 2FA for superadmins (always required)
+    if (user.role === 'super_admin') {
       if (!user.twoFactorEnabled) {
         const tempToken = jwt.sign({ userId: user._id, twofa: true }, process.env.JWT_SECRET, { expiresIn: '10m' });
         return res.status(200).json({
@@ -121,6 +150,35 @@ router.post('/google', async (req, res) => {
       }
     }
 
+    // Check if 2FA is required for superadmin users (always required)
+    if (user.role === 'super_admin') {
+      if (!user.twoFactorEnabled) {
+        const tempToken = jwt.sign({ userId: user._id, twofa: true }, process.env.JWT_SECRET, { expiresIn: '10m' });
+        return res.status(200).json({
+          message: '2FA setup required',
+          requires2FASetup: true,
+          userId: user._id,
+          user: user.toJSON(),
+          tempToken
+        });
+      }
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      const last2FA = user.last2FAVerification && typeof user.last2FAVerification.toDate === 'function'
+        ? user.last2FAVerification.toDate()
+        : user.last2FAVerification;
+      if (!last2FA || last2FA < thirtyDaysAgo) {
+        const tempToken = jwt.sign({ userId: user._id, twofa: true }, process.env.JWT_SECRET, { expiresIn: '10m' });
+        return res.status(200).json({
+          message: '2FA verification required',
+          requires2FAVerification: true,
+          userId: user._id,
+          user: user.toJSON(),
+          tempToken
+        });
+      }
+    }
+
     user = await User.updateById(user._id, { lastLogin: new Date() });
     const token = generateToken(user._id);
     res.json({ message: 'Google auth successful', token, user: user.toJSON() });
@@ -153,16 +211,89 @@ router.put('/profile', authenticateToken, async (req, res) => {
       if (existingUser) return res.status(400).json({ message: 'Email already exists' });
     }
 
-    const updated = await User.updateById(current._id, {
+    // Track email changes for superadmin users
+    const updateData = {
       ...(username ? { username } : {}),
       ...(firstName ? { firstName } : {}),
       ...(lastName ? { lastName } : {}),
       ...(email ? { email } : {}),
-    });
+    };
 
-    res.json({ message: 'Profile updated successfully', user: updated.toJSON() });
+    // If email is being changed and user is superadmin, reset 2FA and track the change
+    if (email && email !== current.email && current.role === 'super_admin') {
+      updateData.lastEmailChange = new Date();
+      updateData.emailChangeCount = (current.emailChangeCount || 0) + 1;
+      // Reset 2FA for superadmin after email change
+      updateData.twoFactorSecret = null;
+      updateData.twoFactorEnabled = false;
+      updateData.requires2FA = true;
+      updateData.last2FASetup = null;
+      updateData.last2FAVerification = null;
+    }
+
+    const updated = await User.updateById(current._id, updateData);
+
+    res.json({ 
+      message: 'Profile updated successfully', 
+      user: updated.toJSON(),
+      ...(email && email !== current.email && current.role === 'super_admin' ? {
+        requires2FASetup: true,
+        message: 'Profile updated successfully. 2FA setup will be required on next login due to email change.'
+      } : {})
+    });
   } catch (error) {
     console.error('Profile update error:', error);
+    res.status(500).json({ message: 'Failed to update profile' });
+  }
+});
+
+// Super admin profile update endpoint (same as regular profile but with explicit super admin check)
+router.put('/super-admin/profile', authenticateToken, requireSuperAdmin, async (req, res) => {
+  try {
+    const { username, firstName, lastName, email } = req.body;
+    const current = await User.findById(req.user._id);
+
+    if (username && username !== current.username) {
+      const existingUser = await User.findOne({ username });
+      if (existingUser) return res.status(400).json({ message: 'Username already exists' });
+    }
+    if (email && email !== current.email) {
+      const existingUser = await User.findOne({ email });
+      if (existingUser) return res.status(400).json({ message: 'Email already exists' });
+    }
+
+    // Track email changes for superadmin users
+    const updateData = {
+      ...(username ? { username } : {}),
+      ...(firstName ? { firstName } : {}),
+      ...(lastName ? { lastName } : {}),
+      ...(email ? { email } : {}),
+    };
+
+    // If email is being changed and user is superadmin, reset 2FA and track the change
+    if (email && email !== current.email && current.role === 'super_admin') {
+      updateData.lastEmailChange = new Date();
+      updateData.emailChangeCount = (current.emailChangeCount || 0) + 1;
+      // Reset 2FA for superadmin after email change
+      updateData.twoFactorSecret = null;
+      updateData.twoFactorEnabled = false;
+      updateData.requires2FA = true;
+      updateData.last2FASetup = null;
+      updateData.last2FAVerification = null;
+    }
+
+    const updated = await User.updateById(current._id, updateData);
+
+    res.json({ 
+      message: 'Profile updated successfully', 
+      user: updated.toJSON(),
+      ...(email && email !== current.email && current.role === 'super_admin' ? {
+        requires2FASetup: true,
+        message: 'Profile updated successfully. 2FA setup will be required on next login due to email change.'
+      } : {})
+    });
+  } catch (error) {
+    console.error('Super admin profile update error:', error);
     res.status(500).json({ message: 'Failed to update profile' });
   }
 });
