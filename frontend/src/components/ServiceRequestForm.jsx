@@ -77,6 +77,8 @@ const SERVICES = {
   },
 }
 
+const MAX_FILE_BYTES = 1 * 1024 * 1024 // 1MB per file limit
+
 const FileInput = ({ id, label, multiple, onChange }) => (
   <div>
     <label className="block text-sm font-medium text-gray-300 mb-2" htmlFor={id}>{label}</label>
@@ -227,22 +229,39 @@ const ServiceRequestForm = () => {
     })
   }
 
-  const resolveUserId = () => user?._id || user?.id || user?.email || 'anonymous'
+  const resolveUserId = () => {
+    // Prefer Firebase Auth UID for Storage paths to satisfy common security rules
+    const firebaseUid = auth?.currentUser?.uid
+    return firebaseUid || user?._id || user?.id || user?.email || 'anonymous'
+  }
+
+  const resolveUserName = () => {
+    const full = [user?.firstName, user?.lastName].filter(Boolean).join(' ').trim()
+    return full || user?.username || (user?.email ? user.email.split('@')[0] : '') || 'user'
+  }
+
+  const sanitizeFolder = (name) => String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'user'
 
   const uploadFileOrFiles = async (basePath, key, fileOrFiles) => {
     if (!fileOrFiles) return null
     if (Array.isArray(fileOrFiles)) {
       const urls = []
       for (const file of fileOrFiles) {
+        if (file && file.size > MAX_FILE_BYTES) {
+          throw new Error(`File ${file.name} exceeds 1MB limit`)
+        }
         const fileRef = ref(storage, `${basePath}/${key}/${Date.now()}-${file.name}`)
-        await uploadBytes(fileRef, file)
+        await uploadBytes(fileRef, file, { contentType: file.type || 'application/octet-stream' })
         urls.push(await getDownloadURL(fileRef))
       }
       return urls
     } else {
       const file = fileOrFiles
+      if (file && file.size > MAX_FILE_BYTES) {
+        throw new Error(`File ${file.name} exceeds 1MB limit`)
+      }
       const fileRef = ref(storage, `${basePath}/${key}/${Date.now()}-${file.name}`)
-      await uploadBytes(fileRef, file)
+      await uploadBytes(fileRef, file, { contentType: file.type || 'application/octet-stream' })
       return await getDownloadURL(fileRef)
     }
   }
@@ -269,7 +288,8 @@ const ServiceRequestForm = () => {
 
       if (serviceKey === 'all-services') {
         // Handle all services submission
-        const basePath = `users/${uid}/all-services/${timestamp}`
+        const displayName = sanitizeFolder(resolveUserName())
+        const basePath = `users/${uid}/${displayName}/all-services/${timestamp}`
         const requests = []
         
         // Define all services for comprehensive submission
@@ -332,6 +352,8 @@ const ServiceRequestForm = () => {
             serviceKey,
             notes: notes || '',
             userId: uid,
+            userName: resolveUserName(),
+            userEmail: user?.email || null,
             status: 'submitted',
             createdAt: serverTimestamp(),
             isAllServicesSubmission: true,
@@ -399,6 +421,8 @@ const ServiceRequestForm = () => {
             serviceKey: 'references',
             notes: notes || '',
             userId: uid,
+            userName: resolveUserName(),
+            userEmail: user?.email || null,
             status: 'submitted',
             createdAt: serverTimestamp(),
             isAllServicesSubmission: true,
@@ -418,8 +442,9 @@ const ServiceRequestForm = () => {
         toast.success(`Successfully submitted ${requests.length} service request(s)!`)
       } else {
         // Handle single service submission
-        const basePath = `users/${uid}/${serviceKey}/${timestamp}`
-      const payload = { serviceKey, notes: notes || '', userId: uid, status: 'submitted', createdAt: serverTimestamp() }
+        const displayName = sanitizeFolder(resolveUserName())
+        const basePath = `users/${uid}/${displayName}/${serviceKey}/${timestamp}`
+      const payload = { serviceKey, notes: notes || '', userId: uid, userName: resolveUserName(), userEmail: user?.email || null, status: 'submitted', createdAt: serverTimestamp() }
 
       if (current.documents) {
         for (const doc of current.documents) {
@@ -456,7 +481,10 @@ const ServiceRequestForm = () => {
       setNumReferences(1)
     } catch (err) {
       console.error(err)
-      toast.error('Failed to submit request.')
+      const message = typeof err?.message === 'string' && err.message.includes('exceeds 1MB')
+        ? err.message
+        : 'Failed to submit request.'
+      toast.error(message)
     } finally {
       setSubmitting(false)
     }

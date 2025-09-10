@@ -3,6 +3,8 @@ import dotenv from 'dotenv';
 import cors from 'cors';
 import authRoutes from './routes/auth.js';
 import twoFARoutes from './routes/2fa.js';
+import fileRoutes from './routes/files.js';
+import serviceRequestRoutes from './routes/serviceRequests.js';
 import './firebaseAdmin.js';
 
 dotenv.config();
@@ -17,6 +19,8 @@ app.use(express.json());
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/2fa', twoFARoutes);
+app.use('/api/files', fileRoutes);
+app.use('/api/service-requests', serviceRequestRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

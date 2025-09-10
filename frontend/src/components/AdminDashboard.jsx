@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { db } from "../firebase";
-import { collection, getDocs, doc, deleteDoc } from "firebase/firestore";
+import { collection, getDocs, doc, deleteDoc, updateDoc, orderBy, query } from "firebase/firestore";
 import toast from "react-hot-toast";
 import { 
   FaUser, 
@@ -12,7 +12,6 @@ import {
   FaLock,
   FaTimes,
   FaEye,
-  FaTrash,
   FaSearch,
   FaChevronDown,
   FaFileAlt,
@@ -55,25 +54,19 @@ const AdminDashboard = () => {
   const [showUserView, setShowUserView] = useState(false);
   const [selectedUserRow, setSelectedUserRow] = useState(null);
 
-  // Delete confirmation modal state
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState({
-    id: "",
-    name: "",
-    type: "",
-  });
 
-  // Contact delete confirmation modal state
-  const [showContactDeleteConfirm, setShowContactDeleteConfirm] =
-    useState(false);
-  const [contactDeleteTarget, setContactDeleteTarget] = useState({
-    id: "",
-    name: "",
-  });
 
   // Application management states
   const [applicationSearchTerm, setApplicationSearchTerm] = useState("");
   const [applicationsPerPage, setApplicationsPerPage] = useState(5);
+  const [applications, setApplications] = useState([]);
+  const [appCurrentPage, setAppCurrentPage] = useState(1);
+  const [showAppView, setShowAppView] = useState(false);
+  const [selectedApp, setSelectedApp] = useState(null);
+  const [appUpdate, setAppUpdate] = useState({ status: '', remarks: '' });
+  const [appStatusFilter, setAppStatusFilter] = useState('All');
+  const [appTypeFilter, setAppTypeFilter] = useState('All');
+  const [showAppUser, setShowAppUser] = useState(false);
 
   // Safe date formatter for Firestore Timestamps, numbers, and strings
   const formatDate = (value) => {
@@ -119,6 +112,7 @@ const AdminDashboard = () => {
     loadUsers();
     loadContacts();
     loadViewedStatus();
+    loadApplications();
   }, []);
 
   // Update profile form when user data changes
@@ -208,41 +202,25 @@ const AdminDashboard = () => {
     }
   };
 
-  const handleStatusChange = async (userId, isActive) => {
-    const result = await updateUserStatus(userId, isActive);
-    if (result.success) {
-      toast.success(
-        `User ${isActive ? "activated" : "deactivated"} successfully!`
-      );
-      loadUsers();
-    } else {
-      toast.error(result.error);
+  const loadApplications = async () => {
+    try {
+      // Avoid composite index by fetching all then sorting client-side
+      const snap = await getDocs(collection(db, 'serviceRequests'));
+      const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      items.sort((a, b) => {
+        const ad = a.createdAt?.toDate ? a.createdAt.toDate() : (a.createdAt ? new Date(a.createdAt) : 0);
+        const bd = b.createdAt?.toDate ? b.createdAt.toDate() : (b.createdAt ? new Date(b.createdAt) : 0);
+        return bd - ad;
+      });
+      setApplications(items);
+    } catch (e) {
+      console.error('Error loading applications:', e);
+      toast.error('Failed to load applications');
     }
   };
 
-  const handleDeleteUser = async (userId, userName, userType = "user") => {
-    setDeleteTarget({ id: userId, name: userName, type: userType });
-    setShowDeleteConfirm(true);
-  };
 
-  const confirmDelete = async () => {
-    if (!deleteTarget.id) return;
 
-    const result = await deleteUser(deleteTarget.id);
-    if (result.success) {
-      toast.success(`${deleteTarget.name} deleted successfully!`);
-      setShowDeleteConfirm(false);
-      setDeleteTarget({ id: "", name: "", type: "" });
-      loadUsers();
-    } else {
-      toast.error(result.error);
-    }
-  };
-
-  const cancelDelete = () => {
-    setShowDeleteConfirm(false);
-    setDeleteTarget({ id: "", name: "", type: "" });
-  };
 
   const handleViewContact = (contact) => {
     setSelectedContact(contact);
@@ -250,30 +228,6 @@ const AdminDashboard = () => {
     saveViewedStatus("contact", contact.id);
   };
 
-  const handleDeleteContact = (contactId, contactName) => {
-    setContactDeleteTarget({ id: contactId, name: contactName });
-    setShowContactDeleteConfirm(true);
-  };
-
-  const confirmContactDelete = async () => {
-    if (!contactDeleteTarget.id) return;
-
-    try {
-      await deleteDoc(doc(db, 'Contact', contactDeleteTarget.id));
-      setContacts(contacts.filter(contact => contact.id !== contactDeleteTarget.id));
-      setShowContactDeleteConfirm(false);
-      setContactDeleteTarget({ id: "", name: "" });
-      toast.success("Contact deleted successfully!");
-    } catch (error) {
-      console.error('Error deleting contact:', error);
-      toast.error('Failed to delete contact');
-    }
-  };
-
-  const cancelContactDelete = () => {
-    setShowContactDeleteConfirm(false);
-    setContactDeleteTarget({ id: "", name: "" });
-  };
 
   // Profile update handlers
   const handleUpdateProfile = async (e) => {
@@ -438,7 +392,7 @@ const AdminDashboard = () => {
       {/* Content */}
       <div className="max-w-7xl mx-auto px-2 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6">
         {activeTab === "overview" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
             <div className="bg-white/10 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 p-4 sm:p-6 hover:bg-white/15 transition-all duration-300 hover:scale-105">
               <div className="flex items-center justify-between mb-3 sm:mb-4">
                 <h3 className="text-base sm:text-lg font-semibold text-white">
@@ -551,39 +505,6 @@ const AdminDashboard = () => {
                 )}
               </div>
             </div>
-
-            <div className="bg-white/10 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 p-6 hover:bg-white/15 transition-all duration-300 hover:scale-105">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-white">
-                  Permissions
-                </h3>
-                <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg flex items-center justify-center">
-                  <FaCheckCircle className="w-5 h-5 text-white" />
-                </div>
-              </div>
-              <div className="space-y-2 text-sm">
-                <p className="flex items-center p-2 bg-green-50 rounded-lg">
-                  <span className="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
-                  View all regular users
-                </p>
-                <p className="flex items-center p-2 bg-green-50 rounded-lg">
-                  <span className="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
-                  Activate/deactivate users
-                </p>
-                <p className="flex items-center p-2 bg-green-50 rounded-lg">
-                  <span className="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
-                  View contact submissions
-                </p>
-                <p className="flex items-center p-2 bg-red-50 rounded-lg">
-                  <span className="w-2 h-2 bg-red-500 rounded-full mr-2"></span>
-                  Cannot manage admins
-                </p>
-                <p className="flex items-center p-2 bg-red-50 rounded-lg">
-                  <span className="w-2 h-2 bg-red-500 rounded-full mr-2"></span>
-                  Cannot change user roles
-                </p>
-              </div>
-            </div>
           </div>
         )}
 
@@ -673,31 +594,6 @@ const AdminDashboard = () => {
                             >
                               <FaEye className="w-5 h-5" />
                             </button>
-                            <button
-                              onClick={() => {
-                                handleStatusChange(
-                                  userItem._id,
-                                  !userItem.isActive
-                                );
-                                saveViewedStatus("user", userItem._id);
-                              }}
-                              className="text-blue-600 hover:text-blue-900 font-medium hover:bg-blue-50 px-3 py-1 rounded-md transition-colors duration-200"
-                            >
-                              {userItem.isActive ? "Deactivate" : "Activate"}
-                            </button>
-                            <button
-                              onClick={() =>
-                                handleDeleteUser(
-                                  userItem._id,
-                                  `${userItem.firstName} ${userItem.lastName}`,
-                                  "user"
-                                )
-                              }
-                              className="text-red-600 hover:text-red-900 p-2 rounded-full hover:bg-red-50 transition-colors duration-200"
-                              title="Delete User"
-                            >
-                              <FaTrash className="w-5 h-5" />
-                            </button>
                           </div>
                         </td>
                       </tr>
@@ -775,11 +671,289 @@ const AdminDashboard = () => {
                 </div>
               </div>
             </div>
+            {/* Applications Table */}
+            <div className="overflow-x-auto p-6">
+              {/* Filters */}
+              <div className="flex flex-wrap items-center justify-between mb-4">
+                <div className="flex items-center space-x-2">
+                  <span className="text-sm text-gray-300">Status:</span>
+                  {['All','Pending','Under Review','Insufficient','Approved','Rejected'].map(s => (
+                    <button key={s} onClick={()=>{ setAppStatusFilter(s); setAppCurrentPage(1); }} className={`px-2 py-1 rounded-full text-xs border ${appStatusFilter===s?'bg-indigo-600 text-white border-indigo-500':'bg-white/10 text-gray-300 border-white/20 hover:bg-white/20'}`}>{s}</button>
+                  ))}
+                </div>
+                <div className="flex items-center space-x-2 mt-2 sm:mt-0">
+                  <span className="text-sm text-gray-300">Type:</span>
+                  {['All', ...Array.from(new Set(applications.map(a => (a.serviceKey||'Verification').replace(/\b([a-z])/, m=>m.toUpperCase()).replace(/[-_]/g,' '))))].slice(0,8).map(t => (
+                    <button key={t} onClick={()=>{ setAppTypeFilter(t); setAppCurrentPage(1); }} className={`px-2 py-1 rounded-full text-xs border ${appTypeFilter===t?'bg-emerald-600 text-white border-emerald-500':'bg-white/10 text-gray-300 border-white/20 hover:bg-white/20'}`}>{t}</button>
+                  ))}
+                </div>
+              </div>
+              {applications.length === 0 ? (
+                <div className="text-center">
+                  <FaFileAlt className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                  <p className="text-gray-300 text-lg">No applications yet</p>
+                </div>
+              ) : (
+                <table className="min-w-full divide-y divide-white/20">
+                  <thead className="bg-white/10">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">User</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Type</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Status</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Submitted</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-transparent divide-y divide-white/20">
+                    {applications
+                      .filter(a => {
+                        const typeRaw = (a.serviceKey || 'Verification').replace(/\b([a-z])/, (m) => m.toUpperCase()).replace(/[-_]/g, ' ');
+                        const type = (a.serviceKey || '').toLowerCase();
+                        const statusVal = String(a.status || 'submitted').replace(/^submitted$/i,'Pending').replace(/_/g,' ');
+                        const status = statusVal.toLowerCase();
+                        const userInfo = (a.userId || '').toLowerCase();
+                        const term = applicationSearchTerm.toLowerCase();
+                        const bySearch = type.includes(term) || status.includes(term) || userInfo.includes(term);
+                        const byStatus = appStatusFilter==='All' || statusVal===appStatusFilter;
+                        const byType = appTypeFilter==='All' || typeRaw===appTypeFilter;
+                        return bySearch && byStatus && byType;
+                      })
+                      .slice((appCurrentPage - 1) * applicationsPerPage, appCurrentPage * applicationsPerPage)
+                      .map(app => (
+                      <tr key={app.id}>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{app.userName || app.userEmail || app.userId || '—'}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-white">{(app.serviceKey || 'Verification').replace(/\b([a-z])/, (m) => m.toUpperCase()).replace(/[-_]/g, ' ')}</td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            (app.status || 'submitted').toLowerCase() === 'approved' ? 'bg-green-100 text-green-800' :
+                            (app.status || '').toLowerCase() === 'rejected' ? 'bg-red-100 text-red-800' :
+                            (app.status || '').toLowerCase() === 'under_review' ? 'bg-blue-100 text-blue-800' :
+                            (app.status || '').toLowerCase() === 'insufficient' ? 'bg-orange-100 text-orange-800' :
+                            'bg-yellow-100 text-yellow-800'
+                          }`}>
+                            {String(app.status || 'Pending').replace(/^submitted$/i,'Pending').replace(/_/g,' ')}</span>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{formatDate(app.createdAt)}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                          <div className="flex items-center space-x-2">
+                            <button
+                              onClick={() => { setSelectedApp(app); setAppUpdate({ status: String(app.status || '').replace(/^submitted$/i,'Pending'), remarks: app.remarks || '' }); setShowAppView(true); }}
+                              className="text-indigo-400 hover:text-indigo-300 p-2 rounded-full hover:bg-white/10 transition-colors duration-200"
+                              title="Review"
+                            >
+                              <FaEye className="w-5 h-5" />
+                            </button>
+                            <button
+                              onClick={() => { setSelectedApp(app); setShowAppUser(true); }}
+                              className="text-blue-400 hover:text-blue-300 p-2 rounded-full hover:bg-white/10 transition-colors duration-200"
+                              title="View User"
+                            >
+                              <FaUser className="w-5 h-5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
 
-            <div className="p-6 text-center">
-              <FaFileAlt className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-300 text-lg">Application Management</p>
-              <p className="text-gray-400 text-sm">This feature will be available soon for managing user applications</p>
+            {/* Pagination */}
+            {Math.ceil(applications.filter(a => {
+              const type = (a.serviceKey || '').toLowerCase();
+              const status = (a.status || '').toLowerCase();
+              const userInfo = (a.userId || '').toLowerCase();
+              const term = applicationSearchTerm.toLowerCase();
+              return type.includes(term) || status.includes(term) || userInfo.includes(term);
+            }).length / applicationsPerPage) > 1 && (
+              <div className="px-6 py-4 border-t border-white/20">
+                <div className="flex items-center justify-between">
+                  <div className="text-sm text-gray-300">
+                    Showing {(appCurrentPage - 1) * applicationsPerPage + 1} to {Math.min(appCurrentPage * applicationsPerPage, applications.length)} of {applications.length} results
+                  </div>
+                  <div className="flex space-x-2">
+                    <button onClick={() => setAppCurrentPage(appCurrentPage - 1)} disabled={appCurrentPage === 1} className="px-3 py-2 text-sm font-medium text-gray-300 bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg hover:bg-white/20 disabled:opacity-50 disabled:cursor-not-allowed">Previous</button>
+                    <button onClick={() => setAppCurrentPage(appCurrentPage + 1)} disabled={appCurrentPage * applicationsPerPage >= applications.length} className="px-3 py-2 text-sm font-medium text-gray-300 bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg hover:bg-white/20 disabled:opacity-50 disabled:cursor-not-allowed">Next</button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Application Review Modal */}
+        {showAppView && selectedApp && (
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm overflow-y-auto h-full w-full z-[9999] flex items-center justify-center modal-backdrop">
+            <div className="relative mx-auto p-0 w-full max-w-2xl">
+              <div className="relative bg-white/10 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 transform transition-all">
+                <div className="flex items-center justify-between p-6 border-b border-white/20">
+                  <div className="flex items-center">
+                    <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full flex items-center justify-center">
+                      <FaFileAlt className="w-5 h-5 text-white" />
+                    </div>
+                    <div className="ml-3">
+                      <h3 className="text-lg font-semibold text-white">Review Application</h3>
+                      <p className="text-sm text-gray-300">{(selectedApp.serviceKey || 'Verification').replace(/\b([a-z])/, (m) => m.toUpperCase()).replace(/[-_]/g, ' ')}</p>
+                    </div>
+                  </div>
+                  <button onClick={() => setShowAppView(false)} className="text-gray-400 hover:text-white transition-colors duration-200"><FaTimes className="w-6 h-6" /></button>
+                </div>
+                <div className="px-6 py-4 space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300">User</label>
+                      <p className="text-sm text-white">{selectedApp.userName || selectedApp.userEmail || selectedApp.userId}</p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300">Submitted</label>
+                      <p className="text-sm text-white">{formatDate(selectedApp.createdAt)}</p>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300">Documents</label>
+                    <div className="mt-2 space-y-2">
+                      {Object.entries(selectedApp).filter(([k,v]) => {
+                        if (['userId','status','serviceKey','createdAt','reviewedAt','reviewedBy','notes','remarks','id'].includes(k)) return false;
+                        if (Array.isArray(v)) return v.some(x => typeof x === 'string' && (x.startsWith('http') || x.includes('firebasestorage')));
+                        return typeof v === 'string' && (v.startsWith('http') || v.includes('firebasestorage'));
+                      }).map(([k,v]) => (
+                        <div key={k} className="bg-white/5 rounded-lg p-3 border border-white/10">
+                          <div className="text-xs text-gray-400 mb-2">{k.replace(/[-_]/g,' ')}</div>
+                          {Array.isArray(v) ? (
+                            <div className="space-y-2">
+                              {v.filter(u => typeof u === 'string').map((u, idx) => {
+                                const path = (() => {
+                                  try {
+                                    const decoded = decodeURIComponent(u)
+                                    const m = decoded.match(/\/o\/(.*)\?alt=/)
+                                    if (m && m[1]) return m[1]
+                                    return decoded.split('/o/')[1]?.split('?')[0] || ''
+                                  } catch { return '' }
+                                })()
+                                return (
+                                  <button key={idx} onClick={async()=>{
+                                    try {
+                                      const token = localStorage.getItem('token')
+                                      const resp = await fetch('http://localhost:3000/api/files/signed-url', {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                                        body: JSON.stringify({ path })
+                                      })
+                                      const data = await resp.json()
+                                      if (resp.ok && data.url) {
+                                        window.open(data.url, '_blank')
+                                      } else {
+                                        toast.error(data.message || 'Failed to open file')
+                                      }
+                                    } catch (e) { toast.error('Failed to open file') }
+                                  }} className="text-indigo-300 hover:text-indigo-200 underline break-all text-sm text-left">Open document {idx+1}</button>
+                                )
+                              })}
+                            </div>
+                          ) : (
+                            (()=>{
+                              const path = (() => {
+                                try {
+                                  const decoded = decodeURIComponent(String(v))
+                                  const m = decoded.match(/\/o\/(.*)\?alt=/)
+                                  if (m && m[1]) return m[1]
+                                  return decoded.split('/o/')[1]?.split('?')[0] || ''
+                                } catch { return '' }
+                              })()
+                              return (
+                                <button onClick={async()=>{
+                                  try {
+                                    const token = localStorage.getItem('token')
+                                    const resp = await fetch('http://localhost:3000/api/files/signed-url', {
+                                      method: 'POST',
+                                      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                                      body: JSON.stringify({ path })
+                                    })
+                                    const data = await resp.json()
+                                    if (resp.ok && data.url) {
+                                      window.open(data.url, '_blank')
+                                    } else {
+                                      toast.error(data.message || 'Failed to open file')
+                                    }
+                                  } catch (e) { toast.error('Failed to open file') }
+                                }} className="text-indigo-300 hover:text-indigo-200 underline break-all text-sm text-left">Open document</button>
+                              )
+                            })()
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300">Status</label>
+                      <select value={appUpdate.status} onChange={(e)=>setAppUpdate(s=>({ ...s, status: e.target.value }))} className="mt-1 block w-full bg-gray-800/90 backdrop-blur-sm border border-white/20 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 hover:bg-gray-700/90 transition-colors duration-200">
+                        <option value="Pending" className="bg-gray-800 text-white">Pending</option>
+                        <option value="Under Review" className="bg-gray-800 text-white">Under Review</option>
+                        <option value="Insufficient" className="bg-gray-800 text-white">Insufficient</option>
+                        <option value="Approved" className="bg-gray-800 text-white">Approved</option>
+                        <option value="Rejected" className="bg-gray-800 text-white">Rejected</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300">Remarks</label>
+                      <input value={appUpdate.remarks} onChange={(e)=>setAppUpdate(s=>({ ...s, remarks: e.target.value }))} className="mt-1 block w-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-3 py-2 text-white" placeholder="Optional remarks" />
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center justify-end space-x-3 px-6 py-4 bg-white/5 rounded-b-2xl">
+                  <button onClick={()=>setShowAppView(false)} className="px-4 py-2 text-sm font-medium text-gray-300 bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg hover:bg-white/20">Close</button>
+                  <button onClick={async ()=>{
+                    try {
+                      const toBackend = (s)=> s === 'Pending' ? 'submitted' : s.toLowerCase().replace(/\s+/g,'_');
+                      await updateDoc(doc(db,'serviceRequests', selectedApp.id), {
+                        status: toBackend(appUpdate.status),
+                        remarks: appUpdate.remarks || '',
+                        reviewedBy: `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'Admin',
+                        reviewedAt: new Date()
+                      });
+                      toast.success('Application updated');
+                      setShowAppView(false);
+                      loadApplications();
+                    } catch (e) {
+                      console.error(e);
+                      toast.error('Failed to update application');
+                    }
+                  }} className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg">Save</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Application User Modal */}
+        {showAppUser && selectedApp && (
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm overflow-y-auto h-full w-full z-[9999] flex items-center justify-center modal-backdrop">
+            <div className="relative mx-auto p-0 w-full max-w-md">
+              <div className="relative bg-white/10 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 transform transition-all">
+                <div className="flex items-center justify-between p-6 border-b border-white/20">
+                  <div className="flex items-center">
+                    <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-600 rounded-full flex items-center justify-center">
+                      <FaUser className="w-5 h-5 text-white" />
+                    </div>
+                    <div className="ml-3">
+                      <h3 className="text-lg font-semibold text-white">Application User</h3>
+                      <p className="text-sm text-gray-300">Identifier and quick actions</p>
+                    </div>
+                  </div>
+                  <button onClick={() => setShowAppUser(false)} className="text-gray-400 hover:text-white transition-colors duration-200"><FaTimes className="w-6 h-6" /></button>
+                </div>
+                <div className="px-6 py-4 space-y-3">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300">User Identifier</label>
+                    <p className="text-sm text-white break-all">{selectedApp.userName || selectedApp.userEmail || selectedApp.userId || '—'}</p>
+                  </div>
+                </div>
+                <div className="flex items-center justify-end space-x-3 px-6 py-4 bg-white/5 rounded-b-2xl">
+                  <button onClick={()=>setShowAppUser(false)} className="px-4 py-2 text-sm font-medium text-gray-300 bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg hover:bg-white/20">Close</button>
+                </div>
+              </div>
             </div>
           </div>
         )}
@@ -1028,27 +1202,6 @@ const AdminDashboard = () => {
                                 title="View Details"
                               >
                                 <FaEye className="w-5 h-5" />
-                              </button>
-                              <button
-                                onClick={() =>
-                                  handleDeleteContact(contact.id, contact.name)
-                                }
-                                className="text-red-600 hover:text-red-900 p-2 rounded-full hover:bg-red-50 transition-colors duration-200"
-                                title="Delete Contact"
-                              >
-                                <svg
-                                  className="w-5 h-5"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  viewBox="0 0 24 24"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1 1v3M4 7h16"
-                                  />
-                                </svg>
                               </button>
                             </div>
                           </td>
@@ -1304,214 +1457,7 @@ const AdminDashboard = () => {
           </div>
         )}
 
-        {/* Delete Confirmation Modal */}
-        {showDeleteConfirm && deleteTarget.id && (
-          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm overflow-y-auto h-full w-full z-[9999] flex items-center justify-center modal-backdrop">
-            <div className="relative mx-auto p-0 w-full max-w-md">
-              <div className="relative bg-white/10 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 transform transition-all">
-                {/* Header */}
-                <div className="flex items-center justify-between p-6 border-b border-white/20">
-                  <div className="flex items-center">
-                    <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-r from-red-500 to-red-600 rounded-full flex items-center justify-center">
-                      <svg
-                        className="w-6 h-6 text-white"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"
-                        />
-                      </svg>
-                    </div>
-                    <div className="ml-3">
-                      <h3 className="text-lg font-semibold text-white">
-                        Confirm Deletion
-                      </h3>
-                      <p className="text-sm text-gray-300">
-                        This action cannot be undone
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={cancelDelete}
-                    className="text-gray-400 hover:text-white transition-colors duration-200"
-                  >
-                    <svg
-                      className="w-6 h-6"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M6 18L18 6M6 6l12 12"
-                      />
-                    </svg>
-                  </button>
-                </div>
 
-                {/* Content */}
-                <div className="px-6 py-4">
-                  <div className="text-center">
-                    <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-gradient-to-r from-red-500 to-red-600 mb-4">
-                      <svg
-                        className="h-8 w-8 text-white"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                        />
-                      </svg>
-                    </div>
-                    <h3 className="text-lg font-medium text-white mb-2">
-                      Delete {deleteTarget.type === "admin" ? "Admin" : "User"}
-                    </h3>
-                    <p className="text-sm text-gray-300 mb-6">
-                      Are you sure you want to delete{" "}
-                      <span className="font-semibold text-white">
-                        {deleteTarget.name}
-                      </span>
-                      ? This action cannot be undone and will permanently remove
-                      all their data.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Actions */}
-                <div className="flex items-center justify-end space-x-3 px-6 py-4 bg-white/5 rounded-b-2xl">
-                  <button
-                    onClick={cancelDelete}
-                    className="px-4 py-2 text-sm font-medium text-gray-300 bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={confirmDelete}
-                    className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-red-500 to-red-600 border border-transparent rounded-lg hover:from-red-600 hover:to-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-all duration-200"
-                  >
-                    Delete {deleteTarget.type === "admin" ? "Admin" : "User"}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Contact Delete Confirmation Modal */}
-        {showContactDeleteConfirm && contactDeleteTarget.id && (
-          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm overflow-y-auto h-full w-full z-[9999] flex items-center justify-center modal-backdrop">
-            <div className="relative mx-auto p-0 w-full max-w-md">
-              <div className="relative bg-white/10 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 transform transition-all">
-                {/* Header */}
-                <div className="flex items-center justify-between p-6 border-b border-white/20">
-                  <div className="flex items-center">
-                    <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-r from-red-500 to-red-600 rounded-full flex items-center justify-center">
-                      <svg
-                        className="w-6 h-6 text-white"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"
-                        />
-                      </svg>
-                    </div>
-                    <div className="ml-3">
-                      <h3 className="text-lg font-semibold text-white">
-                        Confirm Deletion
-                      </h3>
-                      <p className="text-sm text-gray-300">
-                        This action cannot be undone
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={cancelContactDelete}
-                    className="text-gray-400 hover:text-white transition-colors duration-200"
-                  >
-                    <svg
-                      className="w-6 h-6"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M6 18L18 6M6 6l12 12"
-                      />
-                    </svg>
-                  </button>
-                </div>
-
-                {/* Content */}
-                <div className="px-6 py-4">
-                  <div className="text-center">
-                    <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-gradient-to-r from-red-500 to-red-600 mb-4">
-                      <svg
-                        className="h-8 w-8 text-white"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                        />
-                      </svg>
-                    </div>
-                    <h3 className="text-lg font-medium text-white mb-2">
-                      Delete Contact Submission
-                    </h3>
-                    <p className="text-sm text-gray-300 mb-6">
-                      Are you sure you want to delete the contact submission
-                      from{" "}
-                      <span className="font-semibold text-white">
-                        {contactDeleteTarget.name}
-                      </span>
-                      ? This action cannot be undone and will permanently remove
-                      all their contact data.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Actions */}
-                <div className="flex items-center justify-end space-x-3 px-6 py-4 bg-white/5 rounded-b-2xl">
-                  <button
-                    onClick={cancelContactDelete}
-                    className="px-4 py-2 text-sm font-medium text-gray-300 bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={confirmContactDelete}
-                    className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-red-500 to-red-600 border border-transparent rounded-lg hover:from-red-600 hover:to-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-all duration-200"
-                  >
-                    Delete Contact
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
 
         {/* Profile Edit Modal */}
         {showProfileEdit && (

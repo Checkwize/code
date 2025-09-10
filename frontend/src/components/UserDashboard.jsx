@@ -1,4 +1,7 @@
 import React, { useState } from 'react';
+import { auth, db } from '../firebase';
+import { collection, query, where, getDocs, onSnapshot } from 'firebase/firestore';
+import { signInAnonymously, onAuthStateChanged } from 'firebase/auth';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
@@ -31,67 +34,89 @@ const UserDashboard = () => {
   const [applications, setApplications] = useState([]);
   const [showApplicationView, setShowApplicationView] = useState(false);
   const [selectedApplication, setSelectedApplication] = useState(null);
+  const [showDocPreview, setShowDocPreview] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState('');
 
   // Check if user signed up through Google (has googleId)
   const isGoogleUser = user?.googleId || user?.authProvider === 'google';
 
-  // Initialize applications with mock data
+  // Load user's applications from Firestore while preserving UI shape
   React.useEffect(() => {
-    // Mock applications data - in real app, this would come from API
-    const mockApplications = [
-      {
-        id: '1',
-        type: 'Address Verification',
-        status: 'Pending',
-        submittedAt: new Date('2024-01-15'),
-        reviewedAt: null,
-        reviewedBy: null,
-        documents: ['utility_bill.pdf', 'bank_statement.pdf'],
-        notes: 'Application submitted successfully'
-      },
-      {
-        id: '2',
-        type: 'Employment Verification',
-        status: 'Under Review',
-        submittedAt: new Date('2024-01-10'),
-        reviewedAt: new Date('2024-01-12'),
-        reviewedBy: 'Admin User',
-        documents: ['employment_letter.pdf', 'salary_certificate.pdf'],
-        notes: 'Currently being reviewed by our team'
-      },
-      {
-        id: '3',
-        type: 'Education Verification',
-        status: 'Insufficient',
-        submittedAt: new Date('2024-01-05'),
-        reviewedAt: new Date('2024-01-08'),
-        reviewedBy: 'Super Admin',
-        documents: ['transcript.pdf'],
-        notes: 'Please provide additional documents: degree certificate and institution verification letter'
-      },
-      {
-        id: '4',
-        type: 'ID Verification',
-        status: 'Approved',
-        submittedAt: new Date('2023-12-20'),
-        reviewedAt: new Date('2023-12-22'),
-        reviewedBy: 'Admin User',
-        documents: ['passport.pdf', 'drivers_license.pdf'],
-        notes: 'All documents verified successfully'
-      },
-      {
-        id: '5',
-        type: 'Address Verification',
-        status: 'Rejected',
-        submittedAt: new Date('2023-12-15'),
-        reviewedAt: new Date('2023-12-18'),
-        reviewedBy: 'Super Admin',
-        documents: ['utility_bill.pdf'],
-        notes: 'Documents provided are not recent enough. Please provide documents from the last 3 months.'
+    let unsubscribe = null;
+    const start = async (uid) => {
+      console.log('UserDashboard - Starting query for uid:', uid);
+      const qRef = query(collection(db, 'serviceRequests'), where('userId', '==', uid));
+      unsubscribe = onSnapshot(qRef, (snap) => {
+        console.log('UserDashboard - Query result:', snap.docs.length, 'documents found');
+        const items = snap.docs.map((d) => {
+          const data = d.data();
+          // Derive a display type from serviceKey with friendly labels
+          const friendlyMap = {
+            address: 'Address Verification',
+            employment: 'Employment Verification',
+            education: 'Education Verification',
+            cv: 'CV Verification',
+            id: 'ID Verification',
+            court: 'Court Verification',
+            drug: 'Drug Test',
+            references: 'References'
+          };
+          const rawType = (data.serviceKey || 'verification').toString().toLowerCase();
+          const type = friendlyMap[rawType] || (rawType.charAt(0).toUpperCase() + rawType.slice(1).replace(/[-_]/g, ' '));
+          // Collect document URLs from known keys (arrays or strings)
+          const docValues = [];
+          Object.entries(data).forEach(([k, v]) => {
+            if (k === 'userId' || k === 'notes' || k === 'remarks' || k === 'status' || k === 'serviceKey' || k === 'createdAt' || k === 'reviewedAt' || k === 'reviewedBy') return;
+            if (Array.isArray(v)) {
+              v.forEach((u) => typeof u === 'string' && (u.startsWith('http') || u.includes('firebasestorage')) && docValues.push(u));
+            } else if (typeof v === 'string' && (v.startsWith('http') || v.includes('firebasestorage'))) {
+              docValues.push(v);
+            }
+          });
+          return {
+            id: d.id,
+            type,
+            status: (data.status || 'submitted')
+              .replace(/^(submitted)$/i, 'Pending')
+              .replace(/^(under_review)$/i, 'Under Review')
+              .replace(/^(insufficient)$/i, 'Insufficient')
+              .replace(/^(approved)$/i, 'Approved')
+              .replace(/^(rejected)$/i, 'Rejected'),
+            submittedAt: data.createdAt || null,
+            reviewedAt: data.reviewedAt || null,
+            reviewedBy: data.reviewedBy || null,
+            documents: docValues,
+            notes: data.notes || '',
+            remarks: data.remarks || ''
+          };
+        });
+        // Sort client-side by createdAt desc to avoid composite index
+        items.sort((a, b) => {
+          const toDate = (v) => (v?.toDate ? v.toDate() : (v ? new Date(v) : 0));
+          return (toDate(b.submittedAt || b.createdAt) - toDate(a.submittedAt || a.createdAt));
+        });
+        console.log('UserDashboard - Setting applications:', items);
+        setApplications(items);
+      }, (err) => {
+        console.error('Failed to load applications:', err);
+      });
+    };
+    const ensureAuth = async () => {
+      if (!auth.currentUser) {
+        try { await signInAnonymously(auth); } catch {}
       }
-    ];
-    setApplications(mockApplications);
-  }, []);
+      const uid = auth.currentUser?.uid || user?._id || user?.id || user?.email;
+      console.log('UserDashboard - Auth check:', {
+        currentUser: auth.currentUser?.uid,
+        user: user?._id || user?.id || user?.email,
+        finalUid: uid
+      });
+      if (uid) start(uid);
+    };
+    const off = onAuthStateChanged(auth, () => ensureAuth());
+    ensureAuth();
+    return () => { if (unsubscribe) unsubscribe(); off && off(); };
+  }, [user]);
 
   const [profileForm, setProfileForm] = useState({
     firstName: user?.firstName || '',
@@ -798,10 +823,15 @@ const UserDashboard = () => {
                       <label className="block text-sm font-medium text-gray-300">Uploaded Documents</label>
                       <div className="mt-2 space-y-2">
                         {selectedApplication.documents.map((doc, index) => (
-                          <div key={index} className="flex items-center space-x-2 p-2 bg-white/5 rounded-lg">
+                          <button
+                            key={index}
+                            type="button"
+                            onClick={() => { setPreviewUrl(doc); setShowDocPreview(true); }}
+                            className="w-full text-left flex items-center space-x-2 p-2 bg-white/5 rounded-lg hover:bg-white/10 transition-colors"
+                          >
                             <FaFileAlt className="w-4 h-4 text-gray-400" />
-                            <span className="text-sm text-white">{doc}</span>
-                          </div>
+                            <span className="text-sm text-indigo-300 underline break-all">Open Document {index + 1}</span>
+                          </button>
                         ))}
                       </div>
                     </div>
@@ -810,6 +840,14 @@ const UserDashboard = () => {
                         <label className="block text-sm font-medium text-gray-300">Notes</label>
                         <p className="text-sm text-white bg-white/10 backdrop-blur-sm p-3 rounded-lg border border-white/20 mt-2">
                           {selectedApplication.notes}
+                        </p>
+                      </div>
+                    )}
+                    {selectedApplication.remarks && (
+                      <div>
+                        <label className="block text-sm font-medium text-gray-300">Remarks</label>
+                        <p className="text-sm text-white bg-white/10 backdrop-blur-sm p-3 rounded-lg border border-white/20 mt-2">
+                          {selectedApplication.remarks}
                         </p>
                       </div>
                     )}
@@ -838,6 +876,21 @@ const UserDashboard = () => {
                 )}
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Document Preview Modal */}
+      {showDocPreview && previewUrl && (
+        <div
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[10000] flex items-center justify-center p-4"
+          onClick={() => { setShowDocPreview(false); setPreviewUrl(''); }}
+        >
+          <div
+            className="relative w-full max-w-5xl h-[80vh] bg-slate-900/90 border border-white/20 rounded-2xl shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <iframe title="Document Preview" src={previewUrl} className="w-full h-full bg-slate-900" />
           </div>
         </div>
       )}

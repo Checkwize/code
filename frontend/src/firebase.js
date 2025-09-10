@@ -12,7 +12,6 @@ const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: "hireshield-app-e9bbd.firebaseapp.com",
   projectId: "hireshield-app-e9bbd",
-  // Firebase Storage bucket must use appspot.com domain
   storageBucket: "hireshield-app-e9bbd.firebasestorage.app",
   messagingSenderId: "335462073494",
   appId: "1:335462073494:web:005339b4b2baad192caeb7",

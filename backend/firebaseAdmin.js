@@ -17,6 +17,7 @@ if (!admin.apps.length) {
       clientEmail,
       privateKey,
     }),
+    storageBucket: process.env.FIREBASE_STORAGE_BUCKET || 'hireshield-app-e9bbd.firebasestorage.app'
   });
 }
 
