@@ -5,7 +5,7 @@ import { FaBullseye, FaEye, FaStar, FaRocket, FaLock, FaMobileAlt } from 'react-
 const AboutPage = () => {
   const { t } = useLanguage();
   return (
-    <div className="relative">
+    <div className="relative overflow-x-hidden">
       {/* Background blur effects matching Team page */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-cyan-300/30 blur-3xl"/>
@@ -14,8 +14,8 @@ const AboutPage = () => {
       </div>
       
       <div className="container mx-auto px-4 py-12">
-        <h1 className="text-3xl font-bold mb-2">{t('aboutTitle')}</h1>
-        <p className="text-gray-600 mb-8 max-w-4xl">
+        <h1 className="text-2xl md:text-3xl font-bold mb-2">{t('aboutTitle')}</h1>
+        <p className="text-sm md:text-base text-gray-600 mb-8 max-w-4xl">
           {t('aboutDescription')}
         </p>
 
@@ -23,13 +23,13 @@ const AboutPage = () => {
         <div className="mb-8 rounded-2xl p-6 md:p-8 bg-gradient-to-r from-cyan-700 to-teal-600 text-white shadow">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="max-w-3xl">
-              <h2 className="text-xl md:text-2xl font-semibold mb-1">{t('buildingTrustThroughInnovation')}</h2>
-              <p className="text-white/90">
+              <h2 className="text-lg md:text-2xl font-semibold mb-1">{t('buildingTrustThroughInnovation')}</h2>
+              <p className="text-sm md:text-base text-white/90">
                 {t('buildingTrustDescription')}
               </p>
             </div>
             <div className="flex flex-col gap-3">
-              <div className="flex gap-3">
+              <div className="flex gap-3 justify-center md:justify-end">
                 <a href="/contact" className="inline-flex items-center justify-center rounded-md bg-white px-4 py-2 text-cyan-800 font-medium hover:bg-cyan-50 transition-colors">
                   {t('getStarted')}
                 </a>
@@ -88,7 +88,7 @@ const AboutPage = () => {
 
         {/* Additional company info section */}
         <div className="rounded-2xl p-6 md:p-8 bg-gradient-to-br from-cyan-50 to-teal-50 border border-cyan-100">
-          <h2 className="text-2xl font-semibold mb-4 text-gray-800">{t('whyChooseHiresheild')}</h2>
+          <h2 className="text-xl md:text-2xl font-semibold mb-4 text-gray-800">{t('whyChooseHiresheild')}</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="flex items-start gap-3">
               <div className="w-9 h-9 rounded-full bg-cyan-600 text-white flex items-center justify-center flex-shrink-0">

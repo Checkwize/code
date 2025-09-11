@@ -117,7 +117,7 @@ const ContactPage = () => {
   };
 
   return (
-    <div className="relative">
+    <div className="relative overflow-x-hidden">
       {/* Background blur effects to match About/Team */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-cyan-300/30 blur-3xl"/>
@@ -126,14 +126,14 @@ const ContactPage = () => {
 
       <div className="container mx-auto px-4 py-12">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">{t('contactTitle')}</h1>
-          <p className="text-gray-600 max-w-2xl">{t('haveQuestions')}</p>
+          <h1 className="text-2xl md:text-3xl font-bold mb-2">{t('contactTitle')}</h1>
+          <p className="text-sm md:text-base text-gray-600 max-w-2xl">{t('haveQuestions')}</p>
         </div>
 
         <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12">
           {/* Contact Form */}
-          <div className="rounded-2xl p-8 shadow-2xl bg-gradient-to-r from-cyan-700 to-teal-600 text-white">
-            <h2 className="text-2xl font-bold mb-6">{t('sendMessage')}</h2>
+          <div className="rounded-2xl p-6 md:p-8 shadow-2xl bg-gradient-to-r from-cyan-700 to-teal-600 text-white">
+            <h2 className="text-lg md:text-2xl font-bold mb-6">{t('sendMessage')}</h2>
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
                 <label htmlFor="name" className="block text-sm font-medium mb-2">
@@ -219,8 +219,8 @@ const ContactPage = () => {
           {/* Company Information Form */}
           <div className="space-y-8">
             {/* Company Info Form */}
-            <div className="rounded-2xl p-8 shadow-2xl bg-gradient-to-r from-cyan-700 to-teal-600 text-white">
-              <h2 className="text-2xl font-bold mb-2">{t('companyInformation')}</h2>
+            <div className="rounded-2xl p-6 md:p-8 shadow-2xl bg-gradient-to-r from-cyan-700 to-teal-600 text-white">
+              <h2 className="text-lg md:text-2xl font-bold mb-2">{t('companyInformation')}</h2>
               <p className="text-sm text-white/90 mb-6">{t('pleaseProvideCompany')}</p>
               
               <div className="space-y-4">
@@ -294,8 +294,8 @@ const ContactPage = () => {
             </div>
 
             {/* Business Hours Info */}
-            <div className="rounded-2xl p-8 shadow-2xl bg-gradient-to-r from-cyan-700 to-teal-600 text-white">
-              <h2 className="text-2xl font-bold mb-6">{t('businessHours')}</h2>
+            <div className="rounded-2xl p-6 md:p-8 shadow-2xl bg-gradient-to-r from-cyan-700 to-teal-600 text-white">
+              <h2 className="text-lg md:text-2xl font-bold mb-6">{t('businessHours')}</h2>
               <div className="space-y-3">
                 <div className="flex justify-between">
                   <span className="text-white/90">{t('mondayFriday')}</span>
