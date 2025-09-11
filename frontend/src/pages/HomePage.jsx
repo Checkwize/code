@@ -26,7 +26,7 @@ const HomePage = () => {
   }, [])
 
   return (
-    <div>
+    <div className="overflow-x-hidden">
       <section className="relative overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <div className="absolute -top-24 -left-24 h-80 w-80 rounded-full bg-cyan-300/30 blur-3xl"/>
@@ -91,7 +91,7 @@ const HomePage = () => {
                  </div>
                </div>
                <div>
-                 <div className="relative w-full h-96 lg:h-[35rem] flex items-center justify-center">
+                <div className="relative w-full h-72 sm:h-80 md:h-96 lg:h-[35rem] flex items-center justify-center">
                    <div aria-hidden className="absolute h-72 w-72 lg:h-72 lg:w-72 rounded-full bg-cyan-200/50 blur-2xl"/>
                    <div className="w-full h-full">
                      <ImageCarousel />

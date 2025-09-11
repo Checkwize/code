@@ -34,7 +34,7 @@ const ImageCarousel = () => {
       <Slider {...settings} className="h-full">
         {images.map((src, i) => (
           <div key={i} className="flex justify-center items-center h-full">
-            <img src={src} alt={`slide-${i}`} className="w-full h-full max-h-full object-contain drop-shadow-xl" />
+            <img src={src} alt={`slide-${i}`} className="w-full h-full max-h-full object-cover drop-shadow-xl" />
           </div>
         ))}
       </Slider>
