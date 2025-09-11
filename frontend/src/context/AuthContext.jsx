@@ -19,7 +19,11 @@ function AuthProvider  ({ children }) {
   const [token, setToken] = useState(localStorage.getItem('token'));
   const [loading, setLoading] = useState(true);
 
-  const API_BASE_URL = 'http://localhost:3000/api';
+  // Dynamic API URL for mobile compatibility
+  const API_BASE_URL = import.meta.env.VITE_API_URL || 
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+      ? 'http://localhost:3000/api' 
+      : 'https://your-backend-domain.com/api');
 
   // Check if user is authenticated on app load
   useEffect(() => {
@@ -43,6 +47,12 @@ function AuthProvider  ({ children }) {
           }
         } catch (error) {
           console.error('Auth check failed:', error);
+          // Enhanced error logging for mobile debugging
+          if (error.name === 'TypeError' && error.message.includes('Failed to fetch')) {
+            console.error('Network error - check if backend is running and accessible');
+            console.error('Current API URL:', API_BASE_URL);
+            console.error('Current hostname:', window.location.hostname);
+          }
           localStorage.removeItem('token');
           setToken(null);
         }

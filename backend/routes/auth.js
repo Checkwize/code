@@ -30,6 +30,10 @@ router.post('/register', async (req, res) => {
 
 router.post('/login', async (req, res) => {
   try {
+    // Add mobile-friendly headers
+    res.header('Access-Control-Allow-Origin', req.headers.origin || '*');
+    res.header('Access-Control-Allow-Credentials', 'true');
+    
     const { email, password } = req.body;
     const user = await User.findOne({ email });
     if (!user) return res.status(401).json({ message: 'Invalid credentials' });
@@ -190,6 +194,10 @@ router.post('/google', async (req, res) => {
 
 router.get('/profile', authenticateToken, async (req, res) => {
   try {
+    // Add mobile-friendly headers
+    res.header('Access-Control-Allow-Origin', req.headers.origin || '*');
+    res.header('Access-Control-Allow-Credentials', 'true');
+    
     res.json({ user: req.user.toJSON() });
   } catch (error) {
     console.error('Profile error:', error);
