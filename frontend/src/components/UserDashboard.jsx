@@ -549,7 +549,7 @@ const UserDashboard = () => {
                   ].map((stat, index) => (
                     <div key={index} className="bg-white/5 backdrop-blur-sm rounded-lg p-3 border border-white/10 hover:bg-white/10 transition-all duration-300">
                       <div className="text-center">
-                        <div className={`w-10 h-10 mx-auto mb-2 bg-gradient-to-r ${stat.color} rounded-lg flex items-center justify-center text-base`}>
+                        <div className={`w-10 h-10 mx-auto mb-2 bg-gradient-to-r ${stat.color} rounded-lg flex items-center justify-center text-base border border-white/20`}>
                           {getApplicationStatusIcon(stat.status)}
                         </div>
                         <p className="text-xs text-gray-300 font-medium">{stat.status}</p>
@@ -573,7 +573,7 @@ const UserDashboard = () => {
                   <div className="space-y-4">
                     {applications.map((application) => (
                       <div key={application.id} className="bg-white/5 backdrop-blur-sm rounded-lg p-4 border border-white/10 hover:bg-white/10 transition-all duration-300">
-                        <div className="flex items-center justify-between">
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                           <div className="flex-1">
                             <div className="flex items-center space-x-3 mb-2">
                               <h5 className="text-white font-semibold">{application.type}</h5>
@@ -606,10 +606,10 @@ const UserDashboard = () => {
                               </div>
                             )}
                           </div>
-                          <div className="ml-4">
+                          <div className="sm:ml-4">
                             <button
                               onClick={() => handleViewApplication(application)}
-                              className="px-3 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg hover:from-blue-600 hover:to-purple-700 transition-all duration-200 text-sm font-medium flex items-center space-x-2"
+                              className="w-full sm:w-auto px-3 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg hover:from-blue-600 hover:to-purple-700 transition-all duration-200 text-sm font-medium flex items-center justify-center space-x-2"
                             >
                               <FaEye className="w-4 h-4" />
                               <span>View Details</span>
@@ -852,7 +852,7 @@ const UserDashboard = () => {
       {/* Application View Modal */}
       {showApplicationView && selectedApplication && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm overflow-y-auto h-full w-full z-[9999] flex items-center justify-center modal-backdrop">
-          <div className="relative mx-auto p-4 w-full max-w-2xl">
+          <div className="relative mx-auto p-4 w-full max-w-[95vw] sm:max-w-2xl">
             <div className="relative bg-white/10 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 transform transition-all">
               {/* Header */}
               <div className="flex items-center justify-between p-6 border-b border-white/20">
@@ -983,7 +983,7 @@ const UserDashboard = () => {
           onClick={() => { setShowDocPreview(false); setPreviewUrl(''); }}
         >
           <div
-            className="relative w-full max-w-5xl h-[80vh] bg-slate-900/90 border border-white/20 rounded-2xl shadow-2xl overflow-hidden"
+            className="relative w-full max-w-[95vw] sm:max-w-5xl h-[75vh] sm:h-[80vh] bg-slate-900/90 border border-white/20 rounded-2xl shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <iframe title="Document Preview" src={previewUrl} className="w-full h-full bg-slate-900" />
