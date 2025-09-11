@@ -43,11 +43,91 @@ const UserDashboard = () => {
   // Load user's applications from Firestore while preserving UI shape
   React.useEffect(() => {
     let unsubscribe = null;
+    let retryCount = 0;
+    const maxRetries = 3;
+    
     const start = async (uid) => {
       console.log('UserDashboard - Starting query for uid:', uid);
+      
+      // Try multiple UID formats to catch any inconsistencies
+      const possibleUids = [
+        uid,
+        auth?.currentUser?.uid,
+        user?._id,
+        user?.id,
+        user?.email
+      ].filter((id, index, arr) => id && arr.indexOf(id) === index); // Remove duplicates
+      
+      console.log('UserDashboard - Trying UIDs:', possibleUids);
+      
       const qRef = query(collection(db, 'serviceRequests'), where('userId', '==', uid));
       unsubscribe = onSnapshot(qRef, (snap) => {
         console.log('UserDashboard - Query result:', snap.docs.length, 'documents found');
+        retryCount = 0; // Reset retry count on successful query
+        
+        // If no results with primary UID, try other UIDs
+        if (snap.docs.length === 0 && possibleUids.length > 1) {
+          console.log('UserDashboard - No results with primary UID, trying fallback UIDs...');
+          // Try other UIDs as fallback
+          possibleUids.slice(1).forEach(async (fallbackUid) => {
+            try {
+              const fallbackQuery = query(collection(db, 'serviceRequests'), where('userId', '==', fallbackUid));
+              const fallbackSnap = await getDocs(fallbackQuery);
+              if (fallbackSnap.docs.length > 0) {
+                console.log(`UserDashboard - Found ${fallbackSnap.docs.length} applications with fallback UID:`, fallbackUid);
+                // Process and set applications with fallback UID
+                const fallbackItems = fallbackSnap.docs.map((d) => {
+                  const data = d.data();
+                  const friendlyMap = {
+                    address: 'Address Verification',
+                    employment: 'Employment Verification',
+                    education: 'Education Verification',
+                    cv: 'CV Verification',
+                    id: 'ID Verification',
+                    court: 'Court Verification',
+                    drug: 'Drug Test',
+                    references: 'References'
+                  };
+                  const rawType = (data.serviceKey || 'verification').toString().toLowerCase();
+                  const type = friendlyMap[rawType] || (rawType.charAt(0).toUpperCase() + rawType.slice(1).replace(/[-_]/g, ' '));
+                  const docValues = [];
+                  Object.entries(data).forEach(([k, v]) => {
+                    if (k === 'userId' || k === 'notes' || k === 'remarks' || k === 'status' || k === 'serviceKey' || k === 'createdAt' || k === 'reviewedAt' || k === 'reviewedBy') return;
+                    if (Array.isArray(v)) {
+                      v.forEach((u) => typeof u === 'string' && (u.startsWith('http') || u.includes('firebasestorage')) && docValues.push(u));
+                    } else if (typeof v === 'string' && (v.startsWith('http') || v.includes('firebasestorage'))) {
+                      docValues.push(v);
+                    }
+                  });
+                  return {
+                    id: d.id,
+                    type,
+                    status: (data.status || 'submitted')
+                      .replace(/^(submitted)$/i, 'Pending')
+                      .replace(/^(under_review)$/i, 'Under Review')
+                      .replace(/^(insufficient)$/i, 'Insufficient')
+                      .replace(/^(approved)$/i, 'Approved')
+                      .replace(/^(rejected)$/i, 'Rejected'),
+                    submittedAt: data.createdAt || null,
+                    reviewedAt: data.reviewedAt || null,
+                    reviewedBy: data.reviewedBy || null,
+                    documents: docValues,
+                    notes: data.notes || '',
+                    remarks: data.remarks || ''
+                  };
+                });
+                fallbackItems.sort((a, b) => {
+                  const toDate = (v) => (v?.toDate ? v.toDate() : (v ? new Date(v) : 0));
+                  return (toDate(b.submittedAt || b.createdAt) - toDate(a.submittedAt || a.createdAt));
+                });
+                setApplications(fallbackItems);
+              }
+            } catch (fallbackErr) {
+              console.error('UserDashboard - Fallback query failed:', fallbackErr);
+            }
+          });
+        }
+        
         const items = snap.docs.map((d) => {
           const data = d.data();
           // Derive a display type from serviceKey with friendly labels
@@ -99,18 +179,34 @@ const UserDashboard = () => {
         setApplications(items);
       }, (err) => {
         console.error('Failed to load applications:', err);
+        // Retry with exponential backoff
+        if (retryCount < maxRetries) {
+          retryCount++;
+          console.log(`UserDashboard - Retrying query (attempt ${retryCount}/${maxRetries})`);
+          setTimeout(() => {
+            if (uid) start(uid);
+          }, Math.pow(2, retryCount) * 1000); // Exponential backoff: 2s, 4s, 8s
+        }
       });
     };
     const ensureAuth = async () => {
       if (!auth.currentUser) {
         try { await signInAnonymously(auth); } catch {}
       }
-      const uid = auth.currentUser?.uid || user?._id || user?.id || user?.email;
+      // Wait a bit for auth state to stabilize
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
+      // Use the same logic as ServiceRequestForm for consistency
+      const firebaseUid = auth?.currentUser?.uid;
+      const uid = firebaseUid || user?._id || user?.id || user?.email;
+      
       console.log('UserDashboard - Auth check:', {
         currentUser: auth.currentUser?.uid,
         user: user?._id || user?.id || user?.email,
+        firebaseUid,
         finalUid: uid
       });
+      
       if (uid) start(uid);
     };
     const off = onAuthStateChanged(auth, () => ensureAuth());
