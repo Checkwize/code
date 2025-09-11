@@ -12,6 +12,7 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+
 // CORS configuration for mobile compatibility
 const corsOptions = {
   origin: function (origin, callback) {
@@ -24,7 +25,9 @@ const corsOptions = {
       'https://hireshield-app-e9bbd.web.app',
       'https://hireshield-app-e9bbd.firebaseapp.com',
       'https://hireshield.web.app',
-      'https://hireshield.firebaseapp.com'
+      'https://hireshield.firebaseapp.com',
+      // Render/Prod origins via env (comma-separated)
+      ...(process.env.CORS_ORIGINS ? process.env.CORS_ORIGINS.split(',').map(s => s.trim()) : [])
     ];
     
     if (allowedOrigins.includes(origin)) {
@@ -65,6 +68,11 @@ app.use('/api/2fa', twoFARoutes);
 app.use('/api/files', fileRoutes);
 app.use('/api/service-requests', serviceRequestRoutes);
 
+// Root - simple info page (helps avoid Render default CSP error page)
+app.get('/', (req, res) => {
+  res.type('text/plain').send('HireShield Backend is running. Try /api/health');
+});
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.json({ 
@@ -95,6 +103,12 @@ app.options('*', (req, res) => {
   res.sendStatus(200);
 });
 
-app.listen(PORT, () => {
-    console.log(`🚀 Server is running on port ${PORT}`);
+// JSON 404 handler (prevents Render proxy HTML with strict CSP)
+app.use((req, res) => {
+  res.status(404).json({ message: 'Not Found', path: req.originalUrl });
 });
+
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀 Server is running on port ${PORT}`);
+});
+
