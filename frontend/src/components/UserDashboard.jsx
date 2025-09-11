@@ -320,11 +320,11 @@ const UserDashboard = () => {
       <div className="border-white/10">
         <div className="max-w-7xl mx-auto px-2 sm:px-4 md:px-6 lg:px-8">
           <div className="flex justify-between items-center py-3 sm:py-4">
-            <div className="flex items-baseline gap-2">
+            <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-2">
               <h1 className="text-xl sm:text-3xl font-bold text-white drop-shadow-lg">
                 {t('dashboard')}
               </h1>
-              <p className="text-indigo-100 italic text-sm sm:text-base">
+              <p className="mt-1 sm:mt-0 text-indigo-100 italic text-sm sm:text-base">
                 {t('welcomeBack')}, {user?.firstName} {user?.lastName}
               </p>
             </div>
@@ -499,8 +499,8 @@ const UserDashboard = () => {
                     return (
                       <div key={index} className="bg-white/5 backdrop-blur-sm rounded-lg p-3 border border-white/10 hover:bg-white/10 transition-all duration-300">
                         <div className="text-center">
-                          <div className={`w-10 h-10 mx-auto mb-2 bg-gradient-to-r ${service.color} rounded-lg flex items-center justify-center text-base`}>
-                            <IconComponent className="text-white" />
+                          <div className={`w-10 h-10 mx-auto mb-2 bg-gradient-to-r ${service.color} rounded-lg flex items-center justify-center text-base border border-white/20`}>
+                            <IconComponent className="w-4 h-4 text-white" />
                           </div>
                           <p className="text-xs text-gray-300 font-medium break-words">{service.name}</p>
                         </div>

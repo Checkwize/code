@@ -720,7 +720,7 @@ const ServiceRequestForm = () => {
 
         {/* Single Service Form */}
         {serviceKey !== 'all-services' && current.documents && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             {current.documents.map((doc) => (
               <FileInput
                 key={doc.key}
@@ -763,7 +763,7 @@ const ServiceRequestForm = () => {
 
         {/* Extra fields for single services */}
         {serviceKey !== 'all-services' && current.extraFields && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             {current.extraFields.map((f) => (
               <div key={f.key}>
                 <label className="block text-sm font-medium text-gray-300 mb-2">{f.label}</label>
@@ -792,11 +792,11 @@ const ServiceRequestForm = () => {
           />
         </div>
 
-        <div className="flex justify-end pt-4">
+        <div className="pt-4">
           <button
             type="submit"
             disabled={submitting}
-            className="px-8 py-3 bg-gradient-to-r from-emerald-500 to-cyan-600 text-white rounded-lg hover:from-emerald-600 hover:to-cyan-700 disabled:opacity-60 font-medium shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105 cursor-pointer"
+            className="w-full sm:w-auto sm:min-w-[12rem] sm:px-8 py-3 bg-gradient-to-r from-emerald-500 to-cyan-600 text-white rounded-lg hover:from-emerald-600 hover:to-cyan-700 disabled:opacity-60 font-medium shadow-lg hover:shadow-xl transition-all duration-200 cursor-pointer text-center"
           >
             {submitting 
               ? (serviceKey === 'all-services' ? 'Submitting All Services...' : 'Submitting...') 
