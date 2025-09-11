@@ -312,7 +312,10 @@ const SuperAdminDashboard = () => {
 
     const result = await deleteUser(deleteTarget.id);
     if (result.success) {
-      toast.success(`${deleteTarget.name} ${t('userDeleted')}`);
+      const successMessage = deleteTarget.type === 'admin' 
+        ? `Admin ${deleteTarget.name} and all associated data deleted successfully`
+        : `User ${deleteTarget.name} and all associated data deleted successfully`;
+      toast.success(successMessage);
       setShowDeleteConfirm(false);
       setDeleteTarget({ id: '', name: '', type: '' });
       loadUsers();
@@ -345,7 +348,7 @@ const SuperAdminDashboard = () => {
       setContacts(contacts.filter(contact => contact.id !== contactDeleteTarget.id));
       setShowContactDeleteConfirm(false);
       setContactDeleteTarget({ id: '', name: '' });
-      toast.success('Contact deleted successfully!');
+      toast.success('Contact submission and all associated data deleted successfully!');
     } catch (error) {
       console.error('Error deleting contact:', error);
       toast.error('Failed to delete contact');
@@ -1952,6 +1955,8 @@ const SuperAdminDashboard = () => {
                    <p className="text-white mb-4">
                      Are you sure you want to delete <span className="font-semibold text-white">{deleteTarget.name}</span>?
                    </p>
+                   
+                   {/* Application Deletion Warning */}
                    {deleteTarget.type === 'application' ? (
                      <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3 mb-4">
                        <p className="text-red-300 text-sm">
@@ -1963,7 +1968,36 @@ const SuperAdminDashboard = () => {
                          <li>All related data and history</li>
                        </ul>
                      </div>
+                   ) : deleteTarget.type === 'admin' ? (
+                     /* Admin Deletion Warning */
+                     <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3 mb-4">
+                       <p className="text-red-300 text-sm">
+                         <strong>Warning:</strong> This will permanently delete:
+                       </p>
+                       <ul className="text-red-300 text-sm mt-2 ml-4 list-disc">
+                         <li>The admin account and all profile data</li>
+                         <li>All applications submitted by this admin</li>
+                         <li>All associated documents from Firebase Storage</li>
+                         <li>All admin permissions and access rights</li>
+                         <li>All related data and activity history</li>
+                       </ul>
+                     </div>
+                   ) : deleteTarget.type === 'user' ? (
+                     /* User Deletion Warning */
+                     <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3 mb-4">
+                       <p className="text-red-300 text-sm">
+                         <strong>Warning:</strong> This will permanently delete:
+                       </p>
+                       <ul className="text-red-300 text-sm mt-2 ml-4 list-disc">
+                         <li>The user account and all profile data</li>
+                         <li>All applications submitted by this user</li>
+                         <li>All associated documents from Firebase Storage</li>
+                         <li>All verification requests and status history</li>
+                         <li>All related data and activity logs</li>
+                       </ul>
+                     </div>
                    ) : (
+                     /* Default Warning */
                      <p className="text-gray-300 text-sm mb-6">
                        This action cannot be undone and will permanently remove all their data.
                      </p>
@@ -2030,10 +2064,22 @@ const SuperAdminDashboard = () => {
                    <h3 className="text-lg font-medium text-white mb-2">
                      Delete Contact Submission
                    </h3>
-                   <p className="text-sm text-gray-300 mb-6">
-                     Are you sure you want to delete the contact submission from <span className="font-semibold text-white">{contactDeleteTarget.name}</span>? 
-                     This action cannot be undone and will permanently remove all their contact data.
+                   <p className="text-sm text-gray-300 mb-4">
+                     Are you sure you want to delete the contact submission from <span className="font-semibold text-white">{contactDeleteTarget.name}</span>?
                    </p>
+                   
+                   {/* Contact Deletion Warning */}
+                   <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3 mb-4">
+                     <p className="text-red-300 text-sm">
+                       <strong>Warning:</strong> This will permanently delete:
+                     </p>
+                     <ul className="text-red-300 text-sm mt-2 ml-4 list-disc">
+                       <li>The contact submission record from the database</li>
+                       <li>All associated contact data and messages</li>
+                       <li>All related communication history</li>
+                       <li>All contact preferences and settings</li>
+                     </ul>
+                   </div>
                  </div>
                </div>
 

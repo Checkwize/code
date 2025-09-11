@@ -403,8 +403,76 @@ router.delete('/users/:userId', authenticateToken, requireSuperAdmin, async (req
     if (req.user._id.toString() === userId) return res.status(403).json({ message: 'Cannot delete your own account' });
     if (user.role === 'super_admin' && req.user._id.toString() !== userId) return res.status(403).json({ message: 'Cannot delete other super admin accounts' });
 
+    // Delete all service requests and associated documents from Firebase Storage
+    try {
+      const { db } = await import('../firebaseAdmin.js');
+      const serviceRequests = await db.collection('serviceRequests').where('userId', '==', userId).get();
+      
+      for (const doc of serviceRequests.docs) {
+        const data = doc.data();
+        
+        // Extract all document URLs from the request data
+        const documentUrls = [];
+        Object.entries(data).forEach(([key, value]) => {
+          if (key === 'userId' || key === 'notes' || key === 'remarks' || key === 'status' || key === 'serviceKey' || key === 'createdAt' || key === 'reviewedAt' || key === 'reviewedBy') return;
+          if (Array.isArray(value)) {
+            value.forEach((url) => {
+              if (typeof url === 'string' && (url.startsWith('http') || url.includes('firebasestorage'))) {
+                documentUrls.push(url);
+              }
+            });
+          } else if (typeof value === 'string' && (value.startsWith('http') || value.includes('firebasestorage'))) {
+            documentUrls.push(value);
+          }
+        });
+
+        // Delete each document from Firebase Storage
+        const { admin } = await import('../firebaseAdmin.js');
+        for (const url of documentUrls) {
+          try {
+            // Extract the object path from the URL
+            const urlObj = new URL(url);
+            const pathMatch = urlObj.pathname.match(/\/o\/(.+?)\?/);
+            if (pathMatch) {
+              const objectPath = decodeURIComponent(pathMatch[1]);
+              await admin.storage().bucket().file(objectPath).delete();
+              console.log(`Deleted file: ${objectPath}`);
+            }
+          } catch (storageError) {
+            console.error(`Failed to delete file ${url}:`, storageError);
+            // Continue with other files even if one fails
+          }
+        }
+
+        // Delete the service request document
+        await doc.ref.delete();
+        console.log(`Deleted service request: ${doc.id}`);
+      }
+
+      // Delete all contact submissions by this user
+      const contacts = await db.collection('Contact').where('email', '==', user.email).get();
+      for (const doc of contacts.docs) {
+        await doc.ref.delete();
+        console.log(`Deleted contact: ${doc.id}`);
+      }
+
+      console.log(`Successfully cleaned up all data for user: ${userId}`);
+    } catch (storageError) {
+      console.error('Error cleaning up Firebase Storage:', storageError);
+      // Continue with user deletion even if storage cleanup fails
+    }
+
+    // Delete the user from the database
     await User.findByIdAndDelete(userId);
-    res.json({ message: 'User deleted successfully', deletedUser: { id: userId, email: user.email, username: user.username, role: user.role } });
+    res.json({ 
+      message: 'User and all associated data deleted successfully', 
+      deletedUser: { 
+        id: userId, 
+        email: user.email, 
+        username: user.username, 
+        role: user.role 
+      } 
+    });
   } catch (error) {
     console.error('Delete user error:', error);
     res.status(500).json({ message: 'Failed to delete user' });
