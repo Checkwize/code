@@ -121,7 +121,7 @@ const HomePage = () => {
       </section>
 
       <section className="container mx-auto px-4 py-12 sm:py-16">
-        <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold mb-4 sm:mb-6 text-center sm:text-left">{t('whyChooseUs')}</h2>
+        <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold mb-4 sm:mb-6 text-left">{t('whyChooseUs')}</h2>
         <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
           {[
             { title: t('fastReliable'), desc: t('fastReliableDesc'), Icon: FiZap },
@@ -180,7 +180,7 @@ const HomePage = () => {
       </section>
 
       <section className="container mx-auto px-4 py-16">
-        <h2 className="text-2xl md:text-3xl font-semibold mb-6">{t('howItWorks')}</h2>
+        <h2 className="text-xl md:text-3xl font-semibold mb-6">{t('howItWorks')}</h2>
         <div className="relative grid gap-6 md:grid-cols-3">
           {/* Animated connector with arrow (desktop and up) */}
           <div className="pointer-events-none absolute left-0 right-0 top-12 hidden md:block">
@@ -212,9 +212,10 @@ const HomePage = () => {
           ].map((i, idx) => (
             <div
               key={i.step}
-              className={`relative rounded-xl p-6 shadow-sm bg-white border border-cyan-100/70 transition-all duration-700 ease-out hover:-translate-y-1 hover:shadow-md ${
-                howItWorksRevealed ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-              }`}
+              className={`relative rounded-xl p-6 shadow-sm bg-white border border-cyan-100/70 ${
+                // Disable entrance animation on small screens
+                'md:transition-all md:duration-700 md:ease-out md:hover:-translate-y-1 md:hover:shadow-md'
+              } ${howItWorksRevealed ? 'md:opacity-100 md:translate-y-0' : 'md:opacity-0 md:translate-y-4'}`}
               style={{ transitionDelay: `${idx * 150}ms` }}
             >
               {/* Step badge */}
@@ -236,9 +237,9 @@ const HomePage = () => {
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-cyan-50 to-white"/>
         <div className="container mx-auto px-4 py-16">
           <div className="rounded-2xl p-8 md:p-10 bg-gradient-to-r from-cyan-700 to-teal-600 text-white shadow-lg">
-            <h3 className="text-xl md:text-2xl font-semibold mb-2">{t('buildSaferWorkplaces')}</h3>
-            <p className="text-white/90 mb-6">{t('oneVerifiedProfile')}</p>
-            <div className="flex gap-3 flex-wrap">
+            <h3 className="text-lg md:text-2xl font-semibold mb-2 text-center md:text-left">{t('buildSaferWorkplaces')}</h3>
+            <p className="text-sm md:text-base text-white/90 mb-6 text-center md:text-left">{t('oneVerifiedProfile')}</p>
+            <div className="flex gap-3 flex-wrap justify-center md:justify-start">
               <Link to="/signup" className="px-5 py-3 rounded-md bg-white text-cyan-800 font-medium hover:bg-cyan-50">{t('getStarted')}</Link>
               <Link to="/contact" className="px-5 py-3 rounded-md border border-white/40 text-white font-medium hover:bg-white/10">{t('talkToUs')}</Link>
             </div>
