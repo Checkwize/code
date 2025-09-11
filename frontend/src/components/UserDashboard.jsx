@@ -59,10 +59,11 @@ const UserDashboard = () => {
       }
       
       const qRef = query(collection(db, 'serviceRequests'), where('userId', '==', uid));
-      unsubscribe = onSnapshot(qRef, (snap) => {
+      unsubscribe = onSnapshot(qRef, async (snap) => {
         console.log('UserDashboard - Query result:', snap.docs.length, 'documents found');
         retryCount = 0; // Reset retry count on successful query
-        const items = snap.docs.map((d) => {
+        
+        let items = snap.docs.map((d) => {
           const data = d.data();
           // Derive a display type from serviceKey with friendly labels
           const friendlyMap = {
@@ -104,6 +105,62 @@ const UserDashboard = () => {
             remarks: data.remarks || ''
           };
         });
+        
+        // If no results found with current UID, try fallback with user email
+        if (items.length === 0 && user?.email) {
+          console.log('UserDashboard - No results with UID, trying email fallback:', user.email);
+          try {
+            const emailQuery = query(collection(db, 'serviceRequests'), where('userEmail', '==', user.email));
+            const emailSnap = await getDocs(emailQuery);
+            console.log('UserDashboard - Email fallback result:', emailSnap.docs.length, 'documents found');
+            
+            if (emailSnap.docs.length > 0) {
+              items = emailSnap.docs.map((d) => {
+                const data = d.data();
+                const friendlyMap = {
+                  address: 'Address Verification',
+                  employment: 'Employment Verification',
+                  education: 'Education Verification',
+                  cv: 'CV Verification',
+                  id: 'ID Verification',
+                  court: 'Court Verification',
+                  drug: 'Drug Test',
+                  references: 'References'
+                };
+                const rawType = (data.serviceKey || 'verification').toString().toLowerCase();
+                const type = friendlyMap[rawType] || (rawType.charAt(0).toUpperCase() + rawType.slice(1).replace(/[-_]/g, ' '));
+                const docValues = [];
+                Object.entries(data).forEach(([k, v]) => {
+                  if (k === 'userId' || k === 'notes' || k === 'remarks' || k === 'status' || k === 'serviceKey' || k === 'createdAt' || k === 'reviewedAt' || k === 'reviewedBy') return;
+                  if (Array.isArray(v)) {
+                    v.forEach((u) => typeof u === 'string' && (u.startsWith('http') || u.includes('firebasestorage')) && docValues.push(u));
+                  } else if (typeof v === 'string' && (v.startsWith('http') || v.includes('firebasestorage'))) {
+                    docValues.push(v);
+                  }
+                });
+                return {
+                  id: d.id,
+                  type,
+                  status: (data.status || 'submitted')
+                    .replace(/^(submitted)$/i, 'Pending')
+                    .replace(/^(under_review)$/i, 'Under Review')
+                    .replace(/^(insufficient)$/i, 'Insufficient')
+                    .replace(/^(approved)$/i, 'Approved')
+                    .replace(/^(rejected)$/i, 'Rejected'),
+                  submittedAt: data.createdAt || null,
+                  reviewedAt: data.reviewedAt || null,
+                  reviewedBy: data.reviewedBy || null,
+                  documents: docValues,
+                  notes: data.notes || '',
+                  remarks: data.remarks || ''
+                };
+              });
+            }
+          } catch (emailErr) {
+            console.error('UserDashboard - Email fallback failed:', emailErr);
+          }
+        }
+        
         // Sort client-side by createdAt desc to avoid composite index
         items.sort((a, b) => {
           const toDate = (v) => (v?.toDate ? v.toDate() : (v ? new Date(v) : 0));
