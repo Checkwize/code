@@ -69,8 +69,8 @@ const TeamPage = () => {
             </div>
             <div className="flex flex-col gap-3">
               <div className="flex gap-3 justify-center md:justify-end">
-                <a href="/contact" className="inline-flex items-center justify-center rounded-md bg-white px-4 py-2 text-cyan-800 font-medium hover:bg-cyan-50">{t('workWithUs')}</a>
-                <a href="/services" className="inline-flex items-center justify-center rounded-md border border-white/40 px-4 py-2 text-white font-medium hover:bg-white/10">{t('seeWhatWeDo')}</a>
+                <a href="/contact" className="inline-flex items-center justify-center rounded-md bg-white px-4 py-2 text-sm md:text-base text-cyan-800 font-medium hover:bg-cyan-50">{t('workWithUs')}</a>
+                <a href="/services" className="inline-flex items-center justify-center rounded-md border border-white/40 px-4 py-2 text-sm md:text-base text-white font-medium hover:bg-white/10">{t('seeWhatWeDo')}</a>
               </div>
              </div>
           </div>

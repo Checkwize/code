@@ -320,11 +320,11 @@ const UserDashboard = () => {
       <div className="border-white/10">
         <div className="max-w-7xl mx-auto px-2 sm:px-4 md:px-6 lg:px-8">
           <div className="flex justify-between items-center py-3 sm:py-4">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg text-center sm:text-left pt-4">
+            <div className="flex items-baseline gap-2">
+              <h1 className="text-xl sm:text-3xl font-bold text-white drop-shadow-lg">
                 {t('dashboard')}
               </h1>
-              <p className="text-indigo-100 mt-1 drop-shadow-md italic text-center sm:text-left text-sm sm:text-base">
+              <p className="text-indigo-100 italic text-sm sm:text-base">
                 {t('welcomeBack')}, {user?.firstName} {user?.lastName}
               </p>
             </div>
@@ -344,7 +344,7 @@ const UserDashboard = () => {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative flex-1 py-3 sm:py-4 px-3 sm:px-6 rounded-xl font-semibold text-xs sm:text-sm transition-all duration-300 transform hover:scale-105 cursor-pointer ${
+                className={`relative flex-1 py-3 sm:py-4 px-3 sm:px-6 rounded-xl font-semibold text-sm sm:text-base transition-all duration-300 transform hover:scale-105 cursor-pointer ${
                   activeTab === tab.id
                     ? 'bg-gradient-to-r from-emerald-500 to-slate-700 text-white shadow-lg border border-white/20'
                     : 'text-gray-300 hover:text-white hover:bg-white/10 border border-transparent hover:border-white/20'
@@ -468,13 +468,13 @@ const UserDashboard = () => {
         )}
 
         {activeTab === 'services' && (
-          <div className="bg-gradient-to-br from-slate-800/90 via-slate-900/90 to-slate-800/90 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 p-6 relative overflow-hidden">
+          <div className="bg-gradient-to-br from-slate-800/90 via-slate-900/90 to-slate-800/90 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 p-4 sm:p-6 relative overflow-hidden">
             {/* Decorative background elements */}
             <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-emerald-500/20 to-transparent rounded-full blur-2xl"></div>
             <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-blue-500/20 to-transparent rounded-full blur-2xl"></div>
             
             <div className="relative z-10">
-              <div className="mb-8">
+              <div className="mb-6 sm:mb-8">
                 <div className="flex items-center space-x-3 mb-4">
                   <div className="w-12 h-12 bg-gradient-to-r from-emerald-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
                     <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -482,13 +482,13 @@ const UserDashboard = () => {
                     </svg>
                   </div>
                   <div>
-                    <h3 className="text-2xl font-bold text-white mb-1">{t('verificationServices')}</h3>
-                    <p className="text-gray-300">{t('applyVerificationHelp') || 'Apply for different verification services by uploading required documents.'}</p>
+                    <h3 className="text-xl sm:text-2xl font-bold text-white mb-1">{t('verificationServices')}</h3>
+                    <p className="text-xs sm:text-sm text-gray-300">{t('applyVerificationHelp') || 'Apply for different verification services by uploading required documents.'}</p>
                   </div>
                 </div>
                 
                 {/* Service highlights */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4 sm:mb-6">
                   {[
                     { name: t('addressVerification'), icon: FaHome, color: 'from-blue-500 to-cyan-500' },
                     { name: t('employmentVerification'), icon: FaBriefcase, color: 'from-green-500 to-emerald-500' },
@@ -497,12 +497,12 @@ const UserDashboard = () => {
                   ].map((service, index) => {
                     const IconComponent = service.icon;
                     return (
-                      <div key={index} className="bg-white/5 backdrop-blur-sm rounded-lg p-3 border border-white/10 hover:bg-white/10 transition-all duration-300 hover:scale-105">
+                      <div key={index} className="bg-white/5 backdrop-blur-sm rounded-lg p-3 border border-white/10 hover:bg-white/10 transition-all duration-300">
                         <div className="text-center">
-                          <div className={`w-8 h-8 mx-auto mb-2 bg-gradient-to-r ${service.color} rounded-lg flex items-center justify-center text-sm`}>
-                            <IconComponent className="text-white text-sm" />
+                          <div className={`w-10 h-10 mx-auto mb-2 bg-gradient-to-r ${service.color} rounded-lg flex items-center justify-center text-base`}>
+                            <IconComponent className="text-white" />
                           </div>
-                          <p className="text-xs text-gray-300 font-medium">{service.name}</p>
+                          <p className="text-xs text-gray-300 font-medium break-words">{service.name}</p>
                         </div>
                       </div>
                     );
@@ -511,28 +511,30 @@ const UserDashboard = () => {
               </div>
               
               {/* Service Request Form with enhanced styling */}
-              <div className="bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 p-6 shadow-xl">
-                <ServiceRequestForm />
+              <div className="bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 p-4 sm:p-6 shadow-xl min-w-0 max-w-full overflow-hidden">
+                <div className="max-w-full">
+                  <ServiceRequestForm />
+                </div>
               </div>
             </div>
           </div>
         )}
 
         {activeTab === 'applications' && (
-          <div className="bg-gradient-to-br from-slate-800/90 via-slate-900/90 to-slate-800/90 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 p-6 relative overflow-hidden">
+          <div className="bg-gradient-to-br from-slate-800/90 via-slate-900/90 to-slate-800/90 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 p-4 sm:p-6 relative overflow-hidden">
             {/* Decorative background elements */}
             <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-emerald-500/20 to-transparent rounded-full blur-2xl"></div>
             <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-blue-500/20 to-transparent rounded-full blur-2xl"></div>
             
             <div className="relative z-10">
-              <div className="mb-8">
+              <div className="mb-6 sm:mb-8">
                 <div className="flex items-center space-x-3 mb-4">
                   <div className="w-12 h-12 bg-gradient-to-r from-emerald-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
                     <FaFileAlt className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-2xl font-bold text-white mb-1">My Applications</h3>
-                    <p className="text-gray-300">Track the status of your verification applications</p>
+                    <h3 className="text-xl sm:text-2xl font-bold text-white mb-1">My Applications</h3>
+                    <p className="text-xs sm:text-sm text-gray-300">Track the status of your verification applications</p>
                   </div>
                 </div>
                 
@@ -545,9 +547,9 @@ const UserDashboard = () => {
                     { status: 'Approved', count: applications.filter(app => app.status === 'Approved').length, color: 'from-green-500 to-emerald-500' },
                     { status: 'Rejected', count: applications.filter(app => app.status === 'Rejected').length, color: 'from-red-500 to-pink-500' }
                   ].map((stat, index) => (
-                    <div key={index} className="bg-white/5 backdrop-blur-sm rounded-lg p-3 border border-white/10 hover:bg-white/10 transition-all duration-300 hover:scale-105">
+                    <div key={index} className="bg-white/5 backdrop-blur-sm rounded-lg p-3 border border-white/10 hover:bg-white/10 transition-all duration-300">
                       <div className="text-center">
-                        <div className={`w-8 h-8 mx-auto mb-2 bg-gradient-to-r ${stat.color} rounded-lg flex items-center justify-center text-sm`}>
+                        <div className={`w-10 h-10 mx-auto mb-2 bg-gradient-to-r ${stat.color} rounded-lg flex items-center justify-center text-base`}>
                           {getApplicationStatusIcon(stat.status)}
                         </div>
                         <p className="text-xs text-gray-300 font-medium">{stat.status}</p>
@@ -559,7 +561,7 @@ const UserDashboard = () => {
               </div>
               
               {/* Applications List */}
-              <div className="bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 p-6 shadow-xl">
+              <div className="bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 p-4 sm:p-6 shadow-xl">
                 <h4 className="text-lg font-semibold text-white mb-4">Application History</h4>
                 {applications.length === 0 ? (
                   <div className="text-center py-8">
@@ -686,7 +688,7 @@ const UserDashboard = () => {
       {/* Profile Edit Modal */}
       {showProfileEdit && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm overflow-y-auto h-full w-full z-[9999] flex items-center justify-center modal-backdrop">
-          <div className="relative mx-auto p-0 w-full max-w-md">
+          <div className="relative mx-auto p-4 w-full max-w-md">
             <div className="relative bg-white/10 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 transform transition-all">
               {/* Header */}
               <div className="flex items-center justify-between p-6 border-b border-white/20">
@@ -768,7 +770,7 @@ const UserDashboard = () => {
       {/* Password Change Modal */}
       {showPasswordChange && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm overflow-y-auto h-full w-full z-[9999] flex items-center justify-center modal-backdrop">
-          <div className="relative mx-auto p-0 w-full max-w-md">
+          <div className="relative mx-auto p-4 w-full max-w-md">
             <div className="relative bg-white/10 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 transform transition-all">
               {/* Header */}
               <div className="flex items-center justify-between p-6 border-b border-white/20">
@@ -850,7 +852,7 @@ const UserDashboard = () => {
       {/* Application View Modal */}
       {showApplicationView && selectedApplication && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm overflow-y-auto h-full w-full z-[9999] flex items-center justify-center modal-backdrop">
-          <div className="relative mx-auto p-0 w-full max-w-2xl">
+          <div className="relative mx-auto p-4 w-full max-w-2xl">
             <div className="relative bg-white/10 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 transform transition-all">
               {/* Header */}
               <div className="flex items-center justify-between p-6 border-b border-white/20">
