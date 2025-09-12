@@ -48,17 +48,11 @@ const Header = () => {
 
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
-    console.log('Profile update attempt:', {
-      isSuperAdmin,
-      profileForm,
-      userRole: user?.role
-    });
     
     // Use the appropriate function based on user role
     const updateFunction = isSuperAdmin ? updateSuperAdminProfile : updateProfile;
     const result = await updateFunction(profileForm);
     
-    console.log('Profile update result:', result);
     
     if (result.success) {
       // Check if 2FA setup is required after email change

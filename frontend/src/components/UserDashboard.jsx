@@ -51,20 +51,19 @@ const UserDashboard = () => {
     const maxRetries = 3;
     
     const start = async (uid) => {
-      console.log('UserDashboard - Starting query for uid:', uid);
       
       // Debug: Let's also check what UIDs exist in the database
       try {
         const allDocs = await getDocs(collection(db, 'serviceRequests'));
         const allUserIds = allDocs.docs.map(d => d.data().userId).filter(Boolean);
-        console.log('UserDashboard - All userIds in database:', [...new Set(allUserIds)]);
+        
       } catch (debugErr) {
         console.error('UserDashboard - Debug query failed:', debugErr);
       }
       
       const qRef = query(collection(db, 'serviceRequests'), where('userId', '==', uid));
       unsubscribe = onSnapshot(qRef, async (snap) => {
-        console.log('UserDashboard - Query result:', snap.docs.length, 'documents found');
+        
         retryCount = 0; // Reset retry count on successful query
         
         let items = snap.docs.map((d) => {
@@ -114,11 +113,10 @@ const UserDashboard = () => {
         
         // If no results found with current UID, try fallback with user email
         if (items.length === 0 && user?.email) {
-          console.log('UserDashboard - No results with UID, trying email fallback:', user.email);
+          
           try {
             const emailQuery = query(collection(db, 'serviceRequests'), where('userEmail', '==', user.email));
             const emailSnap = await getDocs(emailQuery);
-            console.log('UserDashboard - Email fallback result:', emailSnap.docs.length, 'documents found');
             
             if (emailSnap.docs.length > 0) {
               items = emailSnap.docs.map((d) => {
@@ -174,7 +172,7 @@ const UserDashboard = () => {
           const toDate = (v) => (v?.toDate ? v.toDate() : (v ? new Date(v) : 0));
           return (toDate(b.submittedAt || b.createdAt) - toDate(a.submittedAt || a.createdAt));
         });
-        console.log('UserDashboard - Setting applications:', items);
+        
         setApplications(items);
         setAppsCurrentPage(1);
       }, (err) => {
@@ -182,7 +180,6 @@ const UserDashboard = () => {
         // Retry with exponential backoff
         if (retryCount < maxRetries) {
           retryCount++;
-          console.log(`UserDashboard - Retrying query (attempt ${retryCount}/${maxRetries})`);
           setTimeout(() => {
             if (uid) start(uid);
           }, Math.pow(2, retryCount) * 1000); // Exponential backoff: 2s, 4s, 8s
@@ -205,16 +202,11 @@ const UserDashboard = () => {
       
       const uid = resolveUserId();
       
-      console.log('UserDashboard - Auth check:', {
-        currentUser: auth.currentUser?.uid,
-        user: user?._id || user?.id || user?.email,
-        finalUid: uid
-      });
       
       if (uid && uid !== 'anonymous') start(uid);
     };
     const off = onAuthStateChanged(auth, (user) => {
-      console.log('UserDashboard - Auth state changed:', user?.uid);
+      
       ensureAuth();
     });
     ensureAuth();
