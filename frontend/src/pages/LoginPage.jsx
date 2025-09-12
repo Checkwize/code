@@ -152,7 +152,6 @@ const LoginPage = () => {
   };
 
   const handle2FABackToLogin = () => {
-    console.log('Back to login clicked - resetting 2FA states');
     // Reset all 2FA states
     setShow2FASetup(false);
     setShow2FAVerification(false);
@@ -160,7 +159,6 @@ const LoginPage = () => {
     setLoading(false);
     // Clear any pending tokens
     window.pendingTwoFAToken = null;
-    console.log('2FA states reset, should show login form now');
   };
 
   // Show 2FA setup if required
