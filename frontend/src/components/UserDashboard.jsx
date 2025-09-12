@@ -6,6 +6,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
 import ServiceRequestForm from './ServiceRequestForm';
+import LoadingOverlay from './LoadingOverlay';
 import { 
   FaUser, 
   FaBolt, 
@@ -38,6 +39,7 @@ const UserDashboard = () => {
   const [selectedApplication, setSelectedApplication] = useState(null);
   const [showDocPreview, setShowDocPreview] = useState(false);
   const [previewUrl, setPreviewUrl] = useState('');
+  const [loading, setLoading] = useState(false);
 
   // Check if user signed up through Google (has googleId)
   const isGoogleUser = user?.googleId || user?.authProvider === 'google';
@@ -233,6 +235,7 @@ const UserDashboard = () => {
 
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
+    setLoading(true);
     const result = await updateProfile(profileForm);
     if (result.success) {
       // Check if 2FA setup is required after email change
@@ -245,12 +248,15 @@ const UserDashboard = () => {
     } else {
       toast.error(result.error);
     }
+    setLoading(false);
   };
 
   const handleChangePassword = async (e) => {
     e.preventDefault();
+    setLoading(true);
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
       toast.error('New passwords do not match!');
+      setLoading(false);
       return;
     }
     const result = await changePassword(passwordForm.currentPassword, passwordForm.newPassword);
@@ -261,6 +267,7 @@ const UserDashboard = () => {
     } else {
       toast.error(result.error);
     }
+    setLoading(false);
   };
 
   const getStatusBadge = (isActive) => {
@@ -322,7 +329,8 @@ const UserDashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-900 to-slate-900 pb-10">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-900 to-slate-900 pb-10 relative">
+      {loading && <LoadingOverlay />}
       {/* Header */}
       <div className="border-white/10">
         <div className="max-w-7xl mx-auto px-2 sm:px-4 md:px-6 lg:px-8">
