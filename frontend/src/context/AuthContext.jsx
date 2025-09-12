@@ -153,6 +153,7 @@ function AuthProvider  ({ children }) {
 
   const updateProfile = async (profileData) => {
     try {
+      console.log('updateProfile called with:', profileData);
       
       const response = await fetch(`${API_BASE_URL}/auth/profile`, {
         method: 'PUT',
@@ -164,7 +165,8 @@ function AuthProvider  ({ children }) {
       });
 
       const data = await response.json();
-      
+      console.log('updateProfile response:', { status: response.status, data });
+
       if (response.ok) {
         setUser(data.user);
         return { success: true, data };
@@ -179,6 +181,7 @@ function AuthProvider  ({ children }) {
 
   const updateSuperAdminProfile = async (profileData) => {
     try {
+      console.log('updateSuperAdminProfile called with:', profileData);
       
       const response = await fetch(`${API_BASE_URL}/auth/super-admin/profile`, {
         method: 'PUT',
@@ -190,7 +193,8 @@ function AuthProvider  ({ children }) {
       });
 
       const data = await response.json();
-      
+      console.log('updateSuperAdminProfile response:', { status: response.status, data });
+
       if (response.ok) {
         setUser(data.user);
         return { success: true, data };
@@ -205,7 +209,12 @@ function AuthProvider  ({ children }) {
 
   const changePassword = async (currentPassword, newPassword) => {
     try {
-      
+      console.log('Frontend: Attempting password change with:', {
+        currentPasswordProvided: !!currentPassword,
+        newPasswordProvided: !!newPassword,
+        newPasswordLength: newPassword?.length
+      });
+
       const response = await fetch(`${API_BASE_URL}/auth/change-password`, {
         method: 'PUT',
         headers: {
@@ -216,7 +225,8 @@ function AuthProvider  ({ children }) {
       });
 
       const data = await response.json();
-      
+      console.log('Frontend: Password change response:', { status: response.status, data });
+
       if (response.ok) {
         return { success: true, data };
       } else {
@@ -283,7 +293,7 @@ function AuthProvider  ({ children }) {
             };
           }
         } catch (twoFAError) {
-          
+          console.warn('2FA setup failed, but admin was created:', twoFAError);
         }
 
         return { success: true, data };
@@ -365,8 +375,9 @@ function AuthProvider  ({ children }) {
 
   const googleSignIn = async () => {
     try {
-      
+      console.log('Starting Google sign-in...');
       const result = await signInWithPopup(auth, googleProvider);
+      console.log('Google sign-in successful:', result.user);
       
       const profile = result.user;
       // Ask backend to upsert user and issue JWT
@@ -384,6 +395,7 @@ function AuthProvider  ({ children }) {
       });
       
       const data = await response.json();
+      console.log('Backend response:', { status: response.status, data });
       
       if (!response.ok) return { success: false, error: data.message };
 

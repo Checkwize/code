@@ -101,6 +101,7 @@ const ContactPage = () => {
       // Save contact form data to Firebase "Contact" collection
       const docRef = await addDoc(collection(db, 'Contact'), contactData);
       
+      console.log('Contact form submitted with ID:', docRef.id);
       
       // Dispatch event to update admin dashboards
       window.dispatchEvent(new Event('contactUpdated'));
