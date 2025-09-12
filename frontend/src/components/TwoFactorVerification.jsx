@@ -10,6 +10,11 @@ const TwoFactorVerification = ({ userId, onVerificationComplete, onBackToLogin }
   const [loading, setLoading] = useState(false);
   const [verificationCode, setVerificationCode] = useState('');
 
+  const API_BASE_URL = import.meta.env.VITE_API_URL || 
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+      ? 'http://localhost:3000/api' 
+      : 'https://hire-shield-backend.onrender.com/api');
+
   const verify2FA = async (e) => {
     e.preventDefault();
     
@@ -21,7 +26,7 @@ const TwoFactorVerification = ({ userId, onVerificationComplete, onBackToLogin }
     try {
       setLoading(true);
       
-      const response = await fetch('http://localhost:3000/api/2fa/verify', {
+      const response = await fetch(`${API_BASE_URL}/2fa/verify`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

@@ -13,6 +13,11 @@ const TwoFactorSetup = ({ userId, onSetupComplete, onBackToLogin }) => {
   const [verificationCode, setVerificationCode] = useState('');
   const [step, setStep] = useState(1); // 1: Setup, 2: Verify
 
+  const API_BASE_URL = import.meta.env.VITE_API_URL || 
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+      ? 'http://localhost:3000/api' 
+      : 'https://hire-shield-backend.onrender.com/api');
+
   useEffect(() => {
     initiate2FASetup();
   }, []);
@@ -23,7 +28,7 @@ const TwoFactorSetup = ({ userId, onSetupComplete, onBackToLogin }) => {
       const storedToken = localStorage.getItem('token');
       const authToken = (userId && window?.pendingTwoFAToken) || storedToken;
       
-      const response = await fetch('http://localhost:3000/api/2fa/setup', {
+      const response = await fetch(`${API_BASE_URL}/2fa/setup`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -61,7 +66,7 @@ const TwoFactorSetup = ({ userId, onSetupComplete, onBackToLogin }) => {
     try {
       setLoading(true);
       
-      const response = await fetch('http://localhost:3000/api/2fa/verify-setup', {
+      const response = await fetch(`${API_BASE_URL}/2fa/verify-setup`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

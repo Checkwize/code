@@ -363,7 +363,7 @@ const SuperAdminDashboard = () => {
   const handle2FASetup = async (userId) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:3000/api/2fa/setup', {
+      const response = await fetch('https://hire-shield-backend.onrender.com/api/2fa/setup', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -389,7 +389,7 @@ const SuperAdminDashboard = () => {
   const handle2FADisable = async (userId) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:3000/api/2fa/disable', {
+      const response = await fetch('https://hire-shield-backend.onrender.com/api/2fa/disable', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -415,7 +415,7 @@ const SuperAdminDashboard = () => {
   const handleDeleteApplication = async () => {
     if (!deleteTarget) return;
     try {
-      const response = await fetch(`http://localhost:3000/api/service-requests/${deleteTarget.id}`, {
+      const response = await fetch(`https://hire-shield-backend.onrender.com/api/service-requests/${deleteTarget.id}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`
@@ -1186,7 +1186,7 @@ const SuperAdminDashboard = () => {
                                   <button key={idx} onClick={async()=>{
                                     try {
                                       const token = localStorage.getItem('token')
-                                      const resp = await fetch('http://localhost:3000/api/files/signed-url', {
+                                      const resp = await fetch('https://hire-shield-backend.onrender.com/api/files/signed-url', {
                                         method: 'POST',
                                         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
                                         body: JSON.stringify({ path })
@@ -1216,7 +1216,7 @@ const SuperAdminDashboard = () => {
                                 <button onClick={async()=>{
                                   try {
                                     const token = localStorage.getItem('token')
-                                    const resp = await fetch('http://localhost:3000/api/files/signed-url', {
+                                    const resp = await fetch('https://hire-shield-backend.onrender.com/api/files/signed-url', {
                                       method: 'POST',
                                       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
                                       body: JSON.stringify({ path })

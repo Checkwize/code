@@ -850,7 +850,7 @@ const AdminDashboard = () => {
                                   <button key={idx} onClick={async()=>{
                                     try {
                                       const token = localStorage.getItem('token')
-                                      const resp = await fetch('http://localhost:3000/api/files/signed-url', {
+                                      const resp = await fetch('https://hire-shield-backend.onrender.com/api/files/signed-url', {
                                         method: 'POST',
                                         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
                                         body: JSON.stringify({ path })
@@ -880,7 +880,7 @@ const AdminDashboard = () => {
                                 <button onClick={async()=>{
                                   try {
                                     const token = localStorage.getItem('token')
-                                    const resp = await fetch('http://localhost:3000/api/files/signed-url', {
+                                    const resp = await fetch('https://hire-shield-backend.onrender.com/api/files/signed-url', {
                                       method: 'POST',
                                       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
                                       body: JSON.stringify({ path })
