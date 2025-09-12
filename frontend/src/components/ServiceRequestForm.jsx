@@ -79,18 +79,45 @@ const SERVICES = {
 
 const MAX_FILE_BYTES = 1 * 1024 * 1024 // 1MB per file limit
 
-const FileInput = ({ id, label, multiple, onChange }) => (
-  <div>
-    <label className="block text-sm font-medium text-gray-300 mb-2" htmlFor={id}>{label}</label>
-    <input
-      id={id}
-      type="file"
-      multiple={!!multiple}
-      onChange={(e) => onChange(multiple ? Array.from(e.target.files || []) : e.target.files?.[0] || null)}
-      className="block w-full text-sm text-gray-300 bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-3 py-2 file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-emerald-500/20 file:text-emerald-300 hover:file:bg-emerald-500/30 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-    />
-  </div>
-)
+const FileInput = ({ id, label, multiple, onChange }) => {
+  const [selectedLabel, setSelectedLabel] = useState('No file chosen')
+  const inputRef = useRef(null)
+
+  const handleLocalChange = (e) => {
+    const files = multiple ? Array.from(e.target.files || []) : (e.target.files?.[0] || null)
+    if (multiple) {
+      setSelectedLabel(files.length > 0 ? `${files.length} file(s) selected` : 'No file chosen')
+    } else {
+      setSelectedLabel(files ? files.name : 'No file chosen')
+    }
+    onChange(files)
+  }
+
+  return (
+    <div>
+      <label className="block text-sm font-medium text-gray-300 mb-2" htmlFor={id}>{label}</label>
+      <input
+        ref={inputRef}
+        id={id}
+        type="file"
+        multiple={!!multiple}
+        onChange={handleLocalChange}
+        className="sr-only"
+      />
+      <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-3">
+        <label
+          htmlFor={id}
+          className="w-full sm:w-auto text-center px-4 py-2 bg-gradient-to-r from-emerald-500 to-cyan-600 text-white rounded-lg hover:from-emerald-600 hover:to-cyan-700 text-sm font-medium shadow-lg hover:shadow-xl transition-all duration-200 cursor-pointer"
+        >
+          Choose file
+        </label>
+        <span className="mt-2 sm:mt-0 text-xs text-gray-400 break-all">
+          {selectedLabel}
+        </span>
+      </div>
+    </div>
+  )
+}
 
 const ServiceRequestForm = () => {
   const { user } = useAuth()
@@ -101,6 +128,8 @@ const ServiceRequestForm = () => {
   const [numReferences, setNumReferences] = useState(1)
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const dropdownRef = useRef(null)
+  const [isMobile, setIsMobile] = useState(false)
+  const [allServicesStep, setAllServicesStep] = useState(1)
 
   const current = useMemo(() => SERVICES[serviceKey], [serviceKey])
 
@@ -115,6 +144,25 @@ const ServiceRequestForm = () => {
     document.addEventListener('mousedown', handleClickOutside)
     return () => {
       document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [])
+
+  // Detect mobile viewport to enable 2-step flow for All Services
+  useEffect(() => {
+    const mql = window.matchMedia('(max-width: 767px)')
+    const update = () => setIsMobile(!!mql.matches)
+    update()
+    if (mql.addEventListener) {
+      mql.addEventListener('change', update)
+    } else {
+      mql.addListener(update)
+    }
+    return () => {
+      if (mql.removeEventListener) {
+        mql.removeEventListener('change', update)
+      } else {
+        mql.removeListener(update)
+      }
     }
   }, [])
 
@@ -545,7 +593,25 @@ const ServiceRequestForm = () => {
         {/* All Services Form */}
         {serviceKey === 'all-services' && (
           <div className="space-y-8">
-            {Object.entries(SERVICES).filter(([key]) => key !== 'all-services').map(([serviceKey, service]) => (
+            {isMobile && (
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-2">
+                  <button type="button" onClick={() => setAllServicesStep(1)} className={`w-8 h-8 rounded-full text-sm font-semibold ${allServicesStep === 1 ? 'bg-emerald-600 text-white' : 'bg-white/10 text-gray-300'}`}>1</button>
+                  <div className="w-10 h-1 bg-white/20 rounded"></div>
+                  <button type="button" onClick={() => setAllServicesStep(2)} className={`w-8 h-8 rounded-full text-sm font-semibold ${allServicesStep === 2 ? 'bg-emerald-600 text-white' : 'bg-white/10 text-gray-300'}`}>2</button>
+                </div>
+                <div className="text-xs text-gray-300">Step {allServicesStep} of 2</div>
+              </div>
+            )}
+            {Object.entries(SERVICES)
+              .filter(([key]) => key !== 'all-services')
+              .filter(([key]) => {
+                if (!isMobile) return true
+                const step1 = ['address', 'employment', 'education']
+                const step2 = ['cv', 'id', 'court', 'drug']
+                return allServicesStep === 1 ? step1.includes(key) : step2.includes(key)
+              })
+              .map(([serviceKey, service]) => (
               <div key={serviceKey} className="bg-white/5 backdrop-blur-sm rounded-xl p-6 border border-white/10 shadow-lg hover:bg-white/10 transition-all duration-300">
                 <div className="mb-6">
                   <h4 className="text-lg font-semibold text-white mb-2">{service.label}</h4>
@@ -570,12 +636,12 @@ const ServiceRequestForm = () => {
                 {/* Repeatable employment section */}
                 {service.repeatableGroup?.key === 'employments' && (
                   <div className="space-y-4 mb-6">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-col md:flex-row md:items-center md:justify-between">
                       <h5 className="font-medium text-white">Employment Items</h5>
                       <button 
                         type="button" 
                         onClick={addAllServicesEmployment} 
-                        className="px-4 py-2 bg-gradient-to-r from-emerald-500 to-cyan-600 text-white rounded-lg hover:from-emerald-600 hover:to-cyan-700 text-sm font-medium shadow-lg hover:shadow-xl transition-all duration-200"
+                        className="mt-2 md:mt-0 w-full md:w-auto px-4 py-2 bg-gradient-to-r from-emerald-500 to-cyan-600 text-white rounded-lg hover:from-emerald-600 hover:to-cyan-700 text-sm font-medium shadow-lg hover:shadow-xl transition-all duration-200"
                       >
                         Add Employment
                       </button>
@@ -597,7 +663,7 @@ const ServiceRequestForm = () => {
                           <button 
                             type="button" 
                             onClick={() => removeAllServicesEmployment(idx)} 
-                            className="px-4 py-2 bg-red-500/20 text-red-300 border border-red-500/30 rounded-lg hover:bg-red-500/30 hover:text-red-200 text-sm font-medium transition-all duration-200"
+                            className="w-full md:w-auto px-4 py-2 bg-red-500/20 text-red-300 border border-red-500/30 rounded-lg hover:bg-red-500/30 hover:text-red-200 text-sm font-medium transition-all duration-200"
                           >
                             Remove
                           </button>
@@ -641,30 +707,30 @@ const ServiceRequestForm = () => {
                 {/* Reference Names Section */}
                 {service.referenceNames && (
                   <div className="space-y-4 mb-6">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-col md:flex-row md:items-center md:justify-between">
                       <h5 className="font-medium text-white">Reference Names</h5>
                       <button 
                         type="button" 
                         onClick={() => addAllServicesReferenceName(serviceKey)} 
-                        className="px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg hover:from-green-600 hover:to-emerald-700 text-sm font-medium shadow-lg hover:shadow-xl transition-all duration-200"
+                        className="mt-2 md:mt-0 w-full md:w-auto px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg hover:from-green-600 hover:to-emerald-700 text-sm font-medium shadow-lg hover:shadow-xl transition-all duration-200"
                       >
                         Add Reference
                       </button>
                     </div>
                     <p className="text-xs text-gray-400">Add names of people who can provide references for you</p>
                     {(formState[serviceKey]?.referenceNames || ['']).map((name, idx) => (
-                      <div key={idx} className="flex items-center space-x-3">
+                      <div key={idx} className="flex flex-col md:flex-row md:items-center md:space-x-3">
                         <input
                           type="text"
                           value={name}
                           onChange={(e) => updateAllServicesReferenceName(serviceKey, idx, e.target.value)}
                           placeholder={`Reference ${idx + 1} name`}
-                          className="flex-1 bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                          className="w-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                         />
                         <button 
                           type="button" 
                           onClick={() => removeAllServicesReferenceName(serviceKey, idx)} 
-                          className="px-4 py-2 bg-red-500/20 text-red-300 border border-red-500/30 rounded-lg hover:bg-red-500/30 hover:text-red-200 text-sm font-medium transition-all duration-200"
+                          className="mt-2 md:mt-0 w-full md:w-auto px-4 py-2 bg-red-500/20 text-red-300 border border-red-500/30 rounded-lg hover:bg-red-500/30 hover:text-red-200 text-sm font-medium transition-all duration-200"
                         >
                           Remove
                         </button>
@@ -676,6 +742,7 @@ const ServiceRequestForm = () => {
             ))}
 
             {/* Dedicated References Section for All Services */}
+            {(!isMobile || allServicesStep === 2) && (
             <div className="bg-white/5 backdrop-blur-sm rounded-xl p-6 border border-white/10 shadow-lg hover:bg-white/10 transition-all duration-300">
               <div className="mb-6">
                 <h4 className="text-lg font-semibold text-white mb-2">References</h4>
@@ -684,30 +751,30 @@ const ServiceRequestForm = () => {
 
               {/* Reference Names Section */}
               <div className="space-y-4 mb-6">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between">
                   <h5 className="font-medium text-white">Reference Names</h5>
                   <button 
                     type="button" 
                     onClick={() => addAllServicesReferenceName('references')} 
-                    className="px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg hover:from-green-600 hover:to-emerald-700 text-sm font-medium shadow-lg hover:shadow-xl transition-all duration-200"
+                    className="mt-2 md:mt-0 w-full md:w-auto px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg hover:from-green-600 hover:to-emerald-700 text-sm font-medium shadow-lg hover:shadow-xl transition-all duration-200"
                   >
                     Add Reference
                   </button>
                 </div>
                 <p className="text-xs text-gray-400">Add names of people who can provide references for you</p>
                 {(formState.references?.referenceNames || ['']).map((name, idx) => (
-                  <div key={idx} className="flex items-center space-x-3">
+                  <div key={idx} className="flex flex-col md:flex-row md:items-center md:space-x-3">
                     <input
                       type="text"
                       value={name}
                       onChange={(e) => updateAllServicesReferenceName('references', idx, e.target.value)}
                       placeholder={`Reference ${idx + 1} name`}
-                      className="flex-1 bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                      className="w-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                     />
                     <button 
                       type="button" 
                       onClick={() => removeAllServicesReferenceName('references', idx)} 
-                      className="px-4 py-2 bg-red-500/20 text-red-300 border border-red-500/30 rounded-lg hover:bg-red-500/30 hover:text-red-200 text-sm font-medium transition-all duration-200"
+                      className="mt-2 md:mt-0 w-full md:w-auto px-4 py-2 bg-red-500/20 text-red-300 border border-red-500/30 rounded-lg hover:bg-red-500/30 hover:text-red-200 text-sm font-medium transition-all duration-200"
                     >
                       Remove
                     </button>
@@ -715,6 +782,18 @@ const ServiceRequestForm = () => {
                 ))}
               </div>
             </div>
+            )}
+
+            {isMobile && (
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+                {allServicesStep === 2 && (
+                  <button type="button" onClick={() => setAllServicesStep(1)} className="w-full sm:w-auto px-4 py-2 text-sm font-medium text-gray-300 bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg hover:bg-white/20 transition-colors duration-200">Back</button>
+                )}
+                {allServicesStep === 1 && (
+                  <button type="button" onClick={() => setAllServicesStep(2)} className="w-full sm:w-auto px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-emerald-500 to-cyan-600 rounded-lg hover:from-emerald-600 hover:to-cyan-700 transition-all duration-200">Next</button>
+                )}
+              </div>
+            )}
           </div>
         )}
 
@@ -736,9 +815,9 @@ const ServiceRequestForm = () => {
         {/* Repeatable employment section for single services */}
         {serviceKey !== 'all-services' && current.repeatableGroup?.key === 'employments' && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between">
               <h4 className="font-medium text-white">Employment Items</h4>
-              <button type="button" onClick={addEmployment} className="px-4 py-2 bg-gradient-to-r from-emerald-500 to-cyan-600 text-white rounded-lg hover:from-emerald-600 hover:to-cyan-700 text-sm font-medium shadow-lg hover:shadow-xl transition-all duration-200">Add Employment</button>
+              <button type="button" onClick={addEmployment} className="mt-2 md:mt-0 w-full md:w-auto px-4 py-2 bg-gradient-to-r from-emerald-500 to-cyan-600 text-white rounded-lg hover:from-emerald-600 hover:to-cyan-700 text-sm font-medium shadow-lg hover:shadow-xl transition-all duration-200">Add Employment</button>
             </div>
             {(formState.employments || []).map((emp, idx) => (
               <div key={idx} className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-lg p-4 space-y-4">
@@ -754,7 +833,7 @@ const ServiceRequestForm = () => {
                   ))}
                 </div>
                 <div className="flex justify-end">
-                  <button type="button" onClick={() => removeEmployment(idx)} className="px-4 py-2 bg-red-500/20 text-red-300 border border-red-500/30 rounded-lg hover:bg-red-500/30 hover:text-red-200 text-sm font-medium transition-all duration-200">Remove</button>
+                  <button type="button" onClick={() => removeEmployment(idx)} className="w-full md:w-auto px-4 py-2 bg-red-500/20 text-red-300 border border-red-500/30 rounded-lg hover:bg-red-500/30 hover:text-red-200 text-sm font-medium transition-all duration-200">Remove</button>
                 </div>
               </div>
             ))}
@@ -781,29 +860,33 @@ const ServiceRequestForm = () => {
         )}
 
 
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">Notes (optional)</label>
-          <textarea
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            rows={3}
-            className="mt-1 block w-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-            placeholder="Any additional information for the verifier"
-          />
-        </div>
+        {(!isMobile || serviceKey !== 'all-services' || (isMobile && serviceKey === 'all-services' && allServicesStep === 2)) && (
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-2">Notes (optional)</label>
+            <textarea
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              rows={3}
+              className="mt-1 block w-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+              placeholder="Any additional information for the verifier"
+            />
+          </div>
+        )}
 
-        <div className="pt-4">
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full sm:w-auto sm:min-w-[12rem] sm:px-8 py-3 bg-gradient-to-r from-emerald-500 to-cyan-600 text-white rounded-lg hover:from-emerald-600 hover:to-cyan-700 disabled:opacity-60 font-medium shadow-lg hover:shadow-xl transition-all duration-200 cursor-pointer text-center"
-          >
-            {submitting 
-              ? (serviceKey === 'all-services' ? 'Submitting All Services...' : 'Submitting...') 
-              : (serviceKey === 'all-services' ? 'Submit All Services' : 'Submit Request')
-            }
-          </button>
-        </div>
+        {(!isMobile || serviceKey !== 'all-services' || (isMobile && serviceKey === 'all-services' && allServicesStep === 2)) && (
+          <div className="pt-4">
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full sm:w-auto sm:min-w-[12rem] sm:px-8 py-3 bg-gradient-to-r from-emerald-500 to-cyan-600 text-white rounded-lg hover:from-emerald-600 hover:to-cyan-700 disabled:opacity-60 font-medium shadow-lg hover:shadow-xl transition-all duration-200 cursor-pointer text-center"
+            >
+              {submitting 
+                ? (serviceKey === 'all-services' ? 'Submitting All Services...' : 'Submitting...') 
+                : (serviceKey === 'all-services' ? 'Submit All Services' : 'Submit Request')
+              }
+            </button>
+          </div>
+        )}
       </form>
     </div>
   )

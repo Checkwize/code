@@ -219,14 +219,14 @@ const Header = () => {
                  onClick={() => setShowDropdown(!showDropdown)}
                  className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-2 text-sm sm:text-md font-medium rounded-md cursor-pointer ${isDarkBackground ? 'text-white/90 hover:text-white hover:bg-white/10' : 'text-gray-100 hover:text-blue-700 hover:bg-gray-50'}`}
                >
-                 <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs sm:text-sm font-medium">
+                 <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs sm:text-sm font-medium">
                    {user?.firstName?.charAt(0)}{user?.lastName?.charAt(0)}
                  </div>
                  <span className="hidden sm:block">{user?.firstName} {user?.lastName}</span>
                </button>
               
               {showDropdown && (
-                <div className={`absolute right-[-4] mt-2 w-48 backdrop-blur-sm rounded-xl shadow-2xl py-0 z-[9999] ${
+                <div className={`absolute right-2 sm:right-0 mr-2 sm:mr-0 mt-2 w-48 max-w-[90vw] sm:max-w-none backdrop-blur-sm rounded-xl shadow-2xl py-0 z-[9999] ${
                   isDarkBackground 
                     ? 'bg-white/10 border border-white/20' 
                     : 'bg-white/95 border border-gray-200/50'
