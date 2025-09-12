@@ -32,6 +32,8 @@ const UserDashboard = () => {
   const [showPasswordChange, setShowPasswordChange] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
   const [applications, setApplications] = useState([]);
+  const [appsPerPage, setAppsPerPage] = useState(5);
+  const [appsCurrentPage, setAppsCurrentPage] = useState(1);
   const [showApplicationView, setShowApplicationView] = useState(false);
   const [selectedApplication, setSelectedApplication] = useState(null);
   const [showDocPreview, setShowDocPreview] = useState(false);
@@ -172,6 +174,7 @@ const UserDashboard = () => {
         });
         console.log('UserDashboard - Setting applications:', items);
         setApplications(items);
+        setAppsCurrentPage(1);
       }, (err) => {
         console.error('Failed to load applications:', err);
         // Retry with exponential backoff
@@ -575,7 +578,9 @@ const UserDashboard = () => {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {applications.map((application) => (
+                    {applications
+                      .slice((appsCurrentPage - 1) * appsPerPage, appsCurrentPage * appsPerPage)
+                      .map((application) => (
                       <div key={application.id} className="bg-white/5 backdrop-blur-sm rounded-lg p-4 border border-white/10 hover:bg-white/10 transition-all duration-300">
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                           <div className="flex-1">
@@ -632,6 +637,41 @@ const UserDashboard = () => {
                         </div>
                       </div>
                     ))}
+                    {/* Pagination */}
+                    {Math.ceil(applications.length / appsPerPage) > 1 && (
+                      <div className="pt-4 border-t border-white/10">
+                        <div className="flex items-center justify-between">
+                          <div className="text-xs sm:text-sm text-gray-300">
+                            Showing {(appsCurrentPage - 1) * appsPerPage + 1} to {Math.min(appsCurrentPage * appsPerPage, applications.length)} of {applications.length} results
+                          </div>
+                          <div className="flex space-x-2">
+                            <button
+                              onClick={() => setAppsCurrentPage(p => Math.max(1, p - 1))}
+                              disabled={appsCurrentPage === 1}
+                              className="px-3 py-2 text-xs sm:text-sm font-medium text-gray-300 bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg hover:bg-white/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              Previous
+                            </button>
+                            {Array.from({ length: Math.ceil(applications.length / appsPerPage) }, (_, i) => i + 1).map(page => (
+                              <button
+                                key={page}
+                                onClick={() => setAppsCurrentPage(page)}
+                                className={`px-3 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors duration-200 ${appsCurrentPage === page ? 'bg-indigo-600 text-white shadow-lg' : 'text-gray-300 bg-white/10 border border-white/20 hover:bg-white/20'}`}
+                              >
+                                {page}
+                              </button>
+                            ))}
+                            <button
+                              onClick={() => setAppsCurrentPage(p => Math.min(Math.ceil(applications.length / appsPerPage), p + 1))}
+                              disabled={appsCurrentPage * appsPerPage >= applications.length}
+                              className="px-3 py-2 text-xs sm:text-sm font-medium text-gray-300 bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg hover:bg-white/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              Next
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

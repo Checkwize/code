@@ -65,6 +65,7 @@ const AdminDashboard = () => {
   const [appCurrentPage, setAppCurrentPage] = useState(1);
   const [showAppView, setShowAppView] = useState(false);
   const [selectedApp, setSelectedApp] = useState(null);
+  const [appViewStep, setAppViewStep] = useState(1);
   const [appUpdate, setAppUpdate] = useState({ status: '', remarks: '' });
   const [appStatusFilter, setAppStatusFilter] = useState('All');
   const [appTypeFilter, setAppTypeFilter] = useState('All');
@@ -386,8 +387,8 @@ const AdminDashboard = () => {
                     : "text-gray-300 hover:text-white hover:bg-white/10 border border-transparent hover:border-white/20"
                 }`}
               >
-                <div className="flex items-center justify-start space-x-1 sm:space-x-2">
-                  <span className="text-left">{tab.name}</span>
+                <div className="flex items-center justify-center space-x-1 sm:space-x-2">
+                  <span className="text-center">{tab.name}</span>
                 </div>
                 {activeTab === tab.id && (
                   <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-1/2 h-1 bg-white rounded-full"></div>
@@ -768,13 +769,13 @@ const AdminDashboard = () => {
                           {String(app.serviceKey).toLowerCase() === 'references' ? (
                             <span className="text-sm text-gray-400">—</span>
                           ) : (
-                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                              (app.status || 'submitted').toLowerCase() === 'approved' ? 'bg-green-100 text-green-800' :
-                              (app.status || '').toLowerCase() === 'rejected' ? 'bg-red-100 text-red-800' :
-                              (app.status || '').toLowerCase() === 'under_review' ? 'bg-blue-100 text-blue-800' :
-                              (app.status || '').toLowerCase() === 'insufficient' ? 'bg-orange-100 text-orange-800' :
-                              'bg-yellow-100 text-yellow-800'
-                            }`}>
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            (app.status || 'submitted').toLowerCase() === 'approved' ? 'bg-green-100 text-green-800' :
+                            (app.status || '').toLowerCase() === 'rejected' ? 'bg-red-100 text-red-800' :
+                            (app.status || '').toLowerCase() === 'under_review' ? 'bg-blue-100 text-blue-800' :
+                            (app.status || '').toLowerCase() === 'insufficient' ? 'bg-orange-100 text-orange-800' :
+                            'bg-yellow-100 text-yellow-800'
+                          }`}>
                               {String(app.status || 'Pending').replace(/^submitted$/i,'Pending').replace(/_/g,' ')}
                             </span>
                           )}
@@ -783,13 +784,13 @@ const AdminDashboard = () => {
                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                           <div className="flex items-center space-x-2">
                             {String(app.serviceKey).toLowerCase() !== 'references' && (
-                              <button
-                                onClick={() => { setSelectedApp(app); setAppUpdate({ status: String(app.status || '').replace(/^submitted$/i,'Pending'), remarks: app.remarks || '' }); setShowAppView(true); saveViewedStatus('application', app.id); }}
-                                className="text-indigo-400 hover:text-indigo-300 p-2 rounded-full hover:bg-white/10 transition-colors duration-200"
-                                title="Review"
-                              >
-                                <FaEye className="w-5 h-5" />
-                              </button>
+                            <button
+                              onClick={() => { setSelectedApp(app); setAppUpdate({ status: String(app.status || '').replace(/^submitted$/i,'Pending'), remarks: app.remarks || '' }); setAppViewStep(1); setShowAppView(true); saveViewedStatus('application', app.id); }}
+                              className="text-indigo-400 hover:text-indigo-300 p-2 rounded-full hover:bg-white/10 transition-colors duration-200"
+                              title="Review"
+                            >
+                              <FaEye className="w-5 h-5" />
+                            </button>
                             )}
                             <button
                               onClick={() => { setSelectedApp(app); setShowAppUser(true); }}
@@ -848,7 +849,8 @@ const AdminDashboard = () => {
                   <button onClick={() => setShowAppView(false)} className="text-gray-400 hover:text-white transition-colors duration-200"><FaTimes className="w-6 h-6" /></button>
                 </div>
                 <div className="px-4 sm:px-6 py-4 space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Desktop/tablet full layout */}
+                  <div className="hidden sm:grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-300">User</label>
                       <p className="text-sm text-white">{selectedApp.userName || selectedApp.userEmail || selectedApp.userId}</p>
@@ -858,7 +860,7 @@ const AdminDashboard = () => {
                       <p className="text-sm text-white">{formatDate(selectedApp.createdAt)}</p>
                     </div>
                   </div>
-                  <div>
+                  <div className="hidden sm:block">
                     <label className="block text-sm font-medium text-gray-300">Documents</label>
                     <div className="mt-2 space-y-2">
                       {Object.entries(selectedApp).filter(([k,v]) => {
@@ -933,7 +935,7 @@ const AdminDashboard = () => {
                       ))}
                     </div>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="hidden sm:grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-300">Status</label>
                       <select value={appUpdate.status} onChange={(e)=>setAppUpdate(s=>({ ...s, status: e.target.value }))} className="mt-1 block w-full bg-gray-800/90 backdrop-blur-sm border border-white/20 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 hover:bg-gray-700/90 transition-colors duration-200">
@@ -947,6 +949,75 @@ const AdminDashboard = () => {
                     <div>
                       <label className="block text-sm font-medium text-gray-300">Remarks</label>
                       <input value={appUpdate.remarks} onChange={(e)=>setAppUpdate(s=>({ ...s, remarks: e.target.value }))} className="mt-1 block w-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-3 py-2 text-white" placeholder="Optional remarks" />
+                    </div>
+                  </div>
+
+                  {/* Mobile 2-step content */}
+                  <div className="sm:hidden">
+                    {appViewStep === 1 && (
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-1 gap-3">
+                          <div>
+                            <label className="block text-xs font-medium text-gray-300">User</label>
+                            <p className="text-sm text-white">{selectedApp.userName || selectedApp.userEmail || selectedApp.userId}</p>
+                          </div>
+                          <div>
+                            <label className="block text-xs font-medium text-gray-300">Submitted</label>
+                            <p className="text-sm text-white">{formatDate(selectedApp.createdAt)}</p>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 gap-3">
+                          <div>
+                            <label className="block text-xs font-medium text-gray-300">Status</label>
+                            <select value={appUpdate.status} onChange={(e)=>setAppUpdate(s=>({ ...s, status: e.target.value }))} className="mt-1 block w-full bg-gray-800/90 backdrop-blur-sm border border-white/20 rounded-lg px-3 py-2 text-white">
+                              {['Pending','Under Review','Insufficient','Approved','Rejected'].map(s => (<option key={s} value={s} className="bg-gray-800 text-white">{s}</option>))}
+                            </select>
+                          </div>
+                          <div>
+                            <label className="block text-xs font-medium text-gray-300">Remarks</label>
+                            <input value={appUpdate.remarks} onChange={(e)=>setAppUpdate(s=>({ ...s, remarks: e.target.value }))} className="mt-1 block w-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-3 py-2 text-white" placeholder="Optional remarks" />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    {appViewStep === 2 && (
+                      <div>
+                        <label className="block text-xs font-medium text-gray-300">Documents</label>
+                        <div className="mt-2 space-y-2">
+                          {Object.entries(selectedApp).filter(([k,v]) => {
+                            if (['userId','status','serviceKey','createdAt','reviewedAt','reviewedBy','notes','remarks','id'].includes(k)) return false;
+                            if (Array.isArray(v)) return v.some(x => typeof x === 'string' && (x.startsWith('http') || x.includes('firebasestorage')));
+                            return typeof v === 'string' && (v.startsWith('http') || v.includes('firebasestorage'));
+                          }).map(([k,v]) => (
+                            <div key={k} className="bg-white/5 rounded-lg p-3 border border-white/10">
+                              <div className="text-xs text-gray-400 mb-2">{k.replace(/[-_]/g,' ')}</div>
+                              {Array.isArray(v) ? (
+                                <div className="space-y-2">
+                                  {v.filter(u => typeof u === 'string').map((u, idx) => {
+                                    const path = (() => { try { const decoded = decodeURIComponent(u); const m = decoded.match(/\/o\/(.*)\?alt=/); if (m && m[1]) return m[1]; return decoded.split('/o/')[1]?.split('?')[0] || '' } catch { return '' } })();
+                                    return (
+                                      <button key={idx} onClick={async()=>{ try { const token = localStorage.getItem('token'); const resp = await fetch('https://hire-shield-backend.onrender.com/api/files/signed-url', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ path }) }); const data = await resp.json(); if (resp.ok && data.url) { window.open(data.url, '_blank') } else { toast.error(data.message || 'Failed to open file') } } catch (e) { toast.error('Failed to open file') } }} className="text-indigo-300 hover:text-indigo-200 underline break-all text-sm text-left">Open document {idx+1}</button>
+                                    )
+                                  })}
+                                </div>
+                              ) : (
+                                (()=>{ const path = (() => { try { const decoded = decodeURIComponent(String(v)); const m = decoded.match(/\/o\/(.*)\?alt=/); if (m && m[1]) return m[1]; return decoded.split('/o/')[1]?.split('?')[0] || '' } catch { return '' } })(); return (
+                                  <button onClick={async()=>{ try { const token = localStorage.getItem('token'); const resp = await fetch('https://hire-shield-backend.onrender.com/api/files/signed-url', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ path }) }); const data = await resp.json(); if (resp.ok && data.url) { window.open(data.url, '_blank') } else { toast.error(data.message || 'Failed to open file') } } catch (e) { toast.error('Failed to open file') } }} className="text-indigo-300 hover:text-indigo-200 underline break-all text-sm text-left">Open document</button>
+                                ) })()
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    <div className="mt-2 flex items-center justify-between">
+                      <button onClick={()=> setAppViewStep(s=> Math.max(1, s-1))} disabled={appViewStep===1} className="px-3 py-2 text-xs font-medium text-gray-300 bg-white/10 border border-white/20 rounded-lg disabled:opacity-50">Previous</button>
+                      <span className="text-xs text-gray-400">Step {appViewStep} of 2</span>
+                      {appViewStep < 2 ? (
+                        <button onClick={()=> setAppViewStep(2)} className="px-3 py-2 text-xs font-medium text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-lg">Next</button>
+                      ) : (
+                        <button onClick={()=> setAppViewStep(1)} className="px-3 py-2 text-xs font-medium text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-lg">Back to Summary</button>
+                      )}
                     </div>
                   </div>
                 </div>
