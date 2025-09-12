@@ -193,18 +193,18 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="w-full mx-auto px-4 py-12 bg-gradient-to-t from-cyan-50 to-cyan-900 min-h-screen relative">
+    <div className="w-full mx-auto px-4 py-8 md:py-12 bg-gradient-to-t from-cyan-50 to-cyan-900 min-h-screen relative">
       {loading && <LoadingOverlay />}
       <div className='mb-8'>
-        <img src="./hire_logo.png" alt="hero logo" className="w-24 h-24 mx-auto mb-4" />
-        <h1 className="text-3xl font-bold mb-2 text-center text-white drop-shadow-lg">{t('welcomeBack')}</h1>
-        <p className="text-cyan-100 text-center">{t('signInToAccount')}</p>
+        <img src="./hire_logo.png" alt="hero logo" className="w-20 h-20 md:w-24 md:h-24 mx-auto mb-4" />
+        <h1 className="text-2xl md:text-3xl font-bold mb-2 text-center text-white drop-shadow-lg">{t('welcomeBack')}</h1>
+        <p className="text-cyan-100 text-center text-sm md:text-base">{t('signInToAccount')}</p>
       </div>
     
-      <div className="max-w-md mx-auto bg-white/95 backdrop-blur-sm border border-white/20 rounded-2xl p-8 shadow-2xl">
+      <div className="max-w-md mx-auto bg-white/95 backdrop-blur-sm border border-white/20 rounded-2xl p-6 md:p-8 shadow-2xl">
         <div className="text-center mb-8">
-          <h2 className="text-2xl font-bold text-gray-800 mb-2">{t('signIn')}</h2>
-          <p className="text-gray-600 font-medium">{t('welcomeBackContinue')}</p>
+          <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-2">{t('signIn')}</h2>
+          <p className="text-gray-600 font-medium text-sm md:text-base">{t('welcomeBackContinue')}</p>
         </div>
         
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -216,7 +216,7 @@ const LoginPage = () => {
               value={formData.email}
               onChange={handleChange}
               required
-              className="w-full rounded-xl border-2 border-gray-200 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-200 bg-white/80 backdrop-blur-sm" 
+              className="w-full rounded-xl border-2 border-gray-200 px-3 py-2 md:px-4 md:py-3 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-200 bg-white/80 backdrop-blur-sm" 
               placeholder={t('enterEmail')} 
             />
           </div>
@@ -229,14 +229,14 @@ const LoginPage = () => {
                 value={formData.password}
                 onChange={handleChange}
                 required
-                className="w-full rounded-xl border-2 border-gray-200 px-4 py-3 pr-12 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-200 bg-white/80 backdrop-blur-sm" 
+                className="w-full rounded-xl border-2 border-gray-200 px-3 py-2 md:px-4 md:py-3 pr-10 md:pr-12 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-200 bg-white/80 backdrop-blur-sm" 
                 placeholder={t('enterPassword')} 
               />
               <button
                 type="button"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 onClick={() => setShowPassword(v => !v)}
-                className="absolute inset-y-0 right-3 my-auto h-8 w-8 flex items-center justify-center text-gray-500 hover:text-gray-700"
+                className="absolute inset-y-0 right-3 my-auto h-7 w-7 md:h-8 md:w-8 flex items-center justify-center text-gray-500 hover:text-gray-700"
               >
                 {showPassword ? (
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
@@ -257,7 +257,7 @@ const LoginPage = () => {
           <button 
             type="submit" 
             disabled={loading}
-            className="w-full px-6 py-4 rounded-xl bg-gradient-to-r from-cyan-600 to-cyan-700 text-white font-semibold hover:from-cyan-700 hover:to-cyan-800 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-all duration-200 transform hover:scale-[1.02] shadow-lg"
+            className="w-full px-3 py-2 md:px-6 md:py-4 rounded-xl bg-gradient-to-r from-cyan-600 to-cyan-700 text-white font-semibold text-sm md:text-base hover:from-cyan-700 hover:to-cyan-800 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-all duration-200 transform hover:scale-[1.02] shadow-lg"
           >
             {loading ? t('loading') : t('signIn')}
           </button>
@@ -275,16 +275,16 @@ const LoginPage = () => {
         <div className="mb-6">
           <button
             onClick={handleGoogleSignIn}
-            className="w-full px-6 py-4 rounded-xl bg-white text-gray-700 font-semibold hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed border-2 border-gray-200 flex items-center justify-center space-x-3 cursor-pointer transition-all duration-200 transform hover:scale-[1.02] shadow-lg"
+            className="w-full px-3 py-2 md:px-6 md:py-4 rounded-xl bg-white text-gray-700 font-semibold text-sm md:text-base hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed border-2 border-gray-200 flex items-center justify-center space-x-3 cursor-pointer transition-all duration-200 transform hover:scale-[1.02] shadow-lg"
             disabled={loading}
           >
-            <img src="./google.png" alt="Google logo" className="w-5 h-5" />
+            <img src="./google.png" alt="Google logo" className="w-4 h-4 md:w-5 md:h-5" />
             <span>{loading ? t('loading') : t('continueWithGoogle')}</span>
           </button>
         </div>
         
         <div className="text-center">
-          <p className="text-gray-600 font-medium">
+          <p className="text-gray-600 font-medium text-sm md:text-base">
             {t('dontHaveAccount')}{' '}
             <Link to="/signup" className="text-cyan-600 font-semibold hover:text-cyan-700 transition-colors duration-200">
               {t('signUp')}
@@ -294,7 +294,7 @@ const LoginPage = () => {
       </div>
       
       <div className='text-center mt-8'>
-        <p className="text-sm font-medium text-black">
+        <p className="text-xs md:text-sm font-medium text-black">
           {t('byContinuing')}{' '}
           <Link to="/terms" className="text-blue-600 font-semibold hover:text-blue-700 transition-colors duration-200">
             {t('termsOfService')}

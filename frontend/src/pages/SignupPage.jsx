@@ -110,18 +110,18 @@ const SignupPage = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   return (
-    <div className="w-full mx-auto px-4 py-12 bg-gradient-to-t from-cyan-50 to-cyan-900 min-h-screen relative">
+    <div className="w-full mx-auto px-4 py-8 md:py-12 bg-gradient-to-t from-cyan-50 to-cyan-900 min-h-screen relative">
       {loading && <LoadingOverlay />}
       <div className='mb-8'>
-        <img src="./hire_logo.png" alt="hero logo" className="w-24 h-24 mx-auto mb-4" />
-        <h1 className="text-3xl font-bold text-center mb-2 text-white drop-shadow-lg">{t('joinUs')}</h1>
-        <p className="text-cyan-100 text-center">{t('createAccountStarted')}</p>
+        <img src="./hire_logo.png" alt="hero logo" className="w-20 h-20 md:w-24 md:h-24 mx-auto mb-4" />
+        <h1 className="text-2xl md:text-3xl font-bold text-center mb-2 text-white drop-shadow-lg">{t('joinUs')}</h1>
+        <p className="text-cyan-100 text-center text-sm md:text-base">{t('createAccountStarted')}</p>
       </div>
       
-      <div className="max-w-md mx-auto bg-white/95 backdrop-blur-sm border border-white/20 rounded-2xl p-8 shadow-2xl">
+      <div className="max-w-md mx-auto bg-white/95 backdrop-blur-sm border border-white/20 rounded-2xl p-6 md:p-8 shadow-2xl">
         <div className="text-center mb-8">
-          <h2 className="text-2xl font-bold text-gray-800 mb-2">{t('signUp')}</h2>
-          <p className="text-gray-600 font-medium">
+          <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-2">{t('signUp')}</h2>
+          <p className="text-gray-600 font-medium text-sm md:text-base">
             {currentStep === 1 ? t('step1Basic') : t('step2Security')}
           </p>
         </div>
@@ -131,13 +131,13 @@ const SignupPage = () => {
           <div className="flex items-center">
             <button
               onClick={() => setCurrentStep(1)}
-              className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold transition-all duration-200 cursor-pointer ${
+              className={`w-7 h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center text-xs md:text-sm font-semibold transition-all duration-200 cursor-pointer ${
                 currentStep >= 1 ? 'bg-cyan-600 text-white hover:bg-cyan-700' : 'bg-gray-300 text-gray-600 hover:bg-gray-400'
               }`}
             >
               1
             </button>
-            <div className={`w-12 h-1 mx-2 ${
+            <div className={`w-10 md:w-12 h-1 mx-2 ${
               currentStep >= 2 ? 'bg-cyan-600' : 'bg-gray-300'
             }`}></div>
             <button
@@ -149,8 +149,8 @@ const SignupPage = () => {
                   toast.error('Please complete step 1 first');
                 }
               }}
-              className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold transition-all duration-200 cursor-pointer ${
-                currentStep >= 2 ? 'bg-cyan-600 text_white hover:bg-cyan-700' : 'bg-gray-300 text-gray-600 hover:bg-gray-400'
+              className={`w-7 h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center text-xs md:text-sm font-semibold transition-all duration-200 cursor-pointer ${
+                currentStep >= 2 ? 'bg-cyan-600 text-white hover:bg-cyan-700' : 'bg-gray-300 text-gray-600 hover:bg-gray-400'
               }`}
             >
               2
@@ -159,7 +159,7 @@ const SignupPage = () => {
         </div>
 
         {currentStep === 1 ? (
-          <form onSubmit={handleNextStep} className="space-y-6">
+          <form onSubmit={handleNextStep} className="space-y-5 md:space-y-6">
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">{t('username')}</label>
               <input 
@@ -167,13 +167,13 @@ const SignupPage = () => {
                 name="username"
                 value={formData.username}
                 onChange={handleChange}
-                className="w-full rounded-xl border-2 border-gray-200 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-200 bg-white/80 backdrop-blur-sm" 
+                className="w-full rounded-xl border-2 border-gray-200 px-3 py-2 md:px-4 md:py-3 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-200 bg-white/80 backdrop-blur-sm" 
                 placeholder={t('chooseUsername')}
                 required
               />
             </div>
             
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">{t('firstName')}</label>
                 <input 
@@ -181,7 +181,7 @@ const SignupPage = () => {
                   name="firstName"
                   value={formData.firstName}
                   onChange={handleChange}
-                  className="w-full rounded-xl border-2 border-gray-200 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-200 bg-white/80 backdrop-blur-sm" 
+                  className="w-full rounded-xl border-2 border-gray-200 px-3 py-2 md:px-4 md:py-3 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-200 bg-white/80 backdrop-blur-sm" 
                   placeholder={t('first_name')}
                   required
                 />
@@ -193,7 +193,7 @@ const SignupPage = () => {
                   name="lastName"
                   value={formData.lastName}
                   onChange={handleChange}
-                  className="w-full rounded-xl border-2 border-gray-200 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-200 bg_white/80 backdrop-blur-sm" 
+                  className="w-full rounded-xl border-2 border-gray-200 px-3 py-2 md:px-4 md:py-3 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-200 bg-white/80 backdrop-blur-sm" 
                   placeholder={t('last_name')}
                   required
                 />
@@ -201,13 +201,13 @@ const SignupPage = () => {
             </div>
             
             <div>
-              <label className="block text_sm font-semibold text-gray-700 mb-2">{t('emailAddress')}</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">{t('emailAddress')}</label>
               <input 
                 type="email" 
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
-                className="w-full rounded-xl border-2 border-gray-200 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-200 bg-white/80 backdrop-blur-sm" 
+                className="w-full rounded-xl border-2 border-gray-200 px-3 py-2 md:px-4 md:py-3 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-200 bg-white/80 backdrop-blur-sm" 
                 placeholder={t('enterEmail')}
                 required
               />
@@ -215,13 +215,13 @@ const SignupPage = () => {
             
             <button 
               type="submit" 
-              className="w-full px-6 py-4 rounded-xl bg-gradient-to-r from-cyan-600 to-cyan-700 text-white font-semibold hover:from-cyan-700 hover:to-cyan-800 transition-all duration-200 transform hover:scale-[1.02] shadow-lg"
+              className="w-full px-3 py-2 md:px-6 md:py-4 rounded-xl bg-gradient-to-r from-cyan-600 to-cyan-700 text-white font-semibold text-sm md:text-base hover:from-cyan-700 hover:to-cyan-800 transition-all duration-200 transform hover:scale-[1.02] shadow-lg"
             >
               {t('continue')}
             </button>
           </form>
         ) : (
-          <form onSubmit={handleFinalSubmit} className="space-y-6">
+          <form onSubmit={handleFinalSubmit} className="space-y-5 md:space-y-6">
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">{t('password')}</label>
               <div className="relative">
@@ -230,7 +230,7 @@ const SignupPage = () => {
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
-                  className="w-full rounded-xl border-2 border-gray-200 px-4 py-3 pr-12 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-200 bg-white/80 backdrop-blur-sm" 
+                  className="w-full rounded-xl border-2 border-gray-200 px-3 py-2 md:px-4 md:py-3 pr-10 md:pr-12 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-200 bg-white/80 backdrop-blur-sm" 
                   placeholder={t('createStrongPassword')}
                   required
                 />
@@ -238,7 +238,7 @@ const SignupPage = () => {
                   type="button"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                   onClick={() => setShowPassword(v => !v)}
-                  className="absolute inset-y-0 right-3 my-auto h-8 w-8 flex items-center justify-center text-gray-500 hover:text-gray-700"
+                  className="absolute inset-y-0 right-3 my-auto h-7 w-7 md:h-8 md:w-8 flex items-center justify-center text-gray-500 hover:text-gray-700"
                 >
                   {showPassword ? (
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
@@ -257,15 +257,15 @@ const SignupPage = () => {
               </div>
               {/* Password requirements */}
               <div className="mt-2 space-y-1">
-                <div className={`flex items-center text-xs ${formData.password.length >= 8 ? 'text-green-600' : 'text-gray-500'}`}>
+                <div className={`flex items-center text-[10px] md:text-xs ${formData.password.length >= 8 ? 'text-green-600' : 'text-gray-500'}`}>
                   <span className={`w-2 h-2 rounded-full mr-2 ${formData.password.length >= 8 ? 'bg-green-500' : 'bg-gray-300'}`}></span>
                   At least 8 characters
                 </div>
-                <div className={`flex items-center text-xs ${/\d/.test(formData.password) ? 'text-green-600' : 'text-gray-500'}`}>
+                <div className={`flex items-center text-[10px] md:text-xs ${/\d/.test(formData.password) ? 'text-green-600' : 'text-gray-500'}`}>
                   <span className={`w-2 h-2 rounded-full mr-2 ${/\d/.test(formData.password) ? 'bg-green-500' : 'bg-gray-300'}`}></span>
                   At least one number
                 </div>
-                <div className={`flex items-center text-xs ${/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(formData.password) ? 'text-green-600' : 'text-gray-500'}`}>
+                <div className={`flex items-center text-[10px] md:text-xs ${/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(formData.password) ? 'text-green-600' : 'text-gray-500'}`}>
                   <span className={`w-2 h-2 rounded-full mr-2 ${/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(formData.password) ? 'bg-green-500' : 'bg-gray-300'}`}></span>
                   At least one special character
                 </div>
@@ -280,7 +280,7 @@ const SignupPage = () => {
                   name="confirmPassword"
                   value={formData.confirmPassword}
                   onChange={handleChange}
-                  className="w-full rounded-xl border-2 border-gray-200 px-4 py-3 pr-12 focus:outline_none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-200 bg-white/80 backdrop-blur-sm" 
+                  className="w-full rounded-xl border-2 border-gray-200 px-3 py-2 md:px-4 md:py-3 pr-10 md:pr-12 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-200 bg-white/80 backdrop-blur-sm" 
                   placeholder={t('confirmYourPassword')}
                   required
                 />
@@ -288,7 +288,7 @@ const SignupPage = () => {
                   type="button"
                   aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
                   onClick={() => setShowConfirmPassword(v => !v)}
-                  className="absolute inset-y-0 right-3 my-auto h-8 w-8 flex items-center justify-center text-gray-500 hover:text-gray-700"
+                  className="absolute inset-y-0 right-3 my-auto h-7 w-7 md:h-8 md:w-8 flex items-center justify-center text-gray-500 hover:text-gray-700"
                 >
                   {showConfirmPassword ? (
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
@@ -310,7 +310,7 @@ const SignupPage = () => {
             <button 
               type="submit" 
               disabled={loading}
-              className="w-full px-6 py-4 rounded-xl bg-gradient-to-r from-cyan-600 to-cyan-700 text-white font-semibold hover:from-cyan-700 hover:to-cyan-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 transform hover:scale-[1.02] shadow-lg"
+              className="w-full px-3 py-2 md:px-6 md:py-4 rounded-xl bg-gradient-to-r from-cyan-600 to-cyan-700 text-white font-semibold text-sm md:text-base hover:from-cyan-700 hover:to-cyan-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 transform hover:scale-[1.02] shadow-lg"
             >
               {loading ? t('creatingAccount') : t('createAccount')}
             </button>
@@ -347,16 +347,16 @@ const SignupPage = () => {
                 setTimeout(() => toast.error(result.error), 50);
               }
             }}
-            className="w-full px-6 py-4 rounded-xl bg-white text-gray-700 font-semibold hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed border-2 border-gray-200 flex items-center justify-center space-x-3 transition-all duration-200 transform hover:scale-[1.02] shadow-lg"
+            className="w-full px-3 py-2 md:px-6 md:py-4 rounded-xl bg-white text-gray-700 font-semibold text-sm md:text-base hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed border-2 border-gray-200 flex items-center justify-center space-x-3 transition-all duration-200 transform hover:scale-[1.02] shadow-lg"
             disabled={loading}
           >
-            <img src="./google.png" alt="Google logo" className="w-5 h-5" />
+            <img src="./google.png" alt="Google logo" className="w-4 h-4 md:w-5 md:h-5" />
             <span>{loading ? t('processing') : t('signUpWithGoogle')}</span>
           </button>
         </div>
         
         <div className="text-center">
-          <p className="text-gray-600 font-medium">
+          <p className="text-gray-600 font-medium text-sm md:text-base">
             {t('alreadyHaveAccount')}{' '}
             <Link to="/login" className="text-cyan-600 font-semibold hover:text-cyan-700 transition-colors duration-200">
               {t('signIn')}
@@ -366,7 +366,7 @@ const SignupPage = () => {
       </div>
       
       <div className='text-center mt-8'>
-        <p className="text-sm font-medium text_black">
+        <p className="text-xs md:text-sm font-medium text-black">
           {t('byContinuing')}{' '}
           <Link to="/terms" className="text-blue-600 font-semibold transition-all duration-200">
             {t('termsOfService')}
