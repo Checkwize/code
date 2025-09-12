@@ -37,6 +37,7 @@ const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState("overview");
   const [showContactView, setShowContactView] = useState(false);
   const [selectedContact, setSelectedContact] = useState(null);
+  const [contactStep, setContactStep] = useState(1);
 
   // Profile editing states
   const [showProfileEdit, setShowProfileEdit] = useState(false);
@@ -240,6 +241,7 @@ const AdminDashboard = () => {
   const handleViewContact = (contact) => {
     setSelectedContact(contact);
     setShowContactView(true);
+    setContactStep(1);
     saveViewedStatus("contact", contact.id);
   };
 
@@ -338,11 +340,11 @@ const AdminDashboard = () => {
       <div className="border-white/10">
         <div className="max-w-7xl mx-auto px-2 sm:px-4 md:px-6 lg:px-8">
           <div className="flex justify-between items-center py-3 sm:py-4">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg text-center sm:text-left pt-4">
+            <div className="text-left">
+              <h1 className="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg text-left pt-4">
                 {t("Admin Dashboard")}
               </h1>
-              <p className="text-indigo-100 mt-1 drop-shadow-md italic text-center sm:text-left text-sm sm:text-base">
+              <p className="text-indigo-100 mt-1 drop-shadow-md italic text-left text-sm sm:text-base">
                 {t("welcomeBack")}, {user?.firstName} {user?.lastName}
               </p>
             </div>
@@ -384,16 +386,8 @@ const AdminDashboard = () => {
                     : "text-gray-300 hover:text-white hover:bg-white/10 border border-transparent hover:border-white/20"
                 }`}
               >
-                <div className="flex items-center justify-center space-x-1 sm:space-x-2">
-                  <span className="text-center">{tab.name}</span>
-                  {tab.count > 0 && (
-                    <div className="relative">
-                      <span className="absolute -top-2 -right-2 w-3 h-3 sm:w-4 sm:h-4 bg-red-500 rounded-full animate-ping border-2 border-white"></span>
-                      <span className="ml-1 sm:ml-2 inline-flex items-center px-1 sm:px-2 py-0.5 rounded-full text-xs font-bold bg-red-500 text-white shadow-lg">
-                        {tab.count}
-                      </span>
-                    </div>
-                  )}
+                <div className="flex items-center justify-start space-x-1 sm:space-x-2">
+                  <span className="text-left">{tab.name}</span>
                 </div>
                 {activeTab === tab.id && (
                   <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-1/2 h-1 bg-white rounded-full"></div>
@@ -638,14 +632,14 @@ const AdminDashboard = () => {
 
             {/* Search Bar */}
             <div className="px-6 py-4 border-b border-white/20">
-              <div className="flex items-center justify-between">
-                <div className="w-[80%]">
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div className="w-full md:w-[80%]">
                   <label htmlFor="applicationSearch" className="sr-only">
                     Search applications
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <FaSearch className="h-5 w-5 text-gray-400" />
+                      <FaSearch className="h-4 w-4 md:h-5 md:w-5 text-gray-400" />
                     </div>
                     <input
                       id="applicationSearch"
@@ -653,16 +647,15 @@ const AdminDashboard = () => {
                       placeholder="Search by type, status, or user..."
                       value={applicationSearchTerm}
                       onChange={(e) => setApplicationSearchTerm(e.target.value)}
-                      className="block w-full pl-10 pr-3 py-2 border border-white/20 rounded-lg leading-5 bg-white/10 backdrop-blur-sm text-white placeholder-gray-400 focus:outline-none focus:placeholder-gray-300 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                      className="block w-full pl-9 pr-3 py-1.5 md:py-2 border border-white/20 rounded-lg leading-5 bg-white/10 backdrop-blur-sm text-white placeholder-gray-400 focus:outline-none focus:placeholder-gray-300 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 text-xs md:text-sm"
                     />
                   </div>
                 </div>
-
                 {/* Applications per page selector */}
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center space-x-2 md:self-auto">
                   <label
                     htmlFor="applicationsPerPage"
-                    className="text-sm font-medium text-gray-300"
+                    className="text-xs md:text-sm font-medium text-gray-300"
                   >
                     Show:
                   </label>
@@ -673,16 +666,16 @@ const AdminDashboard = () => {
                       onChange={(e) =>
                         setApplicationsPerPage(Number(e.target.value))
                       }
-                      className="block w-15 pr-8 pl-3 py-2 border border-white/20 rounded-lg leading-5 bg-cyan-700 backdrop-blur-sm text-white focus:outline-none focus:ring-1 focus:ring-cyan-600 focus:border-cyan-700 sm:text-sm appearance-none"
+                      className="block w-20 pr-7 pl-3 py-1.5 md:py-2 border border-white/20 rounded-lg leading-5 bg-cyan-700 backdrop-blur-sm text-white focus:outline-none focus:ring-1 focus:ring-cyan-600 focus:border-cyan-700 text-xs md:text-sm appearance-none"
                     >
                       <option value={5}>5</option>
                       <option value={10}>10</option>
                       <option value={15}>15</option>
                       <option value={20}>20</option>
                     </select>
-                    <FaChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-300" />
+                    <FaChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 md:h-4 md:w-4 text-gray-300" />
                   </div>
-                  <span className="text-sm text-gray-300">per page</span>
+                  <span className="text-xs md:text-sm text-gray-300">per page</span>
                 </div>
               </div>
             </div>
@@ -690,13 +683,41 @@ const AdminDashboard = () => {
             <div className="overflow-x-auto p-6">
               {/* Filters */}
               <div className="flex flex-wrap items-center justify-between mb-4">
-                <div className="flex items-center space-x-2">
+                {/* Mobile: dropdowns */}
+                <div className="w-full flex flex-col gap-2 md:hidden">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-gray-300">Status:</span>
+                    <select
+                      value={appStatusFilter}
+                      onChange={(e)=>{ setAppStatusFilter(e.target.value); setAppCurrentPage(1); }}
+                      className="flex-1 px-2 py-1.5 rounded-lg bg-white/10 border border-white/20 text-xs text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    >
+                      {['All','Pending','Under Review','Insufficient','Approved','Rejected'].map(s => (
+                        <option key={s} value={s} className="bg-slate-800 text-white">{s}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-gray-300">Type:</span>
+                    <select
+                      value={appTypeFilter}
+                      onChange={(e)=>{ setAppTypeFilter(e.target.value); setAppCurrentPage(1); }}
+                      className="flex-1 px-2 py-1.5 rounded-lg bg-white/10 border border-white/20 text-xs text-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    >
+                      {['All', ...Array.from(new Set(applications.map(a => (a.serviceKey||'Verification').replace(/\b([a-z])/, m=>m.toUpperCase()).replace(/[-_]/g,' '))))].slice(0,8).map(t => (
+                        <option key={t} value={t} className="bg-slate-800 text-white">{t}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                {/* Desktop/Tablet: button pills */}
+                <div className="hidden md:flex items-center space-x-2">
                   <span className="text-sm text-gray-300">Status:</span>
                   {['All','Pending','Under Review','Insufficient','Approved','Rejected'].map(s => (
                     <button key={s} onClick={()=>{ setAppStatusFilter(s); setAppCurrentPage(1); }} className={`px-2 py-1 rounded-full text-xs border ${appStatusFilter===s?'bg-indigo-600 text-white border-indigo-500':'bg-white/10 text-gray-300 border-white/20 hover:bg-white/20'}`}>{s}</button>
                   ))}
                 </div>
-                <div className="flex items-center space-x-2 mt-2 sm:mt-0">
+                <div className="hidden md:flex items-center space-x-2 mt-2 sm:mt-0">
                   <span className="text-sm text-gray-300">Type:</span>
                   {['All', ...Array.from(new Set(applications.map(a => (a.serviceKey||'Verification').replace(/\b([a-z])/, m=>m.toUpperCase()).replace(/[-_]/g,' '))))].slice(0,8).map(t => (
                     <button key={t} onClick={()=>{ setAppTypeFilter(t); setAppCurrentPage(1); }} className={`px-2 py-1 rounded-full text-xs border ${appTypeFilter===t?'bg-emerald-600 text-white border-emerald-500':'bg-white/10 text-gray-300 border-white/20 hover:bg-white/20'}`}>{t}</button>
@@ -729,7 +750,7 @@ const AdminDashboard = () => {
                         const userInfo = (a.userId || '').toLowerCase();
                         const term = applicationSearchTerm.toLowerCase();
                         const bySearch = type.includes(term) || status.includes(term) || userInfo.includes(term);
-                        const byStatus = appStatusFilter==='All' || statusVal===appStatusFilter;
+                        const byStatus = appStatusFilter==='All' || status === appStatusFilter.toLowerCase();
                         const byType = appTypeFilter==='All' || typeRaw===appTypeFilter;
                         return bySearch && byStatus && byType;
                       })
@@ -812,9 +833,9 @@ const AdminDashboard = () => {
         {/* Application Review Modal */}
         {showAppView && selectedApp && (
           <div className="fixed inset-0 bg-black/50 backdrop-blur-sm overflow-y-auto h-full w-full z-[9999] flex items-center justify-center modal-backdrop">
-            <div className="relative mx-auto p-0 w-full max-w-2xl">
+            <div className="relative mx-auto p-3 sm:p-0 w-full sm:w-full max-w-2xl">
               <div className="relative bg-white/10 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 transform transition-all">
-                <div className="flex items-center justify-between p-6 border-b border-white/20">
+                <div className="flex items-center justify-between p-4 sm:p-6 border-b border-white/20">
                   <div className="flex items-center">
                     <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full flex items-center justify-center">
                       <FaFileAlt className="w-5 h-5 text-white" />
@@ -826,7 +847,7 @@ const AdminDashboard = () => {
                   </div>
                   <button onClick={() => setShowAppView(false)} className="text-gray-400 hover:text-white transition-colors duration-200"><FaTimes className="w-6 h-6" /></button>
                 </div>
-                <div className="px-6 py-4 space-y-4">
+                <div className="px-4 sm:px-6 py-4 space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-300">User</label>
@@ -1043,14 +1064,14 @@ const AdminDashboard = () => {
 
             {/* Search Bar */}
             <div className="px-6 py-4 border-b border-white/20">
-              <div className="flex items-center justify-between">
-                <div className="w-[80%]">
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div className="w-full md:w-[80%]">
                   <label htmlFor="contactSearch" className="sr-only">
                     Search contacts
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <FaSearch className="h-5 w-5 text-gray-400" />
+                      <FaSearch className="h-4 w-4 md:h-5 md:w-5 text-gray-400" />
                     </div>
                     <input
                       id="contactSearch"
@@ -1058,16 +1079,15 @@ const AdminDashboard = () => {
                       placeholder="Search by name, email, or message..."
                       value={contactSearchTerm}
                       onChange={(e) => setContactSearchTerm(e.target.value)}
-                      className="block w-full pl-10 pr-3 py-2 border border-white/20 rounded-lg leading-5 bg-white/10 backdrop-blur-sm text-white placeholder-gray-400 focus:outline-none focus:placeholder-gray-300 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                      className="block w-full pl-9 pr-3 py-1.5 md:py-2 border border-white/20 rounded-lg leading-5 bg-white/10 backdrop-blur-sm text-white placeholder-gray-400 focus:outline-none focus:placeholder-gray-300 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 text-xs md:text-sm"
                     />
                   </div>
                 </div>
-
                 {/* Contacts per page selector */}
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center space-x-2 md:self-auto">
                   <label
                     htmlFor="contactsPerPage"
-                    className="text-sm font-medium text-gray-300"
+                    className="text-xs md:text-sm font-medium text-gray-300"
                   >
                     Show:
                   </label>
@@ -1078,16 +1098,16 @@ const AdminDashboard = () => {
                       onChange={(e) =>
                         setContactsPerPage(Number(e.target.value))
                       }
-                      className="block w-15 pr-8 pl-3 py-2 border border-white/20 rounded-lg leading-5 bg-cyan-700 backdrop-blur-sm text-white focus:outline-none focus:ring-1 focus:ring-cyan-600 focus:border-cyan-700 sm:text-sm appearance-none"
+                      className="block w-20 pr-7 pl-3 py-1.5 md:py-2 border border-white/20 rounded-lg leading-5 bg-cyan-700 backdrop-blur-sm text-white focus:outline-none focus:ring-1 focus:ring-cyan-600 focus:border-cyan-700 text-xs md:text-sm appearance-none"
                     >
                       <option value={5}>5</option>
                       <option value={10}>10</option>
                       <option value={15}>15</option>
                       <option value={20}>20</option>
                     </select>
-                    <FaChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-300" />
+                    <FaChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 md:h-4 md:w-4 text-gray-300" />
                   </div>
-                  <span className="text-sm text-gray-300">per page</span>
+                  <span className="text-xs md:text-sm text-gray-300">per page</span>
                 </div>
               </div>
             </div>
@@ -1294,10 +1314,10 @@ const AdminDashboard = () => {
         {/* Contact View Modal */}
         {showContactView && selectedContact && (
           <div className="fixed inset-0 bg-black/50 backdrop-blur-sm overflow-y-auto h-full w-full z-[9999] flex items-center justify-center modal-backdrop">
-            <div className="relative mx-auto p-0 w-4/5 max-w-4xl">
+            <div className="relative mx-auto p-3 sm:p-0 w-full sm:w-4/5 max-w-4xl">
               <div className="relative bg-white/10 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 transform transition-all">
                 {/* Header */}
-                <div className="flex items-center justify-between p-6 border-b border-white/20">
+                <div className="flex items-center justify-between p-4 sm:p-6 border-b border-white/20">
                   <div className="flex items-center">
                     <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full flex items-center justify-center">
                       <FaUserEdit className="w-6 h-6 text-white" />
@@ -1306,9 +1326,15 @@ const AdminDashboard = () => {
                       <h3 className="text-lg font-semibold text-white">
                         Contact Details
                       </h3>
-                      <p className="text-sm text-gray-300">
-                        View contact submission information
-                      </p>
+                      <p className="text-sm text-gray-300 hidden sm:block">View contact submission information</p>
+                      {/* Mobile step indicator */}
+                      <div className="sm:hidden mt-1">
+                        <div className="flex items-center gap-1">
+                          {[1,2,3].map(n => (
+                            <span key={n} className={`h-1.5 flex-1 rounded-full ${contactStep===n ? 'bg-indigo-400' : 'bg-white/20'}`}></span>
+                          ))}
+                        </div>
+                      </div>
                     </div>
                   </div>
                   <button
@@ -1320,8 +1346,9 @@ const AdminDashboard = () => {
                 </div>
 
                 {/* Content */}
-                <div className="px-6 py-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="px-4 sm:px-6 py-4">
+                  {/* Desktop / Tablet full layout */}
+                  <div className="hidden sm:grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Contact Information */}
                     <div className="space-y-4">
                       <h4 className="font-semibold text-white border-b border-white/20 pb-2">
@@ -1427,8 +1454,8 @@ const AdminDashboard = () => {
                     </div>
                   </div>
 
-                  {/* Additional Information */}
-                  <div className="mt-6 pt-4 border-t border-white/20">
+                  {/* Additional Information (desktop) */}
+                  <div className="hidden sm:block mt-6 pt-4 border-t border-white/20">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div>
                         <label className="block text-sm font-medium text-gray-300">
@@ -1468,10 +1495,106 @@ const AdminDashboard = () => {
                       </div>
                     </div>
                   </div>
+
+                  {/* Mobile step content */}
+                  <div className="sm:hidden">
+                    {contactStep === 1 && (
+                      <div className="space-y-3">
+                        <h4 className="font-semibold text-white border-b border-white/20 pb-2">Contact Information</h4>
+                        <div>
+                          <label className="block text-xs font-medium text-gray-300">Full Name</label>
+                          <p className="text-sm text-white">{selectedContact.name}</p>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-gray-300">Email</label>
+                          <p className="text-sm text-white">{selectedContact.email}</p>
+                        </div>
+                        {selectedContact.phone && (
+                          <div>
+                            <label className="block text-xs font-medium text-gray-300">Phone</label>
+                            <p className="text-sm text-white">{selectedContact.phone}</p>
+                          </div>
+                        )}
+                        <div>
+                          <label className="block text-xs font-medium text-gray-300">Message</label>
+                          <p className="text-sm text-white bg-white/10 backdrop-blur-sm p-3 rounded-lg border border-white/20">{selectedContact.message}</p>
+                        </div>
+                      </div>
+                    )}
+                    {contactStep === 2 && (
+                      <div className="space-y-3">
+                        <h4 className="font-semibold text-white border-b border-white/20 pb-2">Company Information</h4>
+                        {selectedContact.companyInfo ? (
+                          <div className="space-y-3">
+                            {selectedContact.companyInfo.companyName && (
+                              <div>
+                                <label className="block text-xs font-medium text-gray-300">Company Name</label>
+                                <p className="text-sm text-white">{selectedContact.companyInfo.companyName}</p>
+                              </div>
+                            )}
+                            {selectedContact.companyInfo.companyPhone && (
+                              <div>
+                                <label className="block text-xs font-medium text-gray-300">Company Phone</label>
+                                <p className="text-sm text-white">{selectedContact.companyInfo.companyPhone}</p>
+                              </div>
+                            )}
+                            {selectedContact.companyInfo.companyEmail && (
+                              <div>
+                                <label className="block text-xs font-medium text-gray-300">Company Email</label>
+                                <p className="text-sm text-white">{selectedContact.companyInfo.companyEmail}</p>
+                              </div>
+                            )}
+                            {selectedContact.companyInfo.companyAddress && (
+                              <div>
+                                <label className="block text-xs font-medium text-gray-300">Company Address</label>
+                                <p className="text-sm text-white bg-white/10 backdrop-blur-sm p-3 rounded-lg border border-white/20">{selectedContact.companyInfo.companyAddress}</p>
+                              </div>
+                            )}
+                            {!selectedContact.companyInfo.companyName && !selectedContact.companyInfo.companyPhone && !selectedContact.companyInfo.companyEmail && !selectedContact.companyInfo.companyAddress && (
+                              <p className="text-gray-400 italic">No company information provided</p>
+                            )}
+                          </div>
+                        ) : (
+                          <p className="text-gray-400 italic">No company information provided</p>
+                        )}
+                      </div>
+                    )}
+                    {contactStep === 3 && (
+                      <div className="space-y-3">
+                        <h4 className="font-semibold text-white border-b border-white/20 pb-2">Additional</h4>
+                        <div>
+                          <label className="block text-xs font-medium text-gray-300">User Role</label>
+                          <span className={`inline-block mt-1 px-2 py-1 rounded-full text-xs font-medium ${
+                            selectedContact.userRole === 'guest'
+                              ? 'bg-gray-100 text-gray-800 border border-gray-200'
+                              : selectedContact.userRole === 'super_admin'
+                              ? 'bg-purple-100 text-purple-800 border border-purple-200'
+                              : selectedContact.userRole === 'admin'
+                              ? 'bg-blue-100 text-blue-800 border-blue-200'
+                              : 'bg-green-100 text-green-800 border border-green-200'
+                          }`}>{selectedContact.userRole === 'guest' ? 'Guest User' : selectedContact.userRole?.replace('_',' ')}</span>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-gray-300">Submitted</label>
+                          <p className="text-sm text-white">{formatDate(selectedContact.submittedAt)}</p>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-gray-300">Contact ID</label>
+                          <p className="text-sm text-white font-mono">{selectedContact.id}</p>
+                        </div>
+                      </div>
+                    )}
+                    {/* Step controls */}
+                    <div className="mt-4 flex items-center justify-between">
+                      <button onClick={()=> setContactStep(s => Math.max(1, s-1))} disabled={contactStep===1} className="px-3 py-2 text-xs font-medium text-gray-300 bg-white/10 border border-white/20 rounded-lg disabled:opacity-50">Previous</button>
+                      <span className="text-xs text-gray-400">Step {contactStep} of 3</span>
+                      <button onClick={()=> setContactStep(s => Math.min(3, s+1))} disabled={contactStep===3} className="px-3 py-2 text-xs font-medium text-white bg-gradient-to-r from-indigo-500 to-purple-600 rounded-lg disabled:opacity-50">Next</button>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Actions */}
-                <div className="flex items-center justify-end space-x-3 px-6 py-4 bg-white/5 rounded-b-2xl">
+                <div className="flex items-center justify-end space-x-3 px-4 sm:px-6 py-4 bg-white/5 rounded-b-2xl">
                   <button
                     onClick={() => setShowContactView(false)}
                     className="px-4 py-2 text-sm font-medium text-gray-300 bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"

@@ -27,7 +27,7 @@ const Footer = () => {
         <div className="text-center sm:text-left">
           <h4 className="text-white font-semibold mb-3 text-base sm:text-lg">{t('contact')}</h4>
           <p className="text-xs sm:text-sm">Phone: +91 99999 99999</p>
-          <p className="text-xs sm:text-sm">Email: support@veritrust.in</p>
+          <p className="text-xs sm:text-sm">Email: contactHS@hireshield.com</p>
           <p className="text-xs sm:text-sm">Address: 123, Business Park, Bengaluru</p>
         </div>
       </div>
