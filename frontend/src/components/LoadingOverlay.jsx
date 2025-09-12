@@ -2,7 +2,7 @@ import React from 'react'
 
 const LoadingOverlay = () => {
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-lg">
+    <div className="fixed inset-0 z-[100000] flex items-center justify-center bg-black/40 backdrop-blur-lg">
       <div className="relative flex flex-col items-center">
         <img
           src="./hire_logo.png"

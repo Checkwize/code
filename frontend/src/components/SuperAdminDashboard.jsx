@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { db } from '../firebase';
@@ -30,6 +30,7 @@ import {
   FaTimes as FaReject,
   FaEdit
 } from 'react-icons/fa';
+import LoadingOverlay from './LoadingOverlay';
 
 const SuperAdminDashboard = () => {
   const { user, getAllUsers, createAdmin, updateUserStatus, deleteUser } = useAuth();
@@ -282,7 +283,7 @@ const SuperAdminDashboard = () => {
 
   const handleCreateAdmin = async (e) => {
     e.preventDefault();
-
+    setLoading(true);
     // Password strength: min 8, at least one number and one special char
     const pwd = adminForm.password || '';
     const hasMin = pwd.length >= 8;
@@ -290,6 +291,7 @@ const SuperAdminDashboard = () => {
     const hasSpecial = /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(pwd);
     if (!hasMin || !hasNum || !hasSpecial) {
       toast.error('Password must be 8+ chars with at least 1 number and 1 special character');
+      setLoading(false);
       return;
     }
 
@@ -305,6 +307,7 @@ const SuperAdminDashboard = () => {
     } else {
       toast.error(result.error);
     }
+    setLoading(false);
   };
 
   const handleStatusChange = async (userId, isActive) => {
@@ -325,6 +328,7 @@ const SuperAdminDashboard = () => {
   const confirmDelete = async () => {
     if (!deleteTarget.id) return;
 
+    setLoading(true);
     const result = await deleteUser(deleteTarget.id);
     if (result.success) {
       const successMessage = deleteTarget.type === 'admin' 
@@ -337,6 +341,7 @@ const SuperAdminDashboard = () => {
     } else {
       toast.error(result.error);
     }
+    setLoading(false);
   };
 
   const cancelDelete = () => {
@@ -357,16 +362,19 @@ const SuperAdminDashboard = () => {
 
   const confirmContactDelete = async () => {
     if (!contactDeleteTarget.id) return;
-
     try {
-      await deleteDoc(doc(db, 'Contact', contactDeleteTarget.id));
-      setContacts(contacts.filter(contact => contact.id !== contactDeleteTarget.id));
+      setLoading(true);
+      const docRef = doc(db, 'Contact', contactDeleteTarget.id);
+      await deleteDoc(docRef);
+      toast.success('Contact submission deleted successfully');
       setShowContactDeleteConfirm(false);
       setContactDeleteTarget({ id: '', name: '' });
-      toast.success('Contact submission and all associated data deleted successfully!');
+      loadContacts();
     } catch (error) {
       console.error('Error deleting contact:', error);
       toast.error('Failed to delete contact');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -377,6 +385,7 @@ const SuperAdminDashboard = () => {
 
   const handle2FASetup = async (userId) => {
     try {
+      setLoading(true);
       const token = localStorage.getItem('token');
       const response = await fetch('https://hire-shield-backend.onrender.com/api/2fa/setup', {
         method: 'POST',
@@ -398,11 +407,14 @@ const SuperAdminDashboard = () => {
     } catch (error) {
       console.error('2FA setup error:', error);
       toast.error('Failed to initiate 2FA setup');
+    } finally {
+      setLoading(false);
     }
   };
 
   const handle2FADisable = async (userId) => {
     try {
+      setLoading(true);
       const token = localStorage.getItem('token');
       const response = await fetch('https://hire-shield-backend.onrender.com/api/2fa/disable', {
         method: 'POST',
@@ -424,12 +436,15 @@ const SuperAdminDashboard = () => {
     } catch (error) {
       console.error('2FA disable error:', error);
       toast.error('Failed to disable 2FA');
+    } finally {
+      setLoading(false);
     }
   };
 
   const handleDeleteApplication = async () => {
     if (!deleteTarget) return;
     try {
+      setLoading(true);
       const response = await fetch(`https://hire-shield-backend.onrender.com/api/service-requests/${deleteTarget.id}`, {
         method: 'DELETE',
         headers: {
@@ -447,7 +462,9 @@ const SuperAdminDashboard = () => {
       }
     } catch (error) {
       console.error('Error deleting application:', error);
-      toast.error('Error deleting application');
+      toast.error('Failed to delete application');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -502,6 +519,7 @@ const SuperAdminDashboard = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 pb-10">
+      {loading && <LoadingOverlay />}
       {/* Header */}
       <div className="border-white/10">
         <div className="max-w-7xl mx-auto px-2 sm:px-4 md:px-6 lg:px-8">

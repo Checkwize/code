@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useEffect, useRef } from 'react'
+import LoadingOverlay from './LoadingOverlay'
 import { storage, db, auth } from '../firebase'
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage'
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
@@ -539,7 +540,8 @@ const ServiceRequestForm = () => {
   }
 
   return (
-    <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm rounded-xl shadow-2xl border border-white/10 p-6">
+    <div className="relative bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm rounded-xl shadow-2xl border border-white/10 p-6">
+      {submitting && <LoadingOverlay />}
       <div className="mb-6">
         <h3 className="text-xl font-bold text-white mb-2">Apply for Verification</h3>
         <p className="text-gray-300">Select a service and upload required documents.</p>

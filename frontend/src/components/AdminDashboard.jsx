@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { db } from "../firebase";
@@ -21,6 +21,7 @@ import {
   FaTimes as FaReject,
   FaEdit
 } from 'react-icons/fa';
+import LoadingOverlay from "./LoadingOverlay";
 
 const AdminDashboard = () => {
   const {
@@ -250,6 +251,7 @@ const AdminDashboard = () => {
   // Profile update handlers
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
+    setLoading(true);
     const result = await updateProfile(profileForm);
     if (result.success) {
       toast.success(t("profileUpdated"));
@@ -257,12 +259,15 @@ const AdminDashboard = () => {
     } else {
       toast.error(result.error);
     }
+    setLoading(false);
   };
 
   const handleChangePassword = async (e) => {
     e.preventDefault();
+    setLoading(true);
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
       toast.error(t("passwordsDoNotMatch"));
+      setLoading(false);
       return;
     }
     const result = await changePassword(
@@ -280,6 +285,7 @@ const AdminDashboard = () => {
     } else {
       toast.error(result.error);
     }
+    setLoading(false);
   };
 
   const getRoleBadge = (role) => {
@@ -337,6 +343,7 @@ const AdminDashboard = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 pb-10">
+      {loading && <LoadingOverlay />}
       {/* Header */}
       <div className="border-white/10">
         <div className="max-w-7xl mx-auto px-2 sm:px-4 md:px-6 lg:px-8">

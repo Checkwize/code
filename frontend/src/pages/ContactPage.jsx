@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import LoadingOverlay from '../components/LoadingOverlay';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { db } from '../firebase';
@@ -118,6 +119,7 @@ const ContactPage = () => {
 
   return (
     <div className="relative overflow-x-hidden">
+      {loading && <LoadingOverlay />}
       {/* Background blur effects to match About/Team */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-cyan-300/30 blur-3xl"/>
