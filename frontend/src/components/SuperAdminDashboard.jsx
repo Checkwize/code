@@ -87,6 +87,7 @@ const SuperAdminDashboard = () => {
   const [viewedUsers, setViewedUsers] = useState(new Set());
   const [viewedContacts, setViewedContacts] = useState(new Set());
   const [viewedAdmins, setViewedAdmins] = useState(new Set());
+  const [viewedApplications, setViewedApplications] = useState(new Set());
 
   // Row view modal
   const [showUserView, setShowUserView] = useState(false);
@@ -139,6 +140,7 @@ const SuperAdminDashboard = () => {
     const savedViewedUsers = localStorage.getItem('superAdminViewedUsers');
     const savedViewedContacts = localStorage.getItem('superAdminViewedContacts');
     const savedViewedAdmins = localStorage.getItem('superAdminViewedAdmins');
+    const savedViewedApplications = localStorage.getItem('superAdminViewedApplications');
     
     if (savedViewedUsers) {
       setViewedUsers(new Set(JSON.parse(savedViewedUsers)));
@@ -148,6 +150,9 @@ const SuperAdminDashboard = () => {
     }
     if (savedViewedAdmins) {
       setViewedAdmins(new Set(JSON.parse(savedViewedAdmins)));
+    }
+    if (savedViewedApplications) {
+      setViewedApplications(new Set(JSON.parse(savedViewedApplications)));
     }
   };
 
@@ -164,6 +169,10 @@ const SuperAdminDashboard = () => {
       const newViewedAdmins = new Set([...viewedAdmins, id]);
       setViewedAdmins(newViewedAdmins);
       localStorage.setItem('superAdminViewedAdmins', JSON.stringify([...newViewedAdmins]));
+    } else if (type === 'application') {
+      const newViewedApplications = new Set([...viewedApplications, id]);
+      setViewedApplications(newViewedApplications);
+      localStorage.setItem('superAdminViewedApplications', JSON.stringify([...newViewedApplications]));
     }
   };
 
@@ -226,6 +235,9 @@ const SuperAdminDashboard = () => {
       toast.error('Failed to load applications');
     }
   };
+
+  // New applications indicator (not yet viewed)
+  const newApplicationsCount = applications.filter((a) => !viewedApplications.has(a.id)).length;
 
   // Filter out current superadmin and apply search - only show regular users in User Management
   const filteredUsers = users.filter(userItem => 
@@ -507,7 +519,7 @@ const SuperAdminDashboard = () => {
               { id: 'overview', name: t('overview'), icon: '' },
               { id: 'users', name: t('userManagement'), count: newUsersCount, icon: '' },
               { id: 'admins', name: t('adminManagement') || 'Admin Management', count: newContactsCount, icon: '' },
-              { id: 'applications', name: t('applicationManagement') || 'Application Management', count: 0, icon: '' },
+              { id: 'applications', name: t('applicationManagement') || 'Application Management', count: newApplicationsCount, icon: '' },
               { id: '2fa', name: t('twoFAManagement') || '2FA Management', icon: '' },
               { id: 'contacts', name: t('contactManagement'), count: newContactsCount, icon: '' }
             ].map((tab) => (
@@ -1066,27 +1078,39 @@ const SuperAdminDashboard = () => {
                       .map(app => (
                       <tr key={app.id}>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{app.userName || app.userEmail || app.userId || '—'}</td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-white">{(app.serviceKey || 'Verification').replace(/\b([a-z])/, (m) => m.toUpperCase()).replace(/[-_]/g, ' ')}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-white">
+                          {(app.serviceKey || 'Verification').replace(/\b([a-z])/, (m) => m.toUpperCase()).replace(/[-_]/g, ' ')}
+                          {String(app.serviceKey).toLowerCase() === 'references' && Array.isArray(app.referenceNames) && app.referenceNames.length > 0 && (
+                            <div className="text-xs text-gray-300 mt-1 break-all">{app.referenceNames.join(', ')}</div>
+                          )}
+                        </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            (app.status || 'submitted').toLowerCase() === 'approved' ? 'bg-green-100 text-green-800' :
-                            (app.status || '').toLowerCase() === 'rejected' ? 'bg-red-100 text-red-800' :
-                            (app.status || '').toLowerCase() === 'under_review' ? 'bg-blue-100 text-blue-800' :
-                            (app.status || '').toLowerCase() === 'insufficient' ? 'bg-orange-100 text-orange-800' :
-                            'bg-yellow-100 text-yellow-800'
-                          }`}>
-                            {String(app.status || 'Pending').replace(/^submitted$/i,'Pending').replace(/_/g,' ')}</span>
+                          {String(app.serviceKey).toLowerCase() === 'references' ? (
+                            <span className="text-sm text-gray-400">—</span>
+                          ) : (
+                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                              (app.status || 'submitted').toLowerCase() === 'approved' ? 'bg-green-100 text-green-800' :
+                              (app.status || '').toLowerCase() === 'rejected' ? 'bg-red-100 text-red-800' :
+                              (app.status || '').toLowerCase() === 'under_review' ? 'bg-blue-100 text-blue-800' :
+                              (app.status || '').toLowerCase() === 'insufficient' ? 'bg-orange-100 text-orange-800' :
+                              'bg-yellow-100 text-yellow-800'
+                            }`}>
+                              {String(app.status || 'Pending').replace(/^submitted$/i,'Pending').replace(/_/g,' ')}
+                            </span>
+                          )}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{formatDate(app.createdAt)}</td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                           <div className="flex items-center space-x-2">
-                            <button
-                              onClick={() => { setSelectedApp(app); setAppUpdate({ status: String(app.status || '').replace(/^submitted$/i,'Pending'), remarks: app.remarks || '' }); setShowAppView(true); }}
-                              className="text-indigo-400 hover:text-indigo-300 p-2 rounded-full hover:bg-white/10 transition-colors duration-200"
-                              title="Review"
-                            >
-                              <FaEye className="w-5 h-5" />
-                            </button>
+                            {String(app.serviceKey).toLowerCase() !== 'references' && (
+                              <button
+                                onClick={() => { setSelectedApp(app); setAppUpdate({ status: String(app.status || '').replace(/^submitted$/i,'Pending'), remarks: app.remarks || '' }); setShowAppView(true); saveViewedStatus('application', app.id); }}
+                                className="text-indigo-400 hover:text-indigo-300 p-2 rounded-full hover:bg-white/10 transition-colors duration-200"
+                                title="Review"
+                              >
+                                <FaEye className="w-5 h-5" />
+                              </button>
+                            )}
                             <button
                               onClick={() => { setSelectedApp(app); setShowAppUser(true); }}
                               className="text-blue-400 hover:text-blue-300 p-2 rounded-full hover:bg-white/10 transition-colors duration-200"

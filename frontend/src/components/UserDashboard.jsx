@@ -91,6 +91,7 @@ const UserDashboard = () => {
           return {
             id: d.id,
             type,
+            rawServiceKey: rawType,
             status: (data.status || 'submitted')
               .replace(/^(submitted)$/i, 'Pending')
               .replace(/^(under_review)$/i, 'Under Review')
@@ -102,7 +103,8 @@ const UserDashboard = () => {
             reviewedBy: data.reviewedBy || null,
             documents: docValues,
             notes: data.notes || '',
-            remarks: data.remarks || ''
+            remarks: data.remarks || '',
+            referenceNames: Array.isArray(data.referenceNames) ? data.referenceNames.filter((n) => typeof n === 'string' && n.trim() !== '') : []
           };
         });
         
@@ -141,6 +143,7 @@ const UserDashboard = () => {
                 return {
                   id: d.id,
                   type,
+                  rawServiceKey: rawType,
                   status: (data.status || 'submitted')
                     .replace(/^(submitted)$/i, 'Pending')
                     .replace(/^(under_review)$/i, 'Under Review')
@@ -152,7 +155,8 @@ const UserDashboard = () => {
                   reviewedBy: data.reviewedBy || null,
                   documents: docValues,
                   notes: data.notes || '',
-                  remarks: data.remarks || ''
+                  remarks: data.remarks || '',
+                  referenceNames: Array.isArray(data.referenceNames) ? data.referenceNames.filter((n) => typeof n === 'string' && n.trim() !== '') : []
                 };
               });
             }
@@ -577,10 +581,12 @@ const UserDashboard = () => {
                           <div className="flex-1">
                             <div className="flex items-center space-x-3 mb-2">
                               <h5 className="text-white font-semibold">{application.type}</h5>
-                              <span className={`px-2 py-1 rounded-full text-xs font-medium flex items-center space-x-1 ${getApplicationStatusBadge(application.status)}`}>
-                                {getApplicationStatusIcon(application.status)}
-                                <span>{application.status}</span>
-                              </span>
+                              {application.rawServiceKey !== 'references' && (
+                                <span className={`px-2 py-1 rounded-full text-xs font-medium flex items-center space-x-1 ${getApplicationStatusBadge(application.status)}`}>
+                                  {getApplicationStatusIcon(application.status)}
+                                  <span>{application.status}</span>
+                                </span>
+                              )}
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-300">
                               <div>
@@ -596,9 +602,15 @@ const UserDashboard = () => {
                                   <span className="font-medium">Reviewed by:</span> {application.reviewedBy}
                                 </div>
                               )}
-                              <div>
-                                <span className="font-medium">Documents:</span> {application.documents.length} file(s)
-                              </div>
+                              {application.rawServiceKey === 'references' ? (
+                                <div className="col-span-2">
+                                  <span className="font-medium">Reference Names:</span> {application.referenceNames.length > 0 ? application.referenceNames.join(', ') : '—'}
+                                </div>
+                              ) : (
+                                <div>
+                                  <span className="font-medium">Documents:</span> {application.documents.length} file(s)
+                                </div>
+                              )}
                             </div>
                             {application.notes && (
                               <div className="mt-2 p-2 bg-white/5 rounded text-sm text-gray-300">
@@ -606,15 +618,17 @@ const UserDashboard = () => {
                               </div>
                             )}
                           </div>
-                          <div className="sm:ml-4">
-                            <button
-                              onClick={() => handleViewApplication(application)}
-                              className="w-full sm:w-auto px-3 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg hover:from-blue-600 hover:to-purple-700 transition-all duration-200 text-sm font-medium flex items-center justify-center space-x-2"
-                            >
-                              <FaEye className="w-4 h-4" />
-                              <span>View Details</span>
-                            </button>
-                          </div>
+                          {application.rawServiceKey !== 'references' && (
+                            <div className="sm:ml-4">
+                              <button
+                                onClick={() => handleViewApplication(application)}
+                                className="w-full sm:w-auto px-3 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg hover:from-blue-600 hover:to-purple-700 transition-all duration-200 text-sm font-medium flex items-center justify-center space-x-2"
+                              >
+                                <FaEye className="w-4 h-4" />
+                                <span>View Details</span>
+                              </button>
+                            </div>
+                          )}
                         </div>
                       </div>
                     ))}

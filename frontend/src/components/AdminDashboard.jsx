@@ -737,27 +737,39 @@ const AdminDashboard = () => {
                       .map(app => (
                       <tr key={app.id}>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{app.userName || app.userEmail || app.userId || '—'}</td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-white">{(app.serviceKey || 'Verification').replace(/\b([a-z])/, (m) => m.toUpperCase()).replace(/[-_]/g, ' ')}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-white">
+                          {(app.serviceKey || 'Verification').replace(/\b([a-z])/, (m) => m.toUpperCase()).replace(/[-_]/g, ' ')}
+                          {String(app.serviceKey).toLowerCase() === 'references' && Array.isArray(app.referenceNames) && app.referenceNames.length > 0 && (
+                            <div className="text-xs text-gray-300 mt-1 break-all">{app.referenceNames.join(', ')}</div>
+                          )}
+                        </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            (app.status || 'submitted').toLowerCase() === 'approved' ? 'bg-green-100 text-green-800' :
-                            (app.status || '').toLowerCase() === 'rejected' ? 'bg-red-100 text-red-800' :
-                            (app.status || '').toLowerCase() === 'under_review' ? 'bg-blue-100 text-blue-800' :
-                            (app.status || '').toLowerCase() === 'insufficient' ? 'bg-orange-100 text-orange-800' :
-                            'bg-yellow-100 text-yellow-800'
-                          }`}>
-                            {String(app.status || 'Pending').replace(/^submitted$/i,'Pending').replace(/_/g,' ')}</span>
+                          {String(app.serviceKey).toLowerCase() === 'references' ? (
+                            <span className="text-sm text-gray-400">—</span>
+                          ) : (
+                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                              (app.status || 'submitted').toLowerCase() === 'approved' ? 'bg-green-100 text-green-800' :
+                              (app.status || '').toLowerCase() === 'rejected' ? 'bg-red-100 text-red-800' :
+                              (app.status || '').toLowerCase() === 'under_review' ? 'bg-blue-100 text-blue-800' :
+                              (app.status || '').toLowerCase() === 'insufficient' ? 'bg-orange-100 text-orange-800' :
+                              'bg-yellow-100 text-yellow-800'
+                            }`}>
+                              {String(app.status || 'Pending').replace(/^submitted$/i,'Pending').replace(/_/g,' ')}
+                            </span>
+                          )}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{formatDate(app.createdAt)}</td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                           <div className="flex items-center space-x-2">
-                            <button
-                              onClick={() => { setSelectedApp(app); setAppUpdate({ status: String(app.status || '').replace(/^submitted$/i,'Pending'), remarks: app.remarks || '' }); setShowAppView(true); saveViewedStatus('application', app.id); }}
-                              className="text-indigo-400 hover:text-indigo-300 p-2 rounded-full hover:bg-white/10 transition-colors duration-200"
-                              title="Review"
-                            >
-                              <FaEye className="w-5 h-5" />
-                            </button>
+                            {String(app.serviceKey).toLowerCase() !== 'references' && (
+                              <button
+                                onClick={() => { setSelectedApp(app); setAppUpdate({ status: String(app.status || '').replace(/^submitted$/i,'Pending'), remarks: app.remarks || '' }); setShowAppView(true); saveViewedStatus('application', app.id); }}
+                                className="text-indigo-400 hover:text-indigo-300 p-2 rounded-full hover:bg-white/10 transition-colors duration-200"
+                                title="Review"
+                              >
+                                <FaEye className="w-5 h-5" />
+                              </button>
+                            )}
                             <button
                               onClick={() => { setSelectedApp(app); setShowAppUser(true); }}
                               className="text-blue-400 hover:text-blue-300 p-2 rounded-full hover:bg-white/10 transition-colors duration-200"
