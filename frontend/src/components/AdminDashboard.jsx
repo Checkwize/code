@@ -51,6 +51,7 @@ const AdminDashboard = () => {
   // Notification states
   const [viewedUsers, setViewedUsers] = useState(new Set());
   const [viewedContacts, setViewedContacts] = useState(new Set());
+  const [viewedApplications, setViewedApplications] = useState(new Set());
   const [showUserView, setShowUserView] = useState(false);
   const [selectedUserRow, setSelectedUserRow] = useState(null);
 
@@ -67,6 +68,9 @@ const AdminDashboard = () => {
   const [appStatusFilter, setAppStatusFilter] = useState('All');
   const [appTypeFilter, setAppTypeFilter] = useState('All');
   const [showAppUser, setShowAppUser] = useState(false);
+
+  // New applications indicator
+  const newApplicationsCount = applications.filter((a) => !viewedApplications.has(a.id)).length;
 
   // Safe date formatter for Firestore Timestamps, numbers, and strings
   const formatDate = (value) => {
@@ -142,12 +146,16 @@ const AdminDashboard = () => {
   const loadViewedStatus = () => {
     const savedViewedUsers = localStorage.getItem("adminViewedUsers");
     const savedViewedContacts = localStorage.getItem("adminViewedContacts");
+    const savedViewedApplications = localStorage.getItem("adminViewedApplications");
 
     if (savedViewedUsers) {
       setViewedUsers(new Set(JSON.parse(savedViewedUsers)));
     }
     if (savedViewedContacts) {
       setViewedContacts(new Set(JSON.parse(savedViewedContacts)));
+    }
+    if (savedViewedApplications) {
+      setViewedApplications(new Set(JSON.parse(savedViewedApplications)));
     }
   };
 
@@ -165,6 +173,13 @@ const AdminDashboard = () => {
       localStorage.setItem(
         "adminViewedContacts",
         JSON.stringify([...newViewedContacts])
+      );
+    } else if (type === "application") {
+      const newViewedApplications = new Set([...viewedApplications, id]);
+      setViewedApplications(newViewedApplications);
+      localStorage.setItem(
+        "adminViewedApplications",
+        JSON.stringify([...newViewedApplications])
       );
     }
   };
@@ -350,7 +365,7 @@ const AdminDashboard = () => {
               {
                 id: "applications",
                 name: t('applicationManagement') || "Application Management",
-                count: 0,
+                count: newApplicationsCount,
                 icon: "",
               },
               {
@@ -373,7 +388,7 @@ const AdminDashboard = () => {
                   <span className="text-center">{tab.name}</span>
                   {tab.count > 0 && (
                     <div className="relative">
-                      <span className="absolute -top-2 -right-2 w-3 h-3 sm:w-4 sm:h-4 bg-red-500 rounded-full animate-pulse border-2 border-white"></span>
+                      <span className="absolute -top-2 -right-2 w-3 h-3 sm:w-4 sm:h-4 bg-red-500 rounded-full animate-ping border-2 border-white"></span>
                       <span className="ml-1 sm:ml-2 inline-flex items-center px-1 sm:px-2 py-0.5 rounded-full text-xs font-bold bg-red-500 text-white shadow-lg">
                         {tab.count}
                       </span>
@@ -737,7 +752,7 @@ const AdminDashboard = () => {
                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                           <div className="flex items-center space-x-2">
                             <button
-                              onClick={() => { setSelectedApp(app); setAppUpdate({ status: String(app.status || '').replace(/^submitted$/i,'Pending'), remarks: app.remarks || '' }); setShowAppView(true); }}
+                              onClick={() => { setSelectedApp(app); setAppUpdate({ status: String(app.status || '').replace(/^submitted$/i,'Pending'), remarks: app.remarks || '' }); setShowAppView(true); saveViewedStatus('application', app.id); }}
                               className="text-indigo-400 hover:text-indigo-300 p-2 rounded-full hover:bg-white/10 transition-colors duration-200"
                               title="Review"
                             >
