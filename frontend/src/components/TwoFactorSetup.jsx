@@ -108,7 +108,7 @@ const TwoFactorSetup = ({ userId, onSetupComplete, onBackToLogin }) => {
 
         {step === 1 && (
           <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600 mx-auto mb-4"></div>
+            <img src="./hire_logo.png" alt="Loading" className="w-12 h-12 mx-auto mb-4" />
             <p className="text-gray-600">Initializing 2FA setup...</p>
           </div>
         )}

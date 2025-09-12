@@ -714,7 +714,7 @@ const SuperAdminDashboard = () => {
 
             {loading ? (
               <div className="p-6 text-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                <img src="./hire_logo.png" alt="Loading" className="w-10 h-10 mx-auto" />
               </div>
             ) : (
               <>
@@ -870,7 +870,7 @@ const SuperAdminDashboard = () => {
             </div>
             {loading ? (
               <div className="p-6 text-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                <img src="./hire_logo.png" alt="Loading" className="w-10 h-10 mx-auto" />
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -1321,7 +1321,7 @@ const SuperAdminDashboard = () => {
                 <h4 className="text-lg font-semibold text-white mb-4">Admin Users 2FA Status</h4>
                 {loading ? (
                   <div className="text-center py-8">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600 mx-auto mb-4"></div>
+                    <img src="./hire_logo.png" alt="Loading" className="w-10 h-10 mx-auto mb-4" />
                     <p className="text-gray-300">Loading 2FA status...</p>
                   </div>
                 ) : (

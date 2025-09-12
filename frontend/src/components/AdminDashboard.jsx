@@ -520,7 +520,7 @@ const AdminDashboard = () => {
             </div>
             {loading ? (
               <div className="p-6 text-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-400 mx-auto"></div>
+                <img src="./hire_logo.png" alt="Loading" className="w-10 h-10 mx-auto" />
               </div>
             ) : (
               <div className="overflow-x-auto">
