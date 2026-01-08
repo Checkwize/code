@@ -318,8 +318,8 @@ const Header = () => {
              <Link to="/" className="flex items-center gap-2" onClick={() => setShowMobileMenu(false)}>
                <img src="./hire_logo.png" alt="hire shield logo" className="w-8 h-8"/>
                <div className="text-lg">
-                 <span className="font-semibold text-white">Hire</span>
-                 <span className="font-bold text-cyan-300">Shield</span>
+                 <span className="font-semibold text-white">Check</span>
+                 <span className="font-bold text-cyan-300">Wize</span>
                </div>
              </Link>
            </div>
