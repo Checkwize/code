@@ -178,8 +178,8 @@ const Header = () => {
          <Link to="/" className="hidden sm:flex items-center gap-1 sm:gap-2">
            <img src="./hire_logo.png" alt="hire shield logo" className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12"/>
            <div className='text-lg sm:text-xl md:text-2xl'>
-           <span className={`font-semibold ${isTitleOnDark ? 'text-white' : 'text-gray-800'}`}>Hire</span>
-           <span className={`font-bold ${isTitleOnDark ? 'text-cyan-300' : 'text-cyan-700'}`}>Shield</span>
+           <span className={`font-semibold ${isTitleOnDark ? 'text-white' : 'text-gray-800'}`}>Check</span>
+           <span className={`font-bold ${isTitleOnDark ? 'text-cyan-300' : 'text-cyan-700'}`}>Wize</span>
            </div>
          </Link>
          
