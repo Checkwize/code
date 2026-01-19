@@ -88,7 +88,7 @@ const AboutPage = () => {
 
         {/* Additional company info section */}
         <div className="rounded-2xl p-6 md:p-8 bg-gradient-to-br from-cyan-50 to-teal-50 border border-cyan-100">
-          <h2 className="text-xl md:text-2xl font-semibold mb-4 text-gray-800">{t('whyChooseHiresheild')}</h2>
+          <h2 className="text-xl md:text-2xl font-semibold mb-4 text-gray-800">{t('whyChooseCheckWize')}</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="flex items-start gap-3">
               <div className="w-9 h-9 rounded-full bg-cyan-600 text-white flex items-center justify-center flex-shrink-0">
