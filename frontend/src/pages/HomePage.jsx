@@ -54,7 +54,7 @@ const HomePage = () => {
                </div>
                <div className="rounded-xl border border-cyan-100/70 bg-white/70 p-4 backdrop-blur-sm mb-6">
                  <p className="text-sm leading-relaxed text-gray-800 mb-3">
-                   {t('heroIntro1_p1')} <span className="font-semibold text-cyan-800">Hireshield</span> {t('heroIntro1_p2')} <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('fast')}</span>, <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('reliable')}</span> {t('heroIntro1_and')} <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('compliant')}</span> {t('heroIntro1_tail')}
+                   {t('heroIntro1_p1')} <span className="font-semibold text-cyan-800">CheckWize</span> {t('heroIntro1_p2')} <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('fast')}</span>, <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('reliable')}</span> {t('heroIntro1_and')} <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('compliant')}</span> {t('heroIntro1_tail')}
                  </p>
                  <p className="text-sm leading-relaxed text-gray-800">
                    {t('heroIntro2_p1')} <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('precision')}</span>, <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('transparency')}</span>, {t('heroIntro1_and')} <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('care')}</span>{t('heroIntro2_tail')}
@@ -79,7 +79,7 @@ const HomePage = () => {
                  </div>
                  <div className="rounded-xl border border-cyan-100/70 bg-white/70 p-5 backdrop-blur-sm">
                    <p className="text-[1.05rem] lg:text-[1.125rem] leading-relaxed text-gray-800 mb-3">
-                     {t('heroIntro1_p1')} <span className="font-semibold text-cyan-800">Hireshield</span> {t('heroIntro1_p2')} <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('fast')}</span>, <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('reliable')}</span> {t('heroIntro1_and')} <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('compliant')}</span> {t('heroIntro1_tail')}
+                     {t('heroIntro1_p1')} <span className="font-semibold text-cyan-800">CheckWize</span> {t('heroIntro1_p2')} <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('fast')}</span>, <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('reliable')}</span> {t('heroIntro1_and')} <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('compliant')}</span> {t('heroIntro1_tail')}
                    </p>
                    <p className="text-[1.05rem] lg:text-[1.125rem] leading-relaxed text-gray-800">
                      {t('heroIntro2_p1')} <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('precision')}</span>, <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('transparency')}</span>, {t('heroIntro1_and')} <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('care')}</span>{t('heroIntro2_tail')}
