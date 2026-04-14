@@ -2,7 +2,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import authRoutes from "./routes/auth.js";
-import twoFARoutes from "./routes/2fa.js";
+//import twoFARoutes from "./routes/2fa.js";
 import fileRoutes from "./routes/files.js";
 import serviceRequestRoutes from "./routes/serviceRequests.js";
 import "./firebaseAdmin.js";
