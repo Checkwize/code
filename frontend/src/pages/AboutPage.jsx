@@ -5,6 +5,11 @@ import { FaBullseye, FaEye, FaStar, FaRocket, FaLock, FaMobileAlt } from 'react-
 const AboutPage = () => {
   const { t } = useLanguage();
   return (
+    <Helmet>
+        <title> About CheckWize | Background Verification Platform </title>
+        <meta name="description" content="Learn about CheckWize, a startup building background verification solutions for businesses." />
+      </Helmet>
+    
     <div className="relative overflow-x-hidden">
       {/* Background blur effects matching Team page */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
