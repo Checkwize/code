@@ -26,7 +26,7 @@ const Footer = () => {
         </div>
         <div className="text-center sm:text-left">
           <h4 className="text-white font-semibold mb-3 text-base sm:text-lg">{t('contact')}</h4>
-          <p className="text-xs sm:text-sm">Phone: +91 9538247678</p>
+          <p className="text-xs sm:text-sm">Phone: +91 </p>
           <p className="text-xs sm:text-sm">Email: contact@checkwize.com</p>
           <p className="text-xs sm:text-sm">Address: Business Synergy Center, #1, 5th Floor, 5th Main, 5th Block, Jayanagar, Bengaluru - 560041</p>
         </div>
