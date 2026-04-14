@@ -24,8 +24,6 @@ const bootstrapSuperAdmin = async () => {
       lastName: process.env.SUPER_ADMIN_LAST_NAME || 'Admin',
       role: 'super_admin',
       isActive: true,
-      requires2FA: true,
-      twoFactorEnabled: false,
     };
 
     const superAdmin = new User(superAdminData);
