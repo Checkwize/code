@@ -45,12 +45,12 @@ const HomePage = () => {
              {/* Mobile Layout - Single Column */}
              <div className="block md:hidden text-center">
                <h1 className="text-2xl sm:text-3xl font-bold leading-tight mb-4">{t('heroTitle')}</h1>
-               <div className="mb-4 inline-flex items-center gap-1 rounded-full border border-cyan-200/70 bg-white/70 px-3 py-2 shadow-sm backdrop-blur-sm text-xs">
-                 <span className="font-medium text-cyan-800">{t('secure')}</span>
-                 <span className="text-cyan-600 animate-pulse">•</span>
-                 <span className="font-medium text-cyan-800">{t('compliant')}</span>
-                 <span className="text-cyan-600 animate-pulse [animation-delay:200ms]">•</span>
-                 <span className="font-medium text-cyan-800">{t('verified')}</span>
+                <div className="mb-4 flex items-center justify-center gap-2 rounded-full border border-cyan-200/70 bg-white/70 px-3 py-2 shadow-sm backdrop-blur-sm text-xs">
+                 <span className="inline-flex items-center align-middle font-medium text-cyan-800">{t('secure')}</span>
+                 <span className="inline-block align-middle text-cyan-600 animate-pulse relative top-[1px]">•</span>
+                 <span className="inline-flex items-center align-middle font-medium text-cyan-800">{t('compliant')}</span>
+                 <span className="inline-block align-middle text-cyan-600 animate-pulse relative top-[1px][animation-delay:200ms]">•</span>
+                 <span className="inline-flex items-center align-middle font-medium text-cyan-800">{t('verified')}</span>
                </div>
                <div className="rounded-xl border border-cyan-100/70 bg-white/70 p-4 backdrop-blur-sm mb-6">
                  <p className="text-sm leading-relaxed text-gray-800 mb-3">
@@ -70,12 +70,12 @@ const HomePage = () => {
              <div className="hidden md:grid grid-cols-2 gap-10 items-center">
                <div>
                  <h1 className="text-4xl lg:text-5xl font-bold leading-tight mb-4">{t('heroTitle')}</h1>
-                 <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-cyan-200/70 bg-white/70 px-4 py-2 shadow-sm backdrop-blur-sm text-sm">
-                   <span className="font-medium text-cyan-800">{t('secure')}</span>
-                   <span className="text-cyan-600 animate-pulse">•</span>
-                   <span className="font-medium text-cyan-800">{t('compliant')}</span>
-                   <span className="text-cyan-600 animate-pulse [animation-delay:200ms]">•</span>
-                   <span className="font-medium text-cyan-800">{t('verified')}</span>
+                <div className="mb-5 flex items-center justify-center gap-2 rounded-full border border-cyan-200/70 bg-white/70 px-4 py-2 shadow-sm backdrop-blur-sm text-sm">
+                   <span className="inline-flex items-center align-middle font-medium text-cyan-800">{t('secure')}</span>
+                   <span className="inline-block align-middle text-cyan-600 animate-pulse relative top-[1px]">•</span>
+                   <span className="inline-flex items-center align-middle font-medium text-cyan-800">{t('compliant')}</span>
+                   <span className="inline-block align-middle text-cyan-600 animate-pulse relative top-[1px] [animation-delay:200ms]">•</span>
+                   <span className="inline-flex items-center align-middle font-medium text-cyan-800">{t('verified')}</span>
                  </div>
                  <div className="rounded-xl border border-cyan-100/70 bg-white/70 p-5 backdrop-blur-sm">
                    <p className="text-[1.05rem] lg:text-[1.125rem] leading-relaxed text-gray-800 mb-3">
