@@ -383,63 +383,7 @@ const SuperAdminDashboard = () => {
     setContactDeleteTarget({ id: '', name: '' });
   };
 
-  const handle2FASetup = async (userId) => {
-    try {
-      setLoading(true);
-      const token = localStorage.getItem('token');
-      const response = await fetch('https://hire-shield-backend.onrender.com/api/2fa/setup', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ userId })
-      });
-
-      const data = await response.json();
-      
-      if (data.success) {
-        toast.success('2FA setup initiated successfully for this admin user');
-        loadUsers(); // Refresh user list to show updated status
-      } else {
-        toast.error(data.message || 'Failed to initiate 2FA setup');
-      }
-    } catch (error) {
-      console.error('2FA setup error:', error);
-      toast.error('Failed to initiate 2FA setup');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handle2FADisable = async (userId) => {
-    try {
-      setLoading(true);
-      const token = localStorage.getItem('token');
-      const response = await fetch('https://hire-shield-backend.onrender.com/api/2fa/disable', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ userId })
-      });
-
-      const data = await response.json();
-      
-      if (data.success) {
-        toast.success('2FA disabled successfully for this admin user');
-        loadUsers(); // Refresh user list to show updated status
-      } else {
-        toast.error(data.message || 'Failed to disable 2FA');
-      }
-    } catch (error) {
-      console.error('2FA disable error:', error);
-      toast.error('Failed to disable 2FA');
-    } finally {
-      setLoading(false);
-    }
-  };
+  //removed 2fa setup and handledisable
 
   const handleDeleteApplication = async () => {
     if (!deleteTarget) return;
