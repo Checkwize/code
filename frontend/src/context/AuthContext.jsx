@@ -262,28 +262,8 @@ function AuthProvider  ({ children }) {
       const data = await response.json();
 
       if (response.ok) {
-        // Automatically set up 2FA for the new admin
-        try {
-          const twoFAResponse = await fetch(`${API_BASE_URL}/2fa/setup`, {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${token}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ userId: data.user._id })
-          });
-
-          if (twoFAResponse.ok) {
-            return { 
-              success: true, 
-              data: {
-                ...data,
-                message: 'Admin user created successfully with 2FA enabled. The admin will need to complete 2FA setup on first login.'
-              }
-            };
-          }
-        } catch (twoFAError) {
-        }
+        // removed this Automatically set up 2FA for the new admin
+        
 
         return { success: true, data };
       } else {
@@ -385,11 +365,8 @@ function AuthProvider  ({ children }) {
       
       if (!response.ok) return { success: false, error: data.message };
 
-      // If 2FA is required, do NOT set token yet
-      if (data.requires2FASetup || data.requires2FAVerification) {
-        return { success: true, data };
-      }
-
+      // removed this If 2FA is required, do NOT set token yet
+      
       setUser(data.user);
       setToken(data.token);
       localStorage.setItem('token', data.token);
