@@ -136,6 +136,8 @@ const translations = {
     contactSubmitted: 'Contact form submitted successfully!',
     changePassword: 'Change Password',
     updateProfile: 'Update Profile',
+    somethingWentWrong: 'Something Went Wrong',
+    googleSignInFailed: 'Google sign-in failed,
     // HomePage additional translations
     secure: 'Secure',
     compliant: 'Compliant',
@@ -200,8 +202,8 @@ const translations = {
     saturday: 'Saturday',
     sunday: 'Sunday',
     closed: 'Closed',
-    emergencySupport: 'Emergency Support:',
-    available247: 'Available 24/7 for critical issues',
+    emergencySupport: 'Support:',
+    available247: 'Our team will get back to you as soon as possible',
     // LoginPage additional translations
     signInToAccount: 'Sign in to your account',
     welcomeBackContinue: 'Welcome back. Please sign in to continue.',
@@ -392,8 +394,17 @@ const translations = {
     termsContactTitle: '7. Contact Information',
     termsContactBody: 'For questions about these Terms of Service, please contact us at contact@checkwize.com.',
     privacyTitle: 'Privacy Policy',
-    privacyIntro: 'We handle your data with strict confidentiality and comply with applicable data protection laws. Sensitive identifiers such as Aadhaar, PAN, and Passport numbers are masked when displayed.',
-    privacyStorage: 'Documents you upload are stored securely and access is limited based on user roles. We never sell your data.',
+    privacyIntro: 'At ChechWize, we are commited to protecting your personal information and ensuring transparency in how your data is handled. ',
+
+    privacyHeading1: 'Information We Collect',
+    privacyContent1: 'We collect personal details such as name, email, contact number, identification documents (Aadhaar, PAN, Passport), and other information required for background verification.',
+
+    privacyHeading2: 'Data Security',
+    privacyContent2: 'We use industry-standard security practices to protect your data. Sensitive information s masked and documents are securely stored with restricted access based on roles.',
+    
+    privacyHeading3: 'Data Usage',
+    privacyContent3: 'Your data is used strictly for verification, compliance, and platform functionality. We do not sell or share your data except when legally required.',
+    
     privacyContact: 'For any privacy concerns, contact us at contact@checkwize.com.',
     // Dashboard tab labels
     myApplications: 'My Applications',
@@ -527,6 +538,8 @@ const translations = {
     contactSubmitted: 'தொடர்பு படிவம் வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது!',
     changePassword: 'கடவுச்சொல்லை மாற்று',
     updateProfile: 'சுயவிவரத்தை புதுப்பி',
+    somethingWentWrong: 'ஏதோ தவறு ஏற்பட்டது',
+    googleSignInFailed: 'கூகுள் உள்நுழைவு தோல்வியடைந்தது',
     // HomePage additional translations
     secure: 'பாதுகாப்பான',
     compliant: 'இணக்கமான',
@@ -591,8 +604,8 @@ const translations = {
     saturday: 'சனி',
     sunday: 'ஞாயிறு',
     closed: 'மூடப்பட்டுள்ளது',
-    emergencySupport: 'அவசர ஆதரவு:',
-    available247: 'முக்கிய பிரச்சினைகளுக்கு 24/7 கிடைக்கும்',
+    emergencySupport: 'ஆதரவு:',
+    available247: 'எங்கள் குழு விரைவில் உங்களை தொடர்புகொள்ளும்',
     // LoginPage additional translations
     signInToAccount: 'உங்கள் கணக்கில் உள்நுழையுங்கள்',
     welcomeBackContinue: 'மீண்டும் வரவேற்கிறோம். தொடர உள்நுழையுங்கள்.',
@@ -708,8 +721,17 @@ const translations = {
     termsContactTitle: '7. தொடர்பு தகவல்',
     termsContactBody: 'இந்த சேவை விதிமுறைகள் குறித்து கேள்விகள் இருந்தால், contact@checkwize.com என்ற முகவரியில் எங்களை தொடர்பு கொள்ளவும்',
     privacyTitle: 'தனியுரிமைக் கொள்கை',
-    privacyIntro: 'நாங்கள் உங்கள் தரவை கடுமையான ரகசியத்துடன் கையாளுகிறோம் மற்றும் பொருந்தக்கூடிய தரவு பாதுகாப்பு சட்டங்களுக்கு இணங்க செயற்படுகிறோம். ஆதார், PAN, கடவுச்சீட்டு போன்ற அடையாள எண்கள் காட்சிப்படுத்தும் போது மறைக்கப்படுகின்றன.',
-    privacyStorage: 'நீங்கள் பதிவேற்றும் ஆவணங்கள் பாதுகாப்பாக சேமிக்கப்படுகின்றன மற்றும் அணுகல் பயனர் பங்குகளின் அடிப்படையில் மட்டுப்படுத்தப்பட்டுள்ளது. நாங்கள் உங்கள் தரவை ஒருபோதும் விற்பனை செய்யமாட்டோம்.',
+
+    privacyIntro: "CheckWize இல், உங்கள் தனிப்பட்ட தகவல்களை பாதுகாப்பது மற்றும் அவை எவ்வாறு பயன்படுத்தப்படுகின்றன என்பதை தெளிவாக விளக்குவது எங்களின் பொறுப்பு.",
+
+    privacyHeading1: "நாங்கள் சேகரிக்கும் தகவல்கள்",
+    privacyContent1: "பின்னணி சரிபார்ப்பு செயல்முறைக்காக, உங்கள் பெயர், மின்னஞ்சல், தொடர்பு எண், ஆதார், PAN, பாஸ்போர்ட் போன்ற அடையாள ஆவணங்கள் மற்றும் தேவையான பிற தகவல்களை நாங்கள் சேகரிக்கலாம்.",
+
+    privacyHeading2: "தரவு பாதுகாப்பு",
+    privacyContent2: "உங்கள் தகவல்களை பாதுகாக்க தொழில்துறை தரநிலைகளுக்கு இணையான பாதுகாப்பு முறைகளை பயன்படுத்துகிறோம். ஆதார், PAN, பாஸ்போர்ட் போன்ற நுணுக்கமான தகவல்கள் காட்டப்படும் போது மறைக்கப்படும். அனைத்து ஆவணங்களும் பாதுகாப்பாக சேமிக்கப்பட்டு, பயனர் பங்கு அடிப்படையில் மட்டுமே அணுக முடியும்.",
+
+    privacyHeading3: "தரவு பயன்பாடு",
+    privacyContent3: "உங்கள் தகவல்கள் சரிபார்ப்பு, சட்ட இணக்கம் மற்றும் தள செயல்பாட்டிற்காக மட்டுமே பயன்படுத்தப்படுகின்றன. உங்கள் தரவை நாங்கள் விற்கவும் பகிரவும் மாட்டோம், சட்டப்படி அவசியமான சூழ்நிலைகளில் தவிர.",
     privacyContact: 'ஏதேனும் தனியுரிமை சந்தேகங்களுக்கு contact@checkwize.com இல் எங்களைத் தொடர்பு கொள்ளவும்.',
     // Dashboard tab labels
     myApplications: 'என் விண்ணப்பங்கள்',
@@ -843,6 +865,8 @@ const translations = {
     contactSubmitted: 'ಸಂಪರ್ಕ ಫಾರ್ಮ್ ಯಶಸ್ವಿಯಾಗಿ ಸಲ್ಲಿಸಲಾಗಿದೆ!',
     changePassword: 'ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಿ',
     updateProfile: 'ಪ್ರೊಫೈಲ್ ನವೀಕರಿಸಿ',
+    somethingWentWrong: 'ಏನೋ ತಪ್ಪಾಗಿದೆ',
+    googleSignInFailed: 'ಗೂಗಲ್ ಸೈನ್-ಇನ್ ವಿಫಲವಾಗಿದೆ',
     // HomePage additional translations
     secure: 'ಸುರಕ್ಷಿತ',
     compliant: 'ಅನುಸರಣೆ',
@@ -907,8 +931,8 @@ const translations = {
     saturday: 'ಶನಿವಾರ',
     sunday: 'ಭಾನುವಾರ',
     closed: 'ಮುಚ್ಚಲಾಗಿದೆ',
-    emergencySupport: 'ತುರ್ತು ಬೆಂಬಲ:',
-    available247: 'ವಿಮರ್ಶಾತ್ಮಕ ಸಮಸ್ಯೆಗಳಿಗಾಗಿ 24/7 ಲಭ್ಯವಿದೆ',
+    emergencySupport: 'ಬೆಂಬಲ:',
+    available247: 'ನಮ್ಮ ತಂಡವು ಶೀಘ್ರದಲ್ಲೇ ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸುತ್ತದೆ',
     // LoginPage additional translations
     signInToAccount: 'ನಿಮ್ಮ ಖಾತೆಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ',
     welcomeBackContinue: 'ಮತ್ತೆ ಸ್ವಾಗತ. ಮುಂದುವರಿಸಲು ದಯವಿಟ್ಟು ಸೈನ್ ಇನ್ ಮಾಡಿ.',
@@ -1024,8 +1048,17 @@ const translations = {
     termsContactTitle: '7. ಸಂಪರ್ಕ ಮಾಹಿತಿ',
     termsContactBody: 'ಈ ಸೇವಾ ನಿಯಮಗಳ ಬಗ್ಗೆ ಪ್ರಶ್ನೆಗಳಿದ್ದರೆ contact@checkwize.com ನಲ್ಲಿ ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ',
     privacyTitle: 'ಗೌಪ್ಯತಾ ನೀತಿ',
-    privacyIntro: 'ನಾವು ನಿಮ್ಮ ಡೇಟಾವನ್ನು ಕಟ್ಟುನಿಟ್ಟಿನ ರಹಸ್ಯತೆಯೊಂದಿಗೆ ನಡೆದುಕೊಳ್ಳುತ್ತೇವೆ ಮತ್ತು ಅನ್ವಯಿಸುವ ಡೇಟಾ ರಕ್ಷಣಾ ಕಾನೂನುಗಳಿಗೆ ಅನುಸರಿಸುತ್ತೇವೆ. ಆಧಾರ್, PAN, ಪಾಸ್‌ಪೋರ್ಟ್ ಸಂಖ್ಯೆಗಳಂತಹ ಸಂವೇದನಶೀಲ ಗುರುತುಗಳು ಪ್ರದರ್ಶಿಸುವಾಗ ಮಸ್ಕ್ ಮಾಡಲಾಗುತ್ತವೆ.',
-    privacyStorage: 'ನೀವು ಅಪ್‌ಲೋಡ್ ಮಾಡುವ ಡಾಕ್ಯುಮೆಂಟ್‌ಗಳನ್ನು ಭದ್ರವಾಗಿ ಸಂಗ್ರಹಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಪ್ರವೇಶವನ್ನು ಬಳಕೆದಾರರ ಪಾತ್ರಗಳ ಆಧಾರದ ಮೇಲೆ ಮಿತಿಗೊಳಿಸಲಾಗುತ್ತದೆ. ನಾವು ನಿಮ್ಮ ಡೇಟಾವನ್ನು ಎಂದಿಗೂ ಮಾರುವುದಿಲ್ಲ.',
+
+     privacyIntro: "CheckWize ನಲ್ಲಿ, ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಮಾಹಿತಿಯನ್ನು ರಕ್ಷಿಸುವುದು ಮತ್ತು ಅದು ಹೇಗೆ ಬಳಸಲಾಗುತ್ತದೆ ಎಂಬುದನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ತಿಳಿಸುವುದು ನಮ್ಮ ಬದ್ಧತೆ.",
+
+    privacyHeading1: "ನಾವು ಸಂಗ್ರಹಿಸುವ ಮಾಹಿತಿ",
+    privacyContent1: "ಹಿನ್ನೆಲೆ ಪರಿಶೀಲನೆಗಾಗಿ, ನಿಮ್ಮ ಹೆಸರು, ಇಮೇಲ್, ಸಂಪರ್ಕ ಸಂಖ್ಯೆ, ಆಧಾರ್, PAN, ಪಾಸ್‌ಪೋರ್ಟ್ ಮತ್ತು ಇತರ ಅಗತ್ಯ ಮಾಹಿತಿಯನ್ನು ನಾವು ಸಂಗ್ರಹಿಸಬಹುದು.",
+
+    privacyHeading2: "ಡೇಟಾ ಭದ್ರತೆ",
+    privacyContent2: "ನಿಮ್ಮ ಮಾಹಿತಿಯನ್ನು ರಕ್ಷಿಸಲು ನಾವು ಉದ್ಯಮದ ಮಾನದಂಡಗಳಿಗೆ ಹೊಂದುವ ಭದ್ರತಾ ಕ್ರಮಗಳನ್ನು ಬಳಸುತ್ತೇವೆ. ಆಧಾರ್, PAN, ಪಾಸ್‌ಪೋರ್ಟ್ ಸಂಖ್ಯೆಗಳಂತಹ ಸಂವೇದನಶೀಲ ಮಾಹಿತಿಯನ್ನು ಪ್ರದರ್ಶಿಸುವಾಗ ಮಸ್ಕ್ ಮಾಡಲಾಗುತ್ತದೆ. ಎಲ್ಲಾ ದಾಖಲೆಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಸಂಗ್ರಹಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಬಳಕೆದಾರರ ಪಾತ್ರದ ಆಧಾರದ ಮೇಲೆ ಮಾತ್ರ ಪ್ರವೇಶ ನೀಡಲಾಗುತ್ತದೆ.",
+
+    privacyHeading3: "ಡೇಟಾ ಬಳಕೆ",
+    privacyContent3: "ನಿಮ್ಮ ಮಾಹಿತಿಯನ್ನು ಪರಿಶೀಲನೆ, ಕಾನೂನು ಅನುಸರಣೆ ಮತ್ತು ವೇದಿಕೆಯ ಕಾರ್ಯಾಚರಣೆಗೆ ಮಾತ್ರ ಬಳಸಲಾಗುತ್ತದೆ. ಕಾನೂನುಬದ್ಧ ಅಗತ್ಯವಿದ್ದರೆ ಹೊರತುಪಡಿಸಿ, ನಿಮ್ಮ ಮಾಹಿತಿಯನ್ನು ನಾವು ಮಾರುವುದಿಲ್ಲ ಅಥವಾ ಹಂಚಿಕೊಳ್ಳುವುದಿಲ್ಲ.",
     privacyContact: 'ಯಾವುದೇ ಗೌಪ್ಯತಾ ಚಿಂತೆಗಳಿಗೆ contact@checkwize.com ಗೆ ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ.',
     // Dashboard tab labels
     myApplications: 'ನನ್ನ ಅರ್ಜಿಗಳು',
