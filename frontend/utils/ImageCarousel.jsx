@@ -41,7 +41,7 @@ const ImageCarousel = () => {
         </div>
 
         {/* changing text slider */}
-        <div className='w-full flex justify-center -mt-9'>
+        <div className='w-full flex justify-center mt-4'>
           <div className='w-full'>  {/* controls alignment width */}
             <Slider {...settings}>
               {textSlides.map((src, i)=> (

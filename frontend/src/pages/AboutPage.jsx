@@ -1,7 +1,7 @@
 import React from 'react'
 import { useLanguage } from '../context/LanguageContext'
 import { FaBullseye, FaEye, FaStar, FaRocket, FaLock, FaMobileAlt } from 'react-icons/fa'
-
+import { Helmet } from "react-helmet-async"
 const AboutPage = () => {
   const { t } = useLanguage();
   return (
