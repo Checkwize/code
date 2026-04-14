@@ -137,7 +137,7 @@ const translations = {
     changePassword: 'Change Password',
     updateProfile: 'Update Profile',
     somethingWentWrong: 'Something Went Wrong',
-    googleSignInFailed: 'Google sign-in failed,
+    googleSignInFailed: 'Google sign-in failed',
     // HomePage additional translations
     secure: 'Secure',
     compliant: 'Compliant',
