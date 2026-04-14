@@ -3,7 +3,7 @@ import dotenv from "dotenv";
 import cors from "cors";
 
 import authRoutes from "./routes/auth.js";
-import twoFARoutes from "./routes/2fa.js";
+//import twoFARoutes from "./routes/2fa.js";
 import fileRoutes from "./routes/files.js";
 import serviceRequestRoutes from "./routes/serviceRequests.js";
 import "./firebaseAdmin.js";
@@ -59,7 +59,7 @@ app.use(express.json());
    ROUTES
 ================================ */
 app.use("/api/auth", authRoutes);
-app.use("/api/2fa", twoFARoutes);
+//app.use("/api/2fa", twoFARoutes);
 app.use("/api/files", fileRoutes);
 app.use("/api/service-requests", serviceRequestRoutes);
 
