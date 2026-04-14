@@ -50,31 +50,8 @@ router.post('/login', async (req, res) => {
     const isPasswordValid = await user.comparePassword(password);
     if (!isPasswordValid) return res.status(401).json({ message: 'Invalid credentials' });
 
-    /* ================= FIXED 2FA LOGIC ================= */
-    if (user.requires2FA) {
-      if (!user.twoFactorEnabled) {
-        return res.status(200).json({
-          message: '2FA setup required',
-          requires2FASetup: true,
-          userId: user._id,
-          user: user.toJSON()
-        });
-      }
-
-      const thirtyDaysAgo = new Date();
-      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
-      const last2FA = user.last2FAVerification;
-
-      if (!last2FA || new Date(last2FA) < thirtyDaysAgo) {
-        return res.status(200).json({
-          message: '2FA verification required',
-          requires2FAVerification: true,
-          userId: user._id,
-          user: user.toJSON()
-        });
-      }
-    }
+    /* removed this ================= FIXED 2FA LOGIC ================= */
+  
     /* ================= END ================= */
 
     await User.updateById(user._id, { lastLogin: new Date() });
@@ -125,31 +102,8 @@ router.post('/google', async (req, res) => {
       return res.status(401).json({ message: 'Account is deactivated' });
     }
 
-    /* SAME FIXED 2FA LOGIC */
-    if (user.requires2FA) {
-      if (!user.twoFactorEnabled) {
-        return res.status(200).json({
-          message: '2FA setup required',
-          requires2FASetup: true,
-          userId: user._id,
-          user: user.toJSON()
-        });
-      }
+    /* removed this. SAME FIXED 2FA LOGIC */
 
-      const thirtyDaysAgo = new Date();
-      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
-      const last2FA = user.last2FAVerification;
-
-      if (!last2FA || new Date(last2FA) < thirtyDaysAgo) {
-        return res.status(200).json({
-          message: '2FA verification required',
-          requires2FAVerification: true,
-          userId: user._id,
-          user: user.toJSON()
-        });
-      }
-    }
 
     user = await User.updateById(user._id, { lastLogin: new Date() });
 
@@ -192,8 +146,7 @@ router.post('/create-admin', authenticateToken, requireSuperAdmin, async (req, r
       password,
       firstName,
       lastName,
-      role: 'admin',
-      requires2FA: false
+      role: 'admin'
     });
 
     await adminUser.save();
