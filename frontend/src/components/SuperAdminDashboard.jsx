@@ -485,7 +485,6 @@ const SuperAdminDashboard = () => {
               { id: 'users', name: t('userManagement'), count: newUsersCount, icon: '' },
               { id: 'admins', name: t('adminManagement') || 'Admin Management', count: newContactsCount, icon: '' },
               { id: 'applications', name: t('applicationManagement') || 'Application Management', count: newApplicationsCount, icon: '' },
-              { id: '2fa', name: t('twoFAManagement') || '2FA Management', icon: '' },
               { id: 'contacts', name: t('contactManagement'), count: newContactsCount, icon: '' }
             ].map((tab) => (
               <button
@@ -583,12 +582,7 @@ const SuperAdminDashboard = () => {
                 >
                   <FaEnvelope className="inline mr-2" /> {t('viewContacts')}
                 </button>
-                <button
-                  onClick={() => setActiveTab('2fa')}
-                  className="w-full px-3 sm:px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 text-sm sm:text-base cursor-pointer"
-                >
-                  <FaShieldAlt className="inline mr-2" /> 2FA Management
-                </button>
+                
               </div>
             </div>
 
@@ -1395,79 +1389,6 @@ const SuperAdminDashboard = () => {
           </div>
         )}
 
-        {activeTab === '2fa' && (
-          <div className="bg-white/10 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20">
-            <div className="px-6 py-4 border-b border-white/20">
-              <h3 className="text-lg font-semibold text-white">Two-Factor Authentication Management</h3>
-              <p className="text-sm text-gray-300 mt-1">Manage 2FA settings for admin users</p>
-            </div>
-            
-            <div className="p-6">
-              <div className="mb-6">
-                <h4 className="text-lg font-semibold text-white mb-4">Admin Users 2FA Status</h4>
-                {loading ? (
-                  <div className="text-center py-8">
-                    <img src="./hire_logo.png" alt="Loading" className="w-10 h-10 mx-auto mb-4" />
-                    <p className="text-gray-300">Loading 2FA status...</p>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {users.filter(u => u.role === 'admin').map((admin) => (
-                      <div key={admin._id} className="bg-white/5 backdrop-blur-sm rounded-xl p-4 border border-white/10">
-                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-                          <div className="flex-1">
-                            <h5 className="text-white font-semibold">{admin.firstName} {admin.lastName}</h5>
-                            <p className="text-gray-300 text-sm">{admin.email}</p>
-                            <div className="flex items-center space-x-4 mt-2">
-                              <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                                admin.requires2FA ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-800'
-                              }`}>
-                                {admin.requires2FA ? '2FA Required' : '2FA Not Required'}
-                              </span>
-                              <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                                admin.twoFactorEnabled ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                              }`}>
-                                {admin.twoFactorEnabled ? '2FA Enabled' : '2FA Not Enabled'}
-                              </span>
-                            </div>
-                          </div>
-                          <div className="mt-3 sm:mt-0 w-full sm:w-auto flex space-x-2">
-                            {!admin.twoFactorEnabled && (
-                              <button
-                                onClick={() => handle2FASetup(admin._id)}
-                                className="w-full sm:w-auto px-3 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors duration-200 text-sm"
-                              >
-                                {admin.requires2FA ? 'Setup 2FA' : 'Enable 2FA'}
-                              </button>
-                            )}
-                            {admin.twoFactorEnabled && (
-                              <button
-                                onClick={() => handle2FADisable(admin._id)}
-                                className="w-full sm:w-auto px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors duration-200 text-sm"
-                              >
-                                Disable 2FA
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-              
-              <div className="bg-emerald-900/20 border border-emerald-500/30 rounded-xl p-4">
-                <h5 className="text-emerald-400 font-semibold mb-2"><FaShieldAlt className="inline mr-2" />2FA Information</h5>
-                <ul className="text-sm text-gray-300 space-y-1">
-                  <li>• New admin users automatically have 2FA enabled</li>
-                  <li>• Admins must complete 2FA setup on first login</li>
-                  <li>• 2FA verification is required every 30 days</li>
-                  <li>• Super admins can disable 2FA for any admin user</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        )}
 
         {activeTab === 'contacts' && (
           <div className="bg-white/10 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20">

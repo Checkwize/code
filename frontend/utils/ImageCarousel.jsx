@@ -2,6 +2,8 @@ import { useEffect, useState } from "react"
 import Slider from "react-slick"
 import "slick-carousel/slick/slick.css"
 import "slick-carousel/slick/slick-theme.css"
+
+import manImg from '/man.png'
 import secureImg from "/secure.png"
 import verifiedImg from "/verified.png"
 import complaintImg from "/complaint.png"
@@ -11,7 +13,7 @@ const ImageCarousel = () => {
     useEffect(() => {
       setIsMounted(true)
     }, [])
-    const images = [secureImg, verifiedImg, complaintImg];
+    const textSlides = [secureImg, verifiedImg, complaintImg];
   
     const settings = {
       dots: false,
@@ -25,19 +27,33 @@ const ImageCarousel = () => {
       adaptiveHeight: false,
       lazyLoad: "ondemand",
       fade: true,
-    };
+    }
   
     if (!isMounted) return null
 
     return (
       <div className="hero-carousel h-full">
-      <Slider {...settings} className="h-full">
-        {images.map((src, i) => (
-          <div key={i} className="flex justify-center items-center h-full">
-            <img src={src} alt={`slide-${i}`} className="w-full h-full max-h-full object-cover drop-shadow-xl" />
+      
+       {/* static man image */}
+
+        <div className='w-full flex justify-center items-center'>
+          <img src={manImg} alt='man' className='w-full max-h-[80%] object-contain drop-shadow-xl'/>
+        </div>
+
+        {/* changing text slider */}
+        <div className='w-full flex justify-center -mt-9'>
+          <div className='w-full'>  {/* controls alignment width */}
+            <Slider {...settings}>
+              {textSlides.map((src, i)=> (
+                <div key={i} className='flex justify-center items-center w-full'>
+
+                  <img src={src} alt={'text-${i}'} className='h-20 object-contain mx-auto'/>
+                
+                </div>
+              ))} 
+            </Slider>   
           </div>
-        ))}
-      </Slider>
+      </div>  
       </div>
     );
   };

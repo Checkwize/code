@@ -5,6 +5,7 @@ import { FaBullseye, FaEye, FaStar, FaRocket, FaLock, FaMobileAlt } from 'react-
 const AboutPage = () => {
   const { t } = useLanguage();
   return (
+   <>
     <Helmet>
         <title> About CheckWize | Background Verification Platform </title>
         <meta name="description" content="Learn about CheckWize, a startup building background verification solutions for businesses." />
@@ -135,9 +136,8 @@ const AboutPage = () => {
         </div>
       </div>
     </div>
+    </> 
   )
 }
 
 export default AboutPage
-
-

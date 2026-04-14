@@ -1,7 +1,7 @@
 import React from 'react'
 import { useLanguage } from '../context/LanguageContext'
 
-const Member = ({ name, title, phone, bio }) => {
+const Member = ({ name, title, phone, email, bio }) => {
   const { t } = useLanguage();
   const initials = name
     .split(' ')
@@ -31,6 +31,13 @@ const Member = ({ name, title, phone, bio }) => {
           </a>
           <span className="text-xs text-gray-400">{t('available')}</span>
         </div>
+
+        <div className="mt-2">
+          <a href={'mailto:${email}'} className="inline-flex items-center gap-2 rounded-md border border-teal-200 bg-white px-3 py-1.5 text-teal-700 font-medium hover:bg-teal-50">
+            <span>{t('email')}</span>
+            <span className="text-gray-500">{email}</span>
+          </a>  
+        </div>
       </div>
     </div>
   )
@@ -43,12 +50,14 @@ const TeamPage = () => {
       name: t('kumarJagannathName'),
       title: t('kumarJagannathTitle'),
       phone: '7996969355',
+      email: 'kumar.cw@outlook.com',
       bio: t('kumarJagannathBio')
     },
     {
       name: t('divyaMuruganName'),
       title: t('divyaMuruganTitle'),
       phone: '8105159428',
+      email: 'divya.cw1@outlook.com',
       bio: t('divyaMuruganBio')
     }
   ]

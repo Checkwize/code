@@ -4,8 +4,6 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import toast from 'react-hot-toast';
 import LoadingOverlay from '../components/LoadingOverlay';
-import TwoFactorSetup from '../components/TwoFactorSetup';
-import TwoFactorVerification from '../components/TwoFactorVerification';
 
 const LoginPage = () => {
   const { t } = useLanguage();
@@ -14,9 +12,6 @@ const LoginPage = () => {
     password: ''
   });
   const [loading, setLoading] = useState(false);
-  const [show2FASetup, setShow2FASetup] = useState(false);
-  const [show2FAVerification, setShow2FAVerification] = useState(false);
-  const [pendingUser, setPendingUser] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
   const { login, googleSignIn } = useAuth();
   const navigate = useNavigate();
@@ -24,16 +19,11 @@ const LoginPage = () => {
 
   const _from = location.state?.from?.pathname || '/dashboard';
 
-  const wait = (ms) => new Promise((res) => setTimeout(res, ms));
-
   // Reset 2FA states when component mounts or location changes
   useEffect(() => {
     // Clear any pending 2FA tokens when navigating to login
     if (location.pathname === '/login') {
-      window.pendingTwoFAToken = null;
-      setShow2FASetup(false);
-      setShow2FAVerification(false);
-      setPendingUser(null);
+      
       setLoading(false);
     }
   }, [location.pathname]);
@@ -42,73 +32,53 @@ const LoginPage = () => {
     e.preventDefault();
     setLoading(true);
 
-    const start = Date.now();
-    const result = await login(formData.email, formData.password);
-    const elapsed = Date.now() - start;
-    if (elapsed < 5000) await wait(5000 - elapsed);
+    try{
+      const result = await login(formData.email, formData.password);
+      console.log('FULL RESULT',result);
     
-    if (result.success) {
-      const user = result.data.user;
-      setLoading(false);
-      
-      // Check if 2FA is required
-      if (result.data.requires2FASetup) {
-        window.pendingTwoFAToken = result.data.tempToken;
-        setPendingUser({ ...user });
-        setShow2FASetup(true);
-        return;
-      }
-      
-      if (result.data.requires2FAVerification) {
-        window.pendingTwoFAToken = result.data.tempToken;
-        setPendingUser({ ...user });
-        setShow2FAVerification(true);
-        return;
-      }
-      
-      // Navigate after overlay is removed
-      setTimeout(() => {
-        if (user.role === 'super_admin') {
-          navigate('/superadmin');
-        } else if (user.role === 'admin') {
-          navigate('/admin');
-        } else {
-          navigate('/dashboard');
+      if (result.success && result.data?.user) {
+        const user = result.data.user;
+
+        console.log("USER:",user);
+        console.log('ROLE',user.role);
+
+
+        setLoading(false);
+        // fallback sfae navigation 
+        switch (user.role){
+          case 'super_admin':
+            navigate('/superadmin');
+            break;
+          case 'admin':
+            navigate('/admin');
+            break;
+          default:
+            navigate('/dashboard');  
         }
-      }, 50);
+  
+      // removed it. Check if 2FA is required
+      
     } else {
       setLoading(false);
-      setTimeout(() => toast.error(result.error), 50);
+      toast.error(result.error);
     }
-  };
+  } catch(error){
+    setLoading(false);
+    toast.error(t('somethingWentWrong'))
+  }
+};
 
   const handleGoogleSignIn = async () => {
     setLoading(true);
-    const start = Date.now();
-    const result = await googleSignIn();
-    const elapsed = Date.now() - start;
-    if (elapsed < 10000) await wait(10000 - elapsed);
+    await new Promise(resolve => setTimeout(resolve,0));
+    try{
+      const result = await googleSignIn();
     
     if (result.success) {
       const user = result.data.user;
       setLoading(false);
       
-      // Check if 2FA is required
-      if (result.data.requires2FASetup) {
-        window.pendingTwoFAToken = result.data.tempToken;
-        setPendingUser({ ...user });
-        setShow2FASetup(true);
-        return;
-      }
-      
-      if (result.data.requires2FAVerification) {
-        window.pendingTwoFAToken = result.data.tempToken;
-        setPendingUser({ ...user });
-        setShow2FAVerification(true);
-        return;
-      }
-      
-      setTimeout(() => {
+      // removed it.Check if 2FA is required
         if (user.role === 'super_admin') {
           navigate('/superadmin');
         } else if (user.role === 'admin') {
@@ -116,72 +86,16 @@ const LoginPage = () => {
         } else {
           navigate('/dashboard');
         }
-      }, 50);
+
     } else {
       setLoading(false);
-      setTimeout(() => toast.error(result.error), 50);
+      toast.error(result.error);
     }
-  };
-
-  const handle2FASetupComplete = () => {
-    setShow2FASetup(false);
-    const user = pendingUser;
-    setPendingUser(null);
-    // Redirect based on user role
-    if (user?.role === 'super_admin') {
-      navigate('/superadmin');
-    } else if (user?.role === 'admin') {
-      navigate('/admin');
-    } else {
-      navigate('/dashboard');
-    }
-  };
-
-  const handle2FAVerificationComplete = () => {
-    setShow2FAVerification(false);
-    const user = pendingUser;
-    setPendingUser(null);
-    // Redirect based on user role
-    if (user?.role === 'super_admin') {
-      navigate('/superadmin');
-    } else if (user?.role === 'admin') {
-      navigate('/admin');
-    } else {
-      navigate('/dashboard');
-    }
-  };
-
-  const handle2FABackToLogin = () => {
-    // Reset all 2FA states
-    setShow2FASetup(false);
-    setShow2FAVerification(false);
-    setPendingUser(null);
+  }catch (error){
     setLoading(false);
-    // Clear any pending tokens
-    window.pendingTwoFAToken = null;
-  };
-
-  // Show 2FA setup if required
-  if (show2FASetup && pendingUser) {
-    return (
-      <TwoFactorSetup 
-        userId={pendingUser._id} 
-        onSetupComplete={handle2FASetupComplete}
-        onBackToLogin={handle2FABackToLogin}
-      />
-    );
+    toast.error(t('googleSignInFailed'));
   }
-
-  // Show 2FA verification if required
-  if (show2FAVerification && pendingUser) {
-    return (
-      <TwoFactorVerification 
-        userId={pendingUser._id} 
-        onVerificationComplete={handle2FAVerificationComplete}
-        onBackToLogin={handle2FABackToLogin}
-      />
-    );
-  }
+};
 
   const handleChange = (e) => {
     setFormData({

@@ -79,10 +79,8 @@ function AuthProvider  ({ children }) {
       const data = await response.json();
 
       if (response.ok) {
-        // If 2FA is required, do NOT set token yet
-        if (data.requires2FASetup || data.requires2FAVerification) {
-          return { success: true, data };
-        }
+        // removed this.If 2FA is required, do NOT set token yet
+        
         setUser(data.user);
         setToken(data.token);
         localStorage.setItem('token', data.token);

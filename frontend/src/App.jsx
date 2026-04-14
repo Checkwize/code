@@ -1,4 +1,5 @@
 import React from 'react';
+import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
@@ -20,6 +21,13 @@ import AdminPage from './pages/AdminPage.jsx';
 import SuperAdminPage from './pages/SuperAdminPage.jsx';
 
 const App = () => {
+  useEffect(() => {
+    fetch("https://hire-shield-backend.onrender.com/api")
+      .then(() => console.log("Backend awake"))
+      .catch(() => console.log("Backend still sleeping"));
+
+  },[]);
+  
   return (
     <LanguageProvider>
       <AuthProvider>
