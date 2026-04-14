@@ -74,7 +74,7 @@ class UserModel {
   static async updateById(id, partial) {
     const data = { ...partial };
     if (data.password && !data.password.startsWith('$2')) {
-      const salt = await bcrypt.genSalt(12);
+      const salt = await bcrypt.genSalt(7);
       data.password = await bcrypt.hash(data.password, salt);
     }
     data.updatedAt = new Date();
@@ -89,15 +89,10 @@ class UserModel {
       createdAt: new Date(),
       updatedAt: new Date(),
       authProvider: 'local',
-      // 2FA fields
-      twoFactorSecret: null,
-      twoFactorEnabled: false,
-      last2FASetup: null,
-      requires2FA: false,
-      last2FAVerification: null,
-      // Email change tracking for superadmin 2FA requirements
-      lastEmailChange: null,
-      emailChangeCount: 0,
+      // removed 2FA fields
+     
+      // removed this. Email change tracking for superadmin 2FA requirements
+     
       ...data,
     };
   }
@@ -105,7 +100,7 @@ class UserModel {
   async save() {
     const data = { ...this.data };
     if (data.password && !data.password.startsWith('$2')) {
-      const salt = await bcrypt.genSalt(12);
+      const salt = await bcrypt.genSalt(7);
       data.password = await bcrypt.hash(data.password, salt);
     }
     data.updatedAt = new Date();
