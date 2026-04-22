@@ -1,7 +1,7 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../context/LanguageContext'
-import { FaHome, FaBriefcase, FaGraduationCap, FaFileAlt, FaIdCard, FaBalanceScale, FaVial, FaBolt, FaLock, FaChartBar, FaBullseye } from 'react-icons/fa'
+import { FaHome, FaBriefcase, FaGraduationCap, FaFileAlt, FaIdCard, FaBalanceScale, FaVial, FaBolt, FaLock, FaChartBar, FaBullseye, FaCertificate, FaUserCheck, FaShieldAlt, FaUsers } from 'react-icons/fa'
 
 const getCategoryCards = (t) => [
   {
@@ -45,6 +45,18 @@ const getCategoryCards = (t) => [
     description: t('drugTestDesc'),
     items: ['Diagnostic centre request/report'],
     icon: FaVial,
+  },
+  {
+    title: t('complianceConsulting'),
+    description: t('complianceConsultingDesc'),
+    items: ['ISO 27001', 'ISO 9001', 'ISO 22301', 'SOC 2 Type 2', 'GDPR assessments'],
+    icon: FaShieldAlt,
+  },
+  {
+    title: t('vendorAssessment'),
+    description: t('vendorAssessmentDesc'),
+    items: ['3rd party risk analysis', 'Vendor security evaluation'],
+    icon: FaUsers,
   },
 ]
 

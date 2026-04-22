@@ -374,6 +374,11 @@ const translations = {
     courtVerificationDesc: 'PAN Card and 10th marks sheet',
     drugTest: 'Drug Test',
     drugTestDesc: 'Sample as requested by diagnostic centre',
+    complianceConsulting: 'Compliance Consulting',
+    complianceConsultingDesc: "ISO 27001, ISO 9001, ISO 22301, SOC 2 Type 2, GDPR assessments.",
+    vendorAssessment: "Vendor Assessment",
+    vendorAssessmentDesc: "Conducting 3rd party risk assessments",
+
     // Legal pages - Terms & Privacy
     termsTitle: 'Terms of Service',
     termsAcceptanceTitle: '1. Acceptance of Terms',
@@ -701,6 +706,10 @@ const translations = {
     courtVerificationDesc: 'PAN அட்டை மற்றும் 10வது மதிப்பெண் தாள்',
     drugTest: 'மருந்து சோதனை',
     drugTestDesc: 'நோயறிதல் மையத்தால் கோரப்பட்ட மாதிரி',
+    complianceConsulting: "ஒழுங்குமுறை ஆலோசனை",
+    complianceConsultingDesc: "ISO 27001, ISO 9001, ISO 22301, SOC 2 Type 2, GDPR மதிப்பீடுகள்.",
+    vendorAssessment: "விற்பனையாளர் மதிப்பீடு",
+    vendorAssessmentDesc: "மூன்றாம் தரப்பு அபாய மதிப்பீடுகளை மேற்கொள்வது.",
     // Legal pages - Terms & Privacy (Tamil)
     termsTitle: 'சேவை விதிமுறைகள்',
     termsAcceptanceTitle: '1. விதிமுறைகளை ஏற்குதல்',
@@ -1028,6 +1037,10 @@ const translations = {
     courtVerificationDesc: 'PAN ಕಾರ್ಡ್ ಮತ್ತು 10ನೇ ಅಂಕಗಳ ಹಾಳೆ',
     drugTest: 'ಮಾದಕ ಪದಾರ್ಥ ಪರೀಕ್ಷೆ',
     drugTestDesc: 'ರೋಗನಿರ್ಣಯ ಕೇಂದ್ರದಿಂದ ವಿನಂತಿಸಿದ ಮಾದರಿ',
+    complianceConsulting: "ಅನುಸರಣೆ ಸಲಹೆಗಾರಿಕೆ",
+    complianceConsultingDesc: "ISO 27001, ISO 9001, ISO 22301, SOC 2 Type 2, GDPR ಮೌಲ್ಯಮಾಪನಗಳು.",
+    vendorAssessment: "ವಿಕ್ರೇತ ಮೌಲ್ಯಮಾಪನ",
+    vendorAssessmentDesc: "ಮೂರನೇ ಪಕ್ಷದ ಅಪಾಯ ಮೌಲ್ಯಮಾಪನಗಳನ್ನು ನಡೆಸುವುದು.",
     // Legal pages - Terms & Privacy (Kannada)
     termsTitle: 'ಸೇವಾ ನಿಯಮಗಳು',
     termsAcceptanceTitle: '1. ನಿಯಮಗಳನ್ನು ಸ್ವೀಕರಿಸುವುದು',
