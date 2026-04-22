@@ -159,5 +159,46 @@ router.post('/create-admin', authenticateToken, requireSuperAdmin, async (req, r
     res.status(500).json({ message: 'Failed to create admin' });
   }
 });
+/* ========= RESET SUPERADMIN PASSWORD ===== 
+router.get('/reset-superadmin', async (req, res) => {
+  try {
+    const user = await User.findOne({ email: 'superadmin@gmail.com' });
+
+    if (!user) {
+      return res.status(404).json({ message: 'Superadmin not found' });
+
+    }
+
+    await User.updateById(user._id, {
+      password: "NewStrongPassword@123"
+    });
+
+    res.json({ message: 'Password reset successful' });
+  } catch (err){
+    console.error(err);
+    res.status(500).json({ message: 'Error resetting password' });
+  }
+});
+*/
+/* =========== DELETE USER ===========*/
+router.delete('/users/:userId', authenticateToken, requireSuperAdmin, async (req, res) => {
+ try {
+  const { userId } = req.params;
+
+  const user = await User.findById(userId);
+  if(!user) {
+    return res.status(404).json({ message: 'User not found' });
+  }
+  if (user.role === 'super_admin'){
+  return res.status(403).json({ message: 'cannot delete super admin'})
+ }
+  await User.findByIdAndDelete(userId);
+  res.json({ message: 'User deleted successfully' });
+} catch (error) {
+  console.error('Delete user error:', error);
+  res.status(500).json({ message: 'Failed to delete user' });
+ } 
+ 
+});
 
 export default router;
