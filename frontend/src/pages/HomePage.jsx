@@ -61,16 +61,12 @@ const HomePage = () => {
                  </p>
                </div>
 
-               <div className="flex flex-col items-center justify-center mb-6">
+               <div className="relative w-full flex flex-col items-center justify-center mb-6">
 
-                <div className="relative w-64 h-64 flex items-center justify-center">
-                  <div className="absolute w-56 h-56 rounded-full bg-cyan-200/50 blur-2xl"></div>
-                  
-      
-                  <div className="mt-4 w-40">
-                    <ImageCarousel />
-             
-                  </div>
+                <div className="absolute w-64 h-64 rounded-full bg-cyan-200/40 blur-2xl"></div>
+                  <div className="w-56 h-56 flex items-center justify-center">
+                
+                    <ImageCarousel />            
                 </ div>
                </div>
                <div className="flex flex-col gap-3">
