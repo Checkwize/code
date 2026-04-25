@@ -61,11 +61,16 @@ const HomePage = () => {
                  </p>
                </div>
 
-               <div className= "relative w-full h-64 flex items-center justify-center mb-6">
-                <div className="absolute h-56 w-56 rounded-full bg-cyan-200/50 blur-2xl"/>
+               <div className="flex flex-col items-center justify-center mb-6">
 
-                <div className="w-full max-w-xs">
-                  <ImageCarousel />  
+                <div className="relative w-64 h-64 flex items-center justify-center">
+                  <div className="absolute w-56 h-56 rounded-full bg-cyan-200/50 blur-2xl"></div>
+                  <img src="/man.png" alt="man" className="relative w-52 h-auto object-contain"/>
+                  </ div>
+
+                  <div className="mt-4 w-40">
+                    <ImageCarousel />
+             
                 </div>
                </div>
                <div className="flex flex-col gap-3">
