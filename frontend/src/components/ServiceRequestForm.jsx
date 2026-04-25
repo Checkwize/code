@@ -76,9 +76,39 @@ const SERVICES = {
       { key: 'sample', label: 'Diagnostic Centre Request/Report', multiple: false },
     ],
   },
+  compliance:{
+    label:'Compliance Consulting',
+    description: 'Upload compliance-related documents for verification.',
+    documents:[
+      { key: 'complianceReport', label:' Compliance Report', multiple: false },
+      { key: 'policyDocs', label: 'Policy Documents', multiple: true},
+      { key: 'auditDocs', label: 'Audit Documents', multiple: true},
+    ],
+    extraFields: [
+      {key: 'companyName', label:'Company Name', type: 'text'},
+      { key: 'complianceType', label: 'Compliance type', type: 'text'},
+      { key: 'auditPeriod', label: 'Audit Period', type: 'text'},
+    ]
+  },
+  vendor:{
+      label: "Vendor Assessment",
+      description: 'Upload vendor-related documents for assessment.',
+      repeatableGroup: {
+        key: "vendors",
+        label:"Vendor",
+        fields:[
+        { key: 'vendorName', label:'Vendor Name', type: 'text'},
+        { key: 'vendorType', label:'Vendor type', type: 'select', options: ['Supplier', 'Contractor', 'Consultancy', 'Partner']},
+        { key: 'riskLevel', label: 'Risk Level',type: 'select', options: ['Low', 'Medium', 'High']},
+        { key: 'vendorAgreement', label: 'Vendor Agreement', type:'file',multiple: false},
+        { key: 'companyProfile', label: 'Company Profile',type:'file', multiple: false},
+        { key: 'financialDocs', label: 'Financial Documents',type:'file', multiple: true},
+      ],
+  },
+}
 }
 
-const MAX_FILE_BYTES = 1 * 1024 * 1024 // 1MB per file limit
+const MAX_FILE_BYTES = 2 * 1024 * 1024 // 2MB per file limit
 
 const FileInput = ({ id, label, multiple, onChange }) => {
   const [selectedLabel, setSelectedLabel] = useState('No file chosen')
@@ -239,6 +269,46 @@ const ServiceRequestForm = () => {
     })
   }
 
+  const addAllServicesVendor = () => {
+    setFormState((prev) => ({
+      ...prev,
+      vendor: {
+        ...prev.vendor,
+        vendors: [...(prev.vendor?.vendors || []), {}]
+      }
+    }))
+  }
+
+  const updateAllServicesVendor = (index, fileKey, value) => {
+    setFormState((prev) => {
+      const list = [...(prev.vendor?.vendors || [])]
+      list[index] = {...(list[index] || {}), [fileKey]: value}
+
+      return {
+        ...prev,
+        vendor: {
+          ...prev.vendor,
+          vendors:list
+        }
+      }
+    })
+  }
+
+  const removeAllServicesVendor = (index) => {
+    setFormState((prev) => {
+      const list = [...(prev.vendor?.vendors || [])]
+      list.splice(index, 1)
+
+      return {
+        ...prev,
+        vendor: {
+          ...prev.vendor,
+          vendors: list
+        }
+      }
+    })
+  }
+
 
   const addAllServicesReferenceName = (serviceKey) => {
     setFormState((prev) => ({
@@ -297,7 +367,7 @@ const ServiceRequestForm = () => {
       const urls = []
       for (const file of fileOrFiles) {
         if (file && file.size > MAX_FILE_BYTES) {
-          throw new Error(`File ${file.name} exceeds 1MB limit`)
+          throw new Error(`File ${file.name} exceeds 2MB limit`)
         }
         const fileRef = ref(storage, `${basePath}/${key}/${Date.now()}-${file.name}`)
         await uploadBytes(fileRef, file, { contentType: file.type || 'application/octet-stream' })
@@ -307,7 +377,7 @@ const ServiceRequestForm = () => {
     } else {
       const file = fileOrFiles
       if (file && file.size > MAX_FILE_BYTES) {
-        throw new Error(`File ${file.name} exceeds 1MB limit`)
+        throw new Error(`File ${file.name} exceeds 2MB limit`)
       }
       const fileRef = ref(storage, `${basePath}/${key}/${Date.now()}-${file.name}`)
       await uploadBytes(fileRef, file, { contentType: file.type || 'application/octet-stream' })
@@ -391,6 +461,32 @@ const ServiceRequestForm = () => {
               { key: 'sample', label: 'Diagnostic Centre Request/Report', multiple: false },
             ],
           },
+          compliance: {
+            documents: [
+              { key: 'complianceReport',label: 'Compliance Report', multiple: false},
+              { key: 'policyDocs',label:'Policy Documents', multiple: true},
+              { key: 'auditDocs',label:'Audit Documents', multiple: true},
+            ],
+            extraFields:[
+              { key: 'companyName', label:'Compnay Name', type: 'text' },
+              { key: 'complianceType', label: 'Compliance Type', type: 'text' },
+              { key: 'auditPeriod', label: 'Audit Period', type: 'text' }
+            ]
+          },
+          vendor: {
+            repeatableGroup:{
+              key: 'vendors',
+              fields: [
+                { key: 'vendorName', label: 'Vendor Name', type: 'text'},
+                { key: 'vendorType', label: 'Vendor type', type: 'select', options: ['Supplier', 'Contractor', 'Consultancy', 'Partner']},
+                { key: 'riskLevel', label: 'Risk Level',type: 'select', options: ['Low', 'Medium', 'High']},
+                { key: 'vendorAgreement',label:'Vendor Agreement',type:'file', multiple: false},
+                { key: 'companyProfile',label:'Company Profile',type:'file', multiple: false},
+                { key: 'financialDocs',label:'Financial Documents',type:'file', multiple: true},
+            
+              ],
+          }
+          }
         }
 
         for (const [serviceKey, service] of Object.entries(allServices)) {
@@ -433,6 +529,35 @@ const ServiceRequestForm = () => {
             }
             payload.employments = items
           }
+
+          if (service.repeatableGroup?.key === 'vendors' && serviceData.vendors){
+            const items = []
+            for (const [index, vendor] of serviceData.vendors.entries()) {
+              const vendorBase = `${basePath}/vendor_${index + 1}`
+              const record = {
+                vendorName: '',
+                vendorType: '',
+                riskLevel: '',
+                vendorAgreement: null,
+                companyProfile: null,
+                financialDocs: []
+              }
+              for (const f of service.repeatableGroup.fields) {
+                if (vendor[f.key] === undefined || vendor[f.key] === null || vendor[f.key] === '') continue
+                
+                if (f.type === 'text' || f.type === 'select') {
+                  record[f.key] = vendor [f.key] || ''
+                } else {
+                  record[f.key] = vendor[f.key]
+                    ? await uploadFileOrFiles (vendorBase, f.key, vendor[f.key])
+                    : (f.multiple ? [] : null)
+                }
+              }
+              items.push(record)
+              }
+              payload.vendors = items
+            }
+            
 
           // Handle extra fields
           if (service.extraFields) {
@@ -493,7 +618,7 @@ const ServiceRequestForm = () => {
         // Handle single service submission
         const displayName = sanitizeFolder(resolveUserName())
         const basePath = `users/${uid}/${displayName}/${serviceKey}/${timestamp}`
-      const payload = { serviceKey, notes: notes || '', userId: uid, userName: resolveUserName(), userEmail: user?.email || null, status: 'submitted', createdAt: serverTimestamp() }
+        const payload = { serviceKey, notes: notes || '', userId: uid, userName: resolveUserName(), userEmail: user?.email || null, status: 'submitted', createdAt: serverTimestamp() }
 
       if (current.documents) {
         for (const doc of current.documents) {
@@ -514,15 +639,38 @@ const ServiceRequestForm = () => {
         payload.employments = items
       }
 
+      if(current.repeatableGroup?.key === 'vendors') {
+        const items = []
+        
+        for (const [index, vendor] of (formState.vendors || []).entries()) {
+          const vendorBase = `${basePath}/vendor_${index + 1}`
+          const record = {}
+
+          for (const f of current.repeatableGroup.fields){
+            if(vendor[f.key] === undefined || vendor[f.key] === null || vendor[f.key] === '') continue
+
+            if (f.type === 'text' || f.type === 'select') {
+              record[f.key] =  vendor[f.key] || ''
+            } else {
+            record[f.key] = vendor[f.key]
+            ? await uploadFileOrFiles(vendorBase, f.key, vendor[f.key])
+            : (f.multiple ? [] : null ) 
+          }
+        }
+          items.push(record)
+        }  
+          payload.vendors = items
+        }
+
       if (current.extraFields) {
         for (const f of current.extraFields) {
           payload[f.key] = formState[f.key] ?? null
         }
       }
 
-
       await addDoc(collection(db, 'serviceRequests'), payload)
       toast.success('Request submitted successfully!')
+
       }
 
       setFormState({})
@@ -530,7 +678,7 @@ const ServiceRequestForm = () => {
       setNumReferences(1)
     } catch (err) {
       console.error(err)
-      const message = typeof err?.message === 'string' && err.message.includes('exceeds 1MB')
+      const message = typeof err?.message === 'string' && err.message.includes('exceeds 2MB')
         ? err.message
         : 'Failed to submit request.'
       toast.error(message)
@@ -610,7 +758,7 @@ const ServiceRequestForm = () => {
               .filter(([key]) => {
                 if (!isMobile) return true
                 const step1 = ['address', 'employment', 'education']
-                const step2 = ['cv', 'id', 'court', 'drug']
+                const step2 = ['cv', 'id', 'court', 'drug','compliance', 'vendor']
                 return allServicesStep === 1 ? step1.includes(key) : step2.includes(key)
               })
               .map(([serviceKey, service]) => (
@@ -673,6 +821,52 @@ const ServiceRequestForm = () => {
                       </div>
                     ))}
                   </div>
+                )}
+
+                {service.repeatableGroup?.key === 'vendors' && (
+                  <div className="space-y-4 mb-6">
+                    <div className="flex flex-col md:flex-row md:items-center md:justify-between">
+                      <h5 className="font-medium text-white">Vendor Items</h5>
+                      <button 
+                        type="button" onClick={addAllServicesVendor}
+                        className="mt-2 md:mt-0 w-full md:w-auto px-4 py-2 bg-gradient-to-r from-emerald-500 to-cyan-600 text-white rounded-lg">
+                          Add Vendor
+                        </button>
+                    </div>
+
+                    {(formState[serviceKey]?.vendors || []).map((vendor, idx) => (
+                      <div key={idx} className="bg-white/5 backdrop-blur-sm border border-white/10">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {service.repeatableGroup.fields.map((f) => (
+                            f.type === 'text' ? (
+                              <input key={f.key} type="text"
+                                placeholder={f.label} value={vendor[f.key] || ''} onChange={(e) => updateAllServicesVendor (idx, f.key, e.target.value)}
+                                className="w-full bg-white/10 border rounded px-3 py-2 text-white"
+                              />  
+                            ) : f.type === 'select' ? (
+                              <select key={f.key} value={vendor[f.key] || ''} onChange={(e) => updateAllServicesVendor(idx, f.key, e.target.value )}
+                                className="w-full bg-white/10 border rounded px-3 py-2 text-white">
+                               <option value= "">Select {f.label}</option>
+                               {f.options.map(opt => (
+                                <option key={opt} value={opt}>{opt}</option>
+                               ))}
+                               </select>
+                            ) : (
+                            <FileInput key={f.key} id={`vendor-${idx}-${f.key}`}
+                              label={f.label} multiple={f.multiple} onChange={(val) => updateAllServicesVendor(idx, f.key, val)} />
+                            )    
+                            ))}
+                        </div>    
+
+                        <div className="flex justify-end">
+                          <button type="button" onClick={() => removeAllServicesVendor(idx)}
+                            className="px-4 py-2 bg-red-500/20 text-red-300 rounded-lg">
+                              Remove
+                          </button>
+                        </div>
+                      </div>    
+                    ))}
+                  </div>  
                 )}
 
                 {/* Extra fields */}

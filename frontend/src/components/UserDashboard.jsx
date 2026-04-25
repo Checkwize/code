@@ -23,7 +23,9 @@ import {
   FaEye,
   FaExclamationTriangle,
   FaCheck,
-  FaTimes as FaReject
+  FaTimes as FaReject,
+  FaShieldAlt,
+  FaUsers
 } from 'react-icons/fa';
 
 const UserDashboard = () => {
@@ -75,7 +77,9 @@ const UserDashboard = () => {
             id: 'ID Verification',
             court: 'Court Verification',
             drug: 'Drug Test',
-            references: 'References'
+            references: 'References',
+            compliance: 'Compliance Consulting',
+            vendor: 'Vendor Assessment',
           };
           const rawType = (data.serviceKey || 'verification').toString().toLowerCase();
           const type = friendlyMap[rawType] || (rawType.charAt(0).toUpperCase() + rawType.slice(1).replace(/[-_]/g, ' '));
@@ -126,7 +130,9 @@ const UserDashboard = () => {
                   id: 'ID Verification',
                   court: 'Court Verification',
                   drug: 'Drug Test',
-                  references: 'References'
+                  compliance: 'Compliance Consulting',
+                  vendor:'Vendor Assessments',
+                  references: 'References',
                 };
                 const rawType = (data.serviceKey || 'verification').toString().toLowerCase();
                 const type = friendlyMap[rawType] || (rawType.charAt(0).toUpperCase() + rawType.slice(1).replace(/[-_]/g, ' '));
@@ -498,7 +504,9 @@ const UserDashboard = () => {
                     { name: t('addressVerification'), icon: FaHome, color: 'from-blue-500 to-cyan-500' },
                     { name: t('employmentVerification'), icon: FaBriefcase, color: 'from-green-500 to-emerald-500' },
                     { name: t('educationVerification'), icon: FaGraduationCap, color: 'from-purple-500 to-pink-500' },
-                    { name: t('idVerification'), icon: FaIdCard, color: 'from-orange-500 to-red-500' }
+                    { name: t('idVerification'), icon: FaIdCard, color: 'from-orange-500 to-red-500' },
+                    { name: t('complianceConsulting'), icon: FaShieldAlt, color: 'from-teal-500 to-cyan-600'},
+                    { name: t('vendorAssessment'), icon: FaUsers, color: 'from-indigo-500 to-purple-600'},
                   ].map((service, index) => {
                     const IconComponent = service.icon;
                     return (

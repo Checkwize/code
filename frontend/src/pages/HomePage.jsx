@@ -60,6 +60,14 @@ const HomePage = () => {
                    {t('heroIntro2_p1')} <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('precision')}</span>, <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('transparency')}</span>, {t('heroIntro1_and')} <span className="bg-cyan-50 text-cyan-900 px-1 py-0.5 rounded">{t('care')}</span>{t('heroIntro2_tail')}
                  </p>
                </div>
+
+               <div className= "relative w-full h-64 flex items-center justify-center mb-6">
+                <div className="absolute h-56 w-56 rounded-full bg-cyan-200/50 blur-2xl"/>
+
+                <div className="w-full max-w-xs">
+                  <ImageCarousel />  
+                </div>
+               </div>
                <div className="flex flex-col gap-3">
                  <Link to="/signup" className="px-5 py-3 rounded-md bg-cyan-700 text-white font-medium hover:bg-cyan-800">{t('getVerified')}</Link>
                  <Link to="/services" className="px-5 py-3 rounded-md bg-white text-cyan-800 font-medium border border-cyan-200 hover:bg-cyan-50">{t('learnMore')}</Link>
@@ -112,10 +120,8 @@ const HomePage = () => {
         </div>
 
       <section className="container mx-auto px-4 py-8 sm:py-12">
-        <div className="grid gap-3 sm:gap-4 grid-cols-2 md:grid-cols-4">
-          <Stat value="10k+" label={t('verificationsCompleted')} />
+        <div className="grid gap-3 sm:gap-4 grid-cols-2 md:grid-cols-2">
           <Stat value="99.9%" label={t('uptimeAvailability')} />
-          <Stat value="24/7" label={t('support')} />
           <Stat value="ISO" label={t('securityCompliance')} />
         </div>
       </section>
