@@ -52,7 +52,7 @@ app.use(express.json());
 
 // Routes
 app.use("/api/auth", authRoutes);
-app.use("/api/2fa", twoFARoutes);
+//app.use("/api/2fa", twoFARoutes);
 app.use("/api/files", fileRoutes);
 app.use("/api/service-requests", serviceRequestRoutes);
 
