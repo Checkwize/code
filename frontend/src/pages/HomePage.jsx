@@ -227,7 +227,7 @@ const HomePage = () => {
               style={{ transitionDelay: `${idx * 150}ms` }}
             >
               {/* Step badge */}
-              <div className="absolute -top-4 left-6 inline-flex h-9 w-9 items-center -translate-x-1/2 md:left-6 md:translate-x-0 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white ring-2 ring-cyan-200 text-cyan-700 text-sm font-semibold shadow">
+              <div className="absolute -top-4 left-6 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white ring-2 ring-cyan-200 text-cyan-700 text-sm font-semibold shadow">
                 {idx + 1}
               </div>
               {/* Decorative top border (mobile only) */}
