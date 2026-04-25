@@ -220,18 +220,18 @@ const HomePage = () => {
           ].map((i, idx) => (
             <div
               key={i.step}
-              className={`relative rounded-xl p-6 shadow-sm bg-white border border-cyan-100/70 ${
+              className={`relative rounded-xl p-6 pl-2 shadow-sm bg-white border border-cyan-100/70 ${
                 // Disable entrance animation on small screens
                 'md:transition-all md:duration-700 md:ease-out md:hover:-translate-y-1 md:hover:shadow-md'
               } ${howItWorksRevealed ? 'md:opacity-100 md:translate-y-0' : 'md:opacity-0 md:translate-y-4'}`}
               style={{ transitionDelay: `${idx * 150}ms` }}
             >
               {/* Step badge */}
-              <div className="absolute -top-4 left-1/2 -translate-x-1/2 md:left-6 md:translate-x-0 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white ring-2 ring-cyan-200 text-cyan-700 text-sm font-semibold shadow">
+              <div className="absolute -top-4 left-6 inline-flex h-9 w-9 items-center -translate-x-1/2 md:left-6 md:translate-x-0 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white ring-2 ring-cyan-200 text-cyan-700 text-sm font-semibold shadow">
                 {idx + 1}
               </div>
               {/* Decorative top border (mobile only) */}
-              <div className="md:hidden absolute top-3 left-4 right-4 h-0.5 bg-gradient-to-r from-cyan-200 via-teal-200 to-cyan-200 overflow-hidden rounded-full">
+              <div className="md:hidden absolute top-4 left-6 right-6 h-0.5 bg-gradient-to-r from-cyan-200 via-teal-200 to-cyan-200 overflow-hidden rounded-full">
                 <span className="block h-full w-12 bg-cyan-700/40 animate-pulse"></span>
               </div>
               <h3 className="mt-2 font-semibold mb-2 text-cyan-900">{i.step}</h3>
