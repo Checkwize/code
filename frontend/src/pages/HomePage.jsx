@@ -61,13 +61,14 @@ const HomePage = () => {
                  </p>
                </div>
 
-               <div className="relative w-full flex flex-col items-center justify-center mb-6">
+               <div className="relative w-full flex flex-col items-center justify-center mb-10">
 
-                <div className="absolute w-64 h-64 rounded-full bg-cyan-200/40 blur-2xl"></div>
-                  <div className="w-56 h-56 flex items-center justify-center">
-                
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="w-56 h-56 rounded-full bg-cyan-200/40 blur-2xl"></div>
+                </div>
+                <div className='relative z-10 w-64'>
                     <ImageCarousel />            
-                </ div>
+                </div>
                </div>
                <div className="flex flex-col gap-3">
                  <Link to="/signup" className="px-5 py-3 rounded-md bg-cyan-700 text-white font-medium hover:bg-cyan-800">{t('getVerified')}</Link>
