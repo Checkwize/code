@@ -841,7 +841,7 @@ const ServiceRequestForm = () => {
                             f.type === 'text' ? (
                               <input key={f.key} type="text"
                                 placeholder={f.label} value={vendor[f.key] || ''} onChange={(e) => updateAllServicesVendor (idx, f.key, e.target.value)}
-                                className="w-full bg-slate-800 border-white/20 border rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"/>  
+                                className="w-full bg-white/10 backdrop-blur-sm border-white/20 border rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"/>  
                             ) : f.type === 'select' ? (
                               <select key={f.key} value={vendor[f.key] || ''} onChange={(e) => updateAllServicesVendor(idx, f.key, e.target.value )}
                                 className="w-full bg-white/10 border rounded px-3 py-2 text-white">
@@ -1061,7 +1061,7 @@ const ServiceRequestForm = () => {
                         list[idx] = { ...list[idx], [f.key]: e.target.value }
                         setFormState((prev) => ({ ...prev, vendors: list }))
                       }}
-                      className="w-full bg-slate-800 border-white/20 border rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"/>
+                      className="w-full bg-white/10 backdrop-blur-sm border-white/20 border rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"/>
                     ) : f.type === 'select' ? (
                       <select key={f.key} value={vendor[f.key] || ''} onChange={(e) => {
                         const list = [...(formState.vendors || [])]
