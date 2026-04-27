@@ -1008,7 +1008,7 @@ const SuperAdminDashboard = () => {
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-gray-300">Type:</span>
                     <select value={appTypeFilter} onChange={(e)=>{ setAppTypeFilter(e.target.value); setAppCurrentPage(1); }} className="flex-1 px-2 py-1.5 rounded-lg bg-white/10 border border-white/20 text-xs text-white focus:outline-none focus:ring-1 focus:ring-emerald-500">
-                      {['All', ...Array.from(new Set(applications.map(a => (a.serviceKey||'Verification').replace(/\b([a-z])/, m=>m.toUpperCase()).replace(/[-_]/g,' '))))].slice(0,8).map(t => (
+                      {['All', ...Array.from(new Set(applications.map(a => (a.serviceKey||'Verification').replace(/[-_]/g,'').replace(/\b\w/g, c => c.tpUpperCase()) ))) ].map(t => (
                         <option key={t} value={t} className="bg-slate-800 text-white">{t}</option>
                       ))}
                     </select>
@@ -1023,7 +1023,7 @@ const SuperAdminDashboard = () => {
                 </div>
                 <div className="hidden md:flex items-center space-x-2 mt-2 sm:mt-0">
                   <span className="text-sm text-gray-300">Type:</span>
-                  {['All', ...Array.from(new Set(applications.map(a => (a.serviceKey||'Verification').replace(/\b([a-z])/, m=>m.toUpperCase()).replace(/[-_]/g,' '))))].slice(0,8).map(t => (
+                  {['All', ...Array.from(new Set(applications.map(a => (a.serviceKey||'Verification').replace(/[-_]/g,' ').replace(/\b\w/g, c => c.toUpperCase()) ))) ].map(t => (
                     <button key={t} onClick={()=>{ setAppTypeFilter(t); setAppCurrentPage(1); }} className={`px-2 py-1 rounded-full text-xs border ${appTypeFilter===t?'bg-emerald-600 text-white border-emerald-500':'bg-white/10 text-gray-300 border-white/20 hover:bg-white/20'}`}>{t}</button>
                   ))}
                 </div>
@@ -1047,7 +1047,7 @@ const SuperAdminDashboard = () => {
                   <tbody className="bg-transparent divide-y divide-white/20">
                     {applications
                       .filter(a => {
-                        const typeRaw = (a.serviceKey || 'Verification').replace(/\b([a-z])/, (m) => m.toUpperCase()).replace(/[-_]/g, ' ');
+                        const typeRaw = (a.serviceKey || 'Verification').replace(/[-_]/g,' ') .replace (/\b\w/g, (c) => c.toUppercase ());
                         const type = (a.serviceKey || '').toLowerCase();
                         const statusVal = String(a.status || 'submitted').replace(/^submitted$/i,'Pending').replace(/_/g,' ');
                         const status = statusVal.toLowerCase();
@@ -1063,7 +1063,7 @@ const SuperAdminDashboard = () => {
                       <tr key={app.id}>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{app.userName || app.userEmail || app.userId || '—'}</td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-white">
-                          {(app.serviceKey || 'Verification').replace(/\b([a-z])/, (m) => m.toUpperCase()).replace(/[-_]/g, ' ')}
+                          {(app.serviceKey || 'Verification').replace(/[-_]/g, ' ') .replace(/\b\w/g, (c) => c.toUpperCase())}
                           {String(app.serviceKey).toLowerCase() === 'references' && Array.isArray(app.referenceNames) && app.referenceNames.length > 0 && (
                             <div className="text-xs text-gray-300 mt-1 break-all">{app.referenceNames.join(', ')}</div>
                           )}
@@ -1153,7 +1153,7 @@ const SuperAdminDashboard = () => {
                     </div>
                     <div className="ml-3">
                       <h3 className="text-lg font-semibold text-white">Review Application</h3>
-                      <p className="text-sm text-gray-300">{(selectedApp.serviceKey || 'Verification').replace(/\b([a-z])/, (m) => m.toUpperCase()).replace(/[-_]/g, ' ')}</p>
+                      <p className="text-sm text-gray-300">{(selectedApp.serviceKey || 'Verification').replace(/[-_]/g, ' ') .replace(/\b\w/g, (c) => c.toUpperCase())}</p>
                     </div>
                   </div>
                   <button onClick={() => setShowAppView(false)} className="text-gray-400 hover:text-white transition-colors duration-200"><FaTimes className="w-6 h-6" /></button>
