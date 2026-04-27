@@ -1036,6 +1036,74 @@ const ServiceRequestForm = () => {
           </div>
         )}
 
+        {serviceKey !== 'all-services' && current.repeatableGroup?.key === 'vendors' && (
+          <div className="space-y-4">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between">
+              <h4 className="font-medium text-white">Vendor Items</h4>
+              <button
+                type="button" onClick={() =>
+                  setFormState((prev) => ({
+                  ...prev,
+                  vendors: [...(prev.vendors || []), {}],
+                }))
+              }
+              className="mt-2 md:mt-0 w-full md:w-auto px-4 py-2 bg-gradient-to-r from-emerald-500 to-cyan-600 text-white rounded-lg">
+              Add Vendor
+              </button>
+            </div>
+
+            {(formState.vendors || []).map((vendor, idx) => (
+              <div key={idx} className="bg-white/5 border rounded-lg p-4 space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {current.repeatableGroup.fields.map((f) =>
+                    f.type === 'text' ? (
+                      <input key={f.key} type="text" placeholder={f.label} value={vendor[f.key] || ''} onChange={(e) => {
+                        const list = [...(formState.vendors || [])]
+                        list[idx] = { ...list[idx], [f.key]: e.target.value }
+                        setFormState((prev) => ({ ...prev, vendors: list }))
+                      }}
+                      className="w-full bg-white/10 border rounded px-3 py-2 text-white"/>
+                    ) : f.type === 'select' ? (
+                      <select key={f.key} value={vendor[f.key] || ''} onChange={(e) => {
+                        const list = [...(formState.vendors || [])]
+                        list[idx] = { ...list[idx], [f.key]: e.target.value }
+                        setFormState((prev) => ({ ...prev, vendors: list }))
+                      }}
+                      className="w-full bg-white/10 border rounded px-3 py-2 text-white">
+                      <option value="">Select {f.label}</option>
+                      {f.options.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <FileInput key={f.key} id={`vendor-${idx}-${f.key}`} label={f.label} multiple={f.multiple} onChange={(val) => {
+                        const list = [...(formState.vendors || [])]
+                        list[idx] = { ...list[idx], [f.key]: val }
+                        setFormState((prev) => ({ ...prev, vendors: list }))
+                      }}
+                    />
+                  )
+              )}
+        </div>
+
+        <div className="flex justify-end">
+          <button
+            type="button" onClick={() => {
+              const list = [...(formState.vendors || [])]
+              list.splice(idx, 1)
+              setFormState((prev) => ({ ...prev, vendors: list }))
+            }}
+            className="px-4 py-2 bg-red-500/20 text-red-300 rounded-lg">
+            Remove
+          </button>
+        </div>
+      </div>
+    ))}
+  </div>
+)}
+
         {/* Extra fields for single services */}
         {serviceKey !== 'all-services' && current.extraFields && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
