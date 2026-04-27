@@ -227,11 +227,11 @@ const HomePage = () => {
               style={{ transitionDelay: `${idx * 150}ms` }}
             >
               {/* Step badge */}
-              <div className="absolute -top-4 left-6 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white ring-2 ring-cyan-200 text-cyan-700 text-sm font-semibold shadow">
+              <div className="absolute -top-5 left-6 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white ring-2 ring-cyan-200 text-cyan-700 text-sm font-semibold shadow">
                 {idx + 1}
               </div>
               {/* Decorative top border (mobile only) */}
-              <div className="md:hidden absolute top-4 left-6 right-6 h-0.5 bg-gradient-to-r from-cyan-200 via-teal-200 to-cyan-200 overflow-hidden rounded-full">
+              <div className="md:hidden absolute top-6 left-12 right-6 h-0.5 bg-gradient-to-r from-cyan-200 via-teal-200 to-cyan-200 overflow-hidden rounded-full">
                 <span className="block h-full w-12 bg-cyan-700/40 animate-pulse"></span>
               </div>
               <h3 className="mt-2 font-semibold mb-2 text-cyan-900">{i.step}</h3>
