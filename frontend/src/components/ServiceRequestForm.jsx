@@ -841,14 +841,13 @@ const ServiceRequestForm = () => {
                             f.type === 'text' ? (
                               <input key={f.key} type="text"
                                 placeholder={f.label} value={vendor[f.key] || ''} onChange={(e) => updateAllServicesVendor (idx, f.key, e.target.value)}
-                                className="w-full bg-white/10 border rounded px-3 py-2 text-white"
-                              />  
+                                className="w-full bg-slate-800 border-white/20 border rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"/>  
                             ) : f.type === 'select' ? (
                               <select key={f.key} value={vendor[f.key] || ''} onChange={(e) => updateAllServicesVendor(idx, f.key, e.target.value )}
                                 className="w-full bg-white/10 border rounded px-3 py-2 text-white">
-                               <option value= "">Select {f.label}</option>
+                               <option value= "" className="bg-slate-800 text-gray-300">Select {f.label}</option>
                                {f.options.map(opt => (
-                                <option key={opt} value={opt}>{opt}</option>
+                                <option key={opt} value={opt} className="bg-slate-800 text-white">{opt}</option>
                                ))}
                                </select>
                             ) : (
@@ -1062,7 +1061,7 @@ const ServiceRequestForm = () => {
                         list[idx] = { ...list[idx], [f.key]: e.target.value }
                         setFormState((prev) => ({ ...prev, vendors: list }))
                       }}
-                      className="w-full bg-white/10 border rounded px-3 py-2 text-white"/>
+                      className="w-full bg-slate-800 border-white/20 border rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"/>
                     ) : f.type === 'select' ? (
                       <select key={f.key} value={vendor[f.key] || ''} onChange={(e) => {
                         const list = [...(formState.vendors || [])]
@@ -1070,9 +1069,9 @@ const ServiceRequestForm = () => {
                         setFormState((prev) => ({ ...prev, vendors: list }))
                       }}
                       className="w-full bg-white/10 border rounded px-3 py-2 text-white">
-                      <option value="">Select {f.label}</option>
+                      <option value="" className="bg-slate-800 text-gray-300">Select {f.label}</option>
                       {f.options.map((opt) => (
-                        <option key={opt} value={opt}>
+                        <option key={opt} value={opt} className="bg-slate-800 text-white" >
                           {opt}
                         </option>
                       ))}
