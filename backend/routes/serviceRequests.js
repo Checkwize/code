@@ -1,7 +1,9 @@
 import express from 'express';
 import { db } from '../firebaseAdmin.js';
-import { authenticateToken, requireSuperAdmin } from '../middleware/auth.js';
+import { authenticateToken, requireSuperAdmin, requireAdmin, canAccessUser } from '../middleware/auth.js';
 import { getStorage } from 'firebase-admin/storage';
+import UserModel from '../models/User.js';
+
 
 const router = express.Router();
 
@@ -85,6 +87,63 @@ router.delete('/:id', authenticateToken, requireSuperAdmin, async (req, res) => 
   } catch (error) {
     console.error('Error deleting service request:', error);
     res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+// consent routes
+//user submits conent
+router.post('/api/service-requests/consent/submit', authenticateToken, async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const { consentText } = req.body;
+
+    const updatedUser = await UserModel.updateById(userId, {
+      consentGiven: true,
+      consentText,
+      consentStatus: 'pending',
+      consentSubmittedAt: new Date(),
+    });
+
+    res.json({ success: true, user: updatedUser });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+//admin approves/rejects consent
+router.post('/consent/review', authenticateToken, requireAdmin, async (req, res) => {
+  try{
+    const adminId = req.user._id;
+    const { userId, status } = req.body;
+
+    if(!['approved', 'rejected'].includes(status)){
+    return res.status(400).json({ message: 'Invalid status' });
+    }
+
+    const updatedUser = await UserModel.updateById(userId, {
+      consentStatus: status,
+      consentReviewedBy: adminId,
+      consentReviewedAt: new Date(),
+    });
+
+    res.json({ success: true, user:updatedUser});
+  } catch (err) {
+    res.status(500).json({error: err.message });
+  }
+});
+
+//get consent status
+router.get('/consent/status/:userId', authenticateToken, canAccessUser, async(req, res) => {
+  try {
+    const user = await UserModel.findById(req.params.userId);
+
+    res.json({
+      consentStatus: user.consentStatus,
+      consentGiven: user.consentGiven,
+      consentSubmittedAt: user.consentSubmittedAt,
+    });
+  } catch(err) {
+    res.status(500).json({ error: err.message });
   }
 });
 

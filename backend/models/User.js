@@ -89,6 +89,12 @@ class UserModel {
       createdAt: new Date(),
       updatedAt: new Date(),
       authProvider: 'local',
+      consentStatus: 'pending',
+      consentGiven: false,
+      consentText: '',
+      consentSubmittedAt: null,
+      consentReviewedBy: null,
+      consentReviewedAt: null,
       // removed 2FA fields
      
       // removed this. Email change tracking for superadmin 2FA requirements
