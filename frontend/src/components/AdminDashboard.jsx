@@ -850,7 +850,7 @@ const AdminDashboard = () => {
                     </div>
                     <div className="ml-3">
                       <h3 className="text-lg font-semibold text-white">Review Application</h3>
-                      <p className="text-sm text-gray-300">{(selectedApp.serviceKey || 'Verification').replace(/[-_]/g,' ') .replace(/\b\w/g, (c) => c.tpUpperCase())}</p>
+                      <p className="text-sm text-gray-300">{(selectedApp.serviceKey || 'Verification').replace(/[-_]/g,' ') .replace(/\b\w/g, (c) => c.toUpperCase())}</p>
                     </div>
                   </div>
                   <button onClick={() => setShowAppView(false)} className="text-gray-400 hover:text-white transition-colors duration-200"><FaTimes className="w-6 h-6" /></button>

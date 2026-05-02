@@ -1008,7 +1008,7 @@ const SuperAdminDashboard = () => {
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-gray-300">Type:</span>
                     <select value={appTypeFilter} onChange={(e)=>{ setAppTypeFilter(e.target.value); setAppCurrentPage(1); }} className="flex-1 px-2 py-1.5 rounded-lg bg-white/10 border border-white/20 text-xs text-white focus:outline-none focus:ring-1 focus:ring-emerald-500">
-                      {['All', ...Array.from(new Set(applications.map(a => (a.serviceKey||'Verification').replace(/[-_]/g,'').replace(/\b\w/g, c => c.tpUpperCase()) ))) ].map(t => (
+                      {['All', ...Array.from(new Set(applications.map(a => (a.serviceKey||'Verification').replace(/[-_]/g,'').replace(/\b\w/g, c => c.toUpperCase()) ))) ].map(t => (
                         <option key={t} value={t} className="bg-slate-800 text-white">{t}</option>
                       ))}
                     </select>
