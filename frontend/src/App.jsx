@@ -19,7 +19,7 @@ import SignupPage from './pages/SignupPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 import SuperAdminPage from './pages/SuperAdminPage.jsx';
-
+import CandidateDeclarationForm from './pages/CandidateDeclarationForm.jsx';
 const App = () => {
   useEffect(() => {
     fetch("https://hire-shield-backend.onrender.com/api")
@@ -45,6 +45,7 @@ const App = () => {
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupPage />} />
+              <Route path='/consent-form' element={<ProtectedRoute><CandidateDeclarationForm /></ProtectedRoute>}/>
               <Route 
                 path="/dashboard" 
                 element={

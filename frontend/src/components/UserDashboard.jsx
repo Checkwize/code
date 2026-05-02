@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
 import ServiceRequestForm from './ServiceRequestForm';
 import LoadingOverlay from './LoadingOverlay';
+import { Link } from "react-router-dom";
 import { 
   FaUser, 
   FaBolt, 
@@ -42,7 +43,7 @@ const UserDashboard = () => {
   const [showDocPreview, setShowDocPreview] = useState(false);
   const [previewUrl, setPreviewUrl] = useState('');
   const [loading, setLoading] = useState(false);
-
+  const [consentStatus, setConsentStatus] = useState('pending');
   // Check if user signed up through Google (has googleId)
   const isGoogleUser = user?.googleId || user?.authProvider === 'google';
 
@@ -413,6 +414,22 @@ const UserDashboard = () => {
                     {user?.isActive ? 'Active' : 'Inactive'}
                   </span>
                 </div>
+                <div className="flex items-center justify-between p-2 bg-white/5 rounded-lg">
+                  <span className="text-gray-300 text-sm sm:text-base">Consent:</span>
+                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                    consentStatus === 'approved'
+                    ? 'bg-green-100 text-green-800'
+                    : consentStatus === 'rejected'
+                    ? 'bg-red-100 text-red-800'
+                    : 'bg-yellow-100 text-yellow-800'
+                  }`}>
+                    {consentStatus === 'approved'
+                    ? 'Approved' 
+                    : consentStatus === 'rejected' 
+                    ? 'Rejected'
+                    : 'Pending' }
+                  </span>
+                </div>      
              
               </div>
             </div>
@@ -433,6 +450,11 @@ const UserDashboard = () => {
                   className="w-full px-3 py-2 text-sm font-medium text-white bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg hover:from-blue-600 hover:to-purple-700 transition-all duration-200 cursor-pointer"
                 >
                   Edit Profile
+                </button>
+
+                <button onClick={() => window.location.href = "/consent-form"}
+                        className="w-full px-3 py-2 text-sm font-medium text-white gb-gradient-to-r from-yellow-500 to-orange-600 rounded-lg hover:from-yellow-600 hover:to-orange-700 transition-all duration-200 cursor-pointer">
+                        Fill Consent Form
                 </button>
                 {!isGoogleUser && (
                   <button

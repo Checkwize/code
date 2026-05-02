@@ -163,6 +163,7 @@ const ServiceRequestForm = () => {
   const [allServicesStep, setAllServicesStep] = useState(1)
 
   const current = useMemo(() => SERVICES[serviceKey], [serviceKey])
+  const [consentFiven, setConsentGiven] = useState(false)
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -387,10 +388,17 @@ const ServiceRequestForm = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+
+    if (!consentGiven) {
+      toast.error('You must give consent before submitting.')
+      return
+    }
+
     if (!user) {
       toast.error('Please log in to submit a request.')
       return
     }
+    
     setSubmitting(true)
     try {
       // Ensure Firebase Auth session exists for Storage Rules
@@ -1136,11 +1144,19 @@ const ServiceRequestForm = () => {
           </div>
         )}
 
+        <div className="flex items-start space-x-2 mt-4">
+          <input type="checkbox" id="consent" checked={consentGiven} onChange={(e) => setConsentGiven(e.target.checked)} className="mt-1"/>
+          <label htmlFor= "consent" className="text-sm text-gray-300">
+            I give my consent to process my personal data and documents for verification purposes.
+          </label>
+        </div>
+
+
         {(!isMobile || serviceKey !== 'all-services' || (isMobile && serviceKey === 'all-services' && allServicesStep === 2)) && (
           <div className="pt-4">
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || !consentGiven}
               className="w-full sm:w-auto sm:min-w-[12rem] sm:px-8 py-3 bg-gradient-to-r from-emerald-500 to-cyan-600 text-white rounded-lg hover:from-emerald-600 hover:to-cyan-700 disabled:opacity-60 font-medium shadow-lg hover:shadow-xl transition-all duration-200 cursor-pointer text-center"
             >
               {submitting 

@@ -199,9 +199,15 @@ const Header = () => {
            <NavLink to="/services" className={navLinkClass}>{t('services')}</NavLink>
            <NavLink to="/about" className={navLinkClass}>{t('about')}</NavLink>
            <NavLink to="/team" className={navLinkClass}>{t('team')}</NavLink>
+           {isAuthenticated && ( <NavLink to="/consent" className={navLinkClass}>
+           Consent Form
+           </NavLink>
+            )}
+
            {(!isAuthenticated || (user?.role !== 'admin' && user?.role !== 'super_admin')) && (
              <NavLink to="/contact" className={navLinkClass}>{t('contact')}</NavLink>
            )}
+           
          </nav>
 
                  <div className="flex items-center gap-1 sm:gap-2">
@@ -347,6 +353,12 @@ const Header = () => {
              >
                {t('team')}
              </NavLink>
+             {isAuthenticated && (
+              <NavLink to="/consent" className="block px-4 py-3 text-white hover:bg-white/10 rounded-md transition-colors font-medium"
+                onClick={() => setShowMobileMenu(false)}>
+                  Consent Form
+                </NavLink>
+             )}
              {(!isAuthenticated || (user?.role !== 'admin' && user?.role !== 'super_admin')) && (
                <NavLink 
                  to="/contact" 
