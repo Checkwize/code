@@ -92,7 +92,7 @@ router.delete('/:id', authenticateToken, requireSuperAdmin, async (req, res) => 
 
 // consent routes
 //user submits conent
-router.post('/api/service-requests/consent/submit', authenticateToken, async (req, res) => {
+router.post('/consent/submit', authenticateToken, async (req, res) => {
   try {
     const userId = req.user._id;
     const { consentText } = req.body;
