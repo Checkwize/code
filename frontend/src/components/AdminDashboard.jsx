@@ -120,7 +120,7 @@ const AdminDashboard = () => {
     loadContacts();
     loadViewedStatus();
     loadApplications();
-  }, []);
+  }, [users]);
 
   // Update profile form when user data changes
   useEffect(() => {
@@ -972,6 +972,23 @@ const AdminDashboard = () => {
                             <label className="block text-xs font-medium text-gray-300">Submitted</label>
                             <p className="text-sm text-white">{formatDate(selectedApp.createdAt)}</p>
                           </div>
+
+                          {selectedApp.serviceKey === "consent" && selectedApp.consentData && (
+                            <div className="ng-white/5 rounded-lg p-3 border border-white/10">
+                              <label className="block text-xs font-medium text-gray-300 mb-1">
+                                Consent Details
+                              </label>
+                              <p className="text-sm text-white">
+                                Name: {selectedApp.consentData.fullName}
+                              </p>
+                              <p className="text-sm text-white">
+                                Company: {selectedApp.consentData.companyName}
+                              </p>
+                              <p className="text-sm text-white">
+                                Agreed: {selectedApp.consentData.agreed ? "Yes" : "No"}
+                              </p>
+                              </div>        
+                          )}
                         </div>
                         <div className="grid grid-cols-1 gap-3">
                           <div>
@@ -1039,6 +1056,15 @@ const AdminDashboard = () => {
                         reviewedBy: `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'Admin',
                         reviewedAt: new Date()
                       });
+                      
+                      if(selectedApp.serviceKey === "consent"){
+                          await updateDoc(doc(db, 'users', selectedApp.userId),{
+                            consentStatus: toBackend(appUpdate.status),
+                            consentReviewedBy: user._id,
+                            consentReviewedAt: new Date(),
+                            consentGiven: true
+                          });
+                        }
                       toast.success('Application updated');
                       setShowAppView(false);
                       loadApplications();

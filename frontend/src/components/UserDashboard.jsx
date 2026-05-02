@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import ServiceRequestForm from './ServiceRequestForm';
 import LoadingOverlay from './LoadingOverlay';
 import { Link } from "react-router-dom";
+import { useNavigate } from 'react-router-dom';
 import { 
   FaUser, 
   FaBolt, 
@@ -44,6 +45,7 @@ const UserDashboard = () => {
   const [previewUrl, setPreviewUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [consentStatus, setConsentStatus] = useState('pending');
+  const navigate = useNavigate();
   // Check if user signed up through Google (has googleId)
   const isGoogleUser = user?.googleId || user?.authProvider === 'google';
 
@@ -452,9 +454,13 @@ const UserDashboard = () => {
                   Edit Profile
                 </button>
 
-                <button onClick={() => window.location.href = "/consent-form"}
-                        className="w-full px-3 py-2 text-sm font-medium text-white gb-gradient-to-r from-yellow-500 to-orange-600 rounded-lg hover:from-yellow-600 hover:to-orange-700 transition-all duration-200 cursor-pointer">
-                        Fill Consent Form
+                <button onClick={() => navigate ( "/consent-form")}
+                        className="w-full px-3 py-2 text-sm font-medium text-white bg-gradient-to-r from-yellow-500 to-orange-600 rounded-lg hover:from-yellow-600 hover:to-orange-700 transition-all duration-200 cursor-pointer">
+                        { consentStatus === "approved"
+                        ? "Consent Completed"
+                        : consentStatus === "rejected" 
+                        ? "Re-submit Consent"
+                        : "Fill Consent Form"}
                 </button>
                 {!isGoogleUser && (
                   <button

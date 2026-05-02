@@ -90,10 +90,21 @@ const CandidateDeclarationForm = () => {
         }
 
         try {
-            await addDoc(collection(db, "consents"), {
+            await addDoc(collection(db, "servicerequests"), {
                 userId: user.uid,
-                ...form,
+                userEmail: user.email,
+                userName: user.displayName || "",
+                serviceKey: "consent",
+                consentData: {
+                    fullName: form.fullName,
+                    companyName: form.companyName,
+                    agreed: form.agreed,
+                },
+
                 status: "pending",
+                remarks: "",
+                reviewedBy: "",
+                reviewedAt: null,
                 submittedAt: serverTimestamp(),
             });
 
