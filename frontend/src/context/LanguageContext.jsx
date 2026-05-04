@@ -313,7 +313,7 @@ const translations = {
     criminalRecordsCheck: 'Criminal Records Check',
     criminalRecordsCheckDesc: 'Risk assessment via authorized sources.',
     // About page translations
-    aboutDescription: 'CheckWize is a fast-growing startup revolutionizing the background verification landscape with smart, scalable, and secure solutions. Founded in 2025 and headquartered in Bengaluru, CheckWize was born out of a vision to simplify trust-building in hiring and onboarding processes for modern businesses. By combining automation, AI-driven analytics, and a mobile-first approach, CheckWize delivers rapid, reliable, and compliant verification services tailored for startups, SMEs, and enterprise clients.',
+    aboutDescription: 'CheckWize is a fast-growing startup revolutionizing the background verification landscape with smart, scalable, and secure solutions. Founded in 2026 and headquartered in Bengaluru, CheckWize was born out of a vision to simplify trust-building in hiring and onboarding processes for modern businesses. By combining automation, AI-driven analytics, and a mobile-first approach, CheckWize delivers rapid, reliable, and compliant verification services tailored for startups, SMEs, and enterprise clients.',
     buildingTrustThroughInnovation: 'Building trust through innovation',
     buildingTrustDescription: 'We\'re on a mission to transform how organizations verify and trust their people, making the process faster, more secure, and completely transparent.',
     getStarted: 'Get Started',
@@ -645,7 +645,7 @@ const translations = {
     alreadyHaveAccount: 'ஏற்கனவே கணக்கு உள்ளதா?',
     signIn: 'உள்நுழையுங்கள்',
     // About page translations
-    aboutDescription: 'ஹைர்ஷீல்ட் என்பது பின்னணி சரிபார்ப்பு நிலப்பரப்பை புரட்சிகரமாக்கும் வேகமாக வளர்ந்து வரும் ஸ்டார்ட்அப் ஆகும். 2025 இல் நிறுவப்பட்டு பெங்களூரில் தலைமையகம் கொண்ட ஹைர்ஷீல்ட், நவீன வணிகங்களுக்கான வேலைக்கு அமர்த்துதல் மற்றும் ஆன்போர்டிங் செயல்முறைகளில் நம்பிக்கை கட்டமைப்பதை எளிமையாக்கும் ஒரு பார்வையிலிருந்து பிறந்தது. தானியங்கி, AI-இயக்கப்பட்ட பகுப்பாய்வு மற்றும் மொபைல்-முதல் அணுகுமுறையை இணைப்பதன் மூலம், ஹைர்ஷீல்ட் ஸ்டார்ட்அப்புகள், SME கள் மற்றும் நிறுவன வாடிக்கையாளர்களுக்கு தனிப்பயனாக்கப்பட்ட வேகமான, நம்பகமான மற்றும் இணக்கமான சரிபார்ப்பு சேவைகளை வழங்குகிறது.',
+    aboutDescription: 'ஹைர்ஷீல்ட் என்பது பின்னணி சரிபார்ப்பு நிலப்பரப்பை புரட்சிகரமாக்கும் வேகமாக வளர்ந்து வரும் ஸ்டார்ட்அப் ஆகும். 2026 இல் நிறுவப்பட்டு பெங்களூரில் தலைமையகம் கொண்ட ஹைர்ஷீல்ட், நவீன வணிகங்களுக்கான வேலைக்கு அமர்த்துதல் மற்றும் ஆன்போர்டிங் செயல்முறைகளில் நம்பிக்கை கட்டமைப்பதை எளிமையாக்கும் ஒரு பார்வையிலிருந்து பிறந்தது. தானியங்கி, AI-இயக்கப்பட்ட பகுப்பாய்வு மற்றும் மொபைல்-முதல் அணுகுமுறையை இணைப்பதன் மூலம், ஹைர்ஷீல்ட் ஸ்டார்ட்அப்புகள், SME கள் மற்றும் நிறுவன வாடிக்கையாளர்களுக்கு தனிப்பயனாக்கப்பட்ட வேகமான, நம்பகமான மற்றும் இணக்கமான சரிபார்ப்பு சேவைகளை வழங்குகிறது.',
     buildingTrustThroughInnovation: 'புதுமையின் மூலம் நம்பிக்கையை கட்டமைத்தல்',
     buildingTrustDescription: 'நிறுவனங்கள் தங்கள் மக்களை எவ்வாறு சரிபார்க்கிறார்கள் மற்றும் நம்புகிறார்கள் என்பதை மாற்றும் பணியில் நாங்கள் இருக்கிறோம், இந்த செயல்முறையை வேகமான, மிகவும் பாதுகாப்பான மற்றும் முற்றிலும் வெளிப்படையானதாக மாற்றுகிறோம்.',
     getStarted: 'தொடங்குங்கள்',
@@ -976,7 +976,7 @@ const translations = {
     alreadyHaveAccount: 'ಈಗಾಗಲೇ ಖಾತೆ ಇದೆಯೇ?',
     signIn: 'ಸೈನ್ ಇನ್',
     // About page translations
-    aboutDescription: 'ಚೆಕ್ವೈಜ್ ಎಂಬುದು ಹಿನ್ನೆಲೆ ಪರಿಶೀಲನೆ ಭೂದೃಶ್ಯವನ್ನು ಕ್ರಾಂತಿಕಾರಕವಾಗಿ ಬದಲಾಯಿಸುತ್ತಿರುವ ವೇಗವಾಗಿ ಬೆಳೆಯುತ್ತಿರುವ ಸ್ಟಾರ್ಟ್‌ಅಪ್ ಆಗಿದೆ. 2025 ರಲ್ಲಿ ಸ್ಥಾಪಿಸಲ್ಪಟ್ಟು ಬೆಂಗಳೂರಿನಲ್ಲಿ ಪ್ರಧಾನ ಕಛೇರಿಯನ್ನು ಹೊಂದಿರುವ ಚೆಕ್ವೈಜ್, ಆಧುನಿಕ ವ್ಯವಹಾರಗಳಿಗೆ ನೇಮಕಾತಿ ಮತ್ತು ಆನ್‌ಬೋರ್ಡಿಂಗ್ ಪ್ರಕ್ರಿಯೆಗಳಲ್ಲಿ ನಂಬಿಕೆ ನಿರ್ಮಿಸುವುದನ್ನು ಸರಳಗೊಳಿಸುವ ದೃಷ್ಟಿಯಿಂದ ಹುಟ್ಟಿಕೊಂಡಿದೆ. ಸ್ವಯಂಚಾಲನೆ, AI-ಚಾಲಿತ ವಿಶ್ಲೇಷಣೆ ಮತ್ತು ಮೊಬೈಲ್-ಮೊದಲ ವಿಧಾನವನ್ನು ಸಂಯೋಜಿಸುವ ಮೂಲಕ, ಚೆಕ್ವೈಜ್ ಸ್ಟಾರ್ಟ್‌ಅಪ್‌ಗಳು, SME ಗಳು ಮತ್ತು ಉದ್ಯಮ ಗ್ರಾಹಕರಿಗೆ ಹೊಂದಾಣಿಕೆಯಾದ ವೇಗವಾದ, ವಿಶ್ವಾಸಾರ್ಹ ಮತ್ತು ಅನುಸರಣೆಯ ಪರಿಶೀಲನೆ ಸೇವೆಗಳನ್ನು ನೀಡುತ್ತದೆ.',
+    aboutDescription: 'ಚೆಕ್ವೈಜ್ ಎಂಬುದು ಹಿನ್ನೆಲೆ ಪರಿಶೀಲನೆ ಭೂದೃಶ್ಯವನ್ನು ಕ್ರಾಂತಿಕಾರಕವಾಗಿ ಬದಲಾಯಿಸುತ್ತಿರುವ ವೇಗವಾಗಿ ಬೆಳೆಯುತ್ತಿರುವ ಸ್ಟಾರ್ಟ್‌ಅಪ್ ಆಗಿದೆ. 2026 ರಲ್ಲಿ ಸ್ಥಾಪಿಸಲ್ಪಟ್ಟು ಬೆಂಗಳೂರಿನಲ್ಲಿ ಪ್ರಧಾನ ಕಛೇರಿಯನ್ನು ಹೊಂದಿರುವ ಚೆಕ್ವೈಜ್, ಆಧುನಿಕ ವ್ಯವಹಾರಗಳಿಗೆ ನೇಮಕಾತಿ ಮತ್ತು ಆನ್‌ಬೋರ್ಡಿಂಗ್ ಪ್ರಕ್ರಿಯೆಗಳಲ್ಲಿ ನಂಬಿಕೆ ನಿರ್ಮಿಸುವುದನ್ನು ಸರಳಗೊಳಿಸುವ ದೃಷ್ಟಿಯಿಂದ ಹುಟ್ಟಿಕೊಂಡಿದೆ. ಸ್ವಯಂಚಾಲನೆ, AI-ಚಾಲಿತ ವಿಶ್ಲೇಷಣೆ ಮತ್ತು ಮೊಬೈಲ್-ಮೊದಲ ವಿಧಾನವನ್ನು ಸಂಯೋಜಿಸುವ ಮೂಲಕ, ಚೆಕ್ವೈಜ್ ಸ್ಟಾರ್ಟ್‌ಅಪ್‌ಗಳು, SME ಗಳು ಮತ್ತು ಉದ್ಯಮ ಗ್ರಾಹಕರಿಗೆ ಹೊಂದಾಣಿಕೆಯಾದ ವೇಗವಾದ, ವಿಶ್ವಾಸಾರ್ಹ ಮತ್ತು ಅನುಸರಣೆಯ ಪರಿಶೀಲನೆ ಸೇವೆಗಳನ್ನು ನೀಡುತ್ತದೆ.',
     buildingTrustThroughInnovation: 'ನಾವೀನ್ಯತೆಯ ಮೂಲಕ ನಂಬಿಕೆ ನಿರ್ಮಿಸುವುದು',
     buildingTrustDescription: 'ಸಂಸ್ಥೆಗಳು ತಮ್ಮ ಜನರನ್ನು ಹೇಗೆ ಪರಿಶೀಲಿಸುತ್ತವೆ ಮತ್ತು ನಂಬುತ್ತವೆ ಎಂಬುದನ್ನು ರೂಪಾಂತರಿಸುವ ಮಿಷನ್‌ನಲ್ಲಿ ನಾವು ಇದ್ದೇವೆ, ಈ ಪ್ರಕ್ರಿಯೆಯನ್ನು ವೇಗವಾಗಿ, ಹೆಚ್ಚು ಸುರಕ್ಷಿತ ಮತ್ತು ಸಂಪೂರ್ಣವಾಗಿ ಪಾರದರ್ಶಕವಾಗಿ ಮಾಡುತ್ತೇವೆ.',
     getStarted: 'ಪ್ರಾರಂಭಿಸಿ',

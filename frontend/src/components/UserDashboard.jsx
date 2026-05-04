@@ -44,8 +44,14 @@ const UserDashboard = () => {
   const [showDocPreview, setShowDocPreview] = useState(false);
   const [previewUrl, setPreviewUrl] = useState('');
   const [loading, setLoading] = useState(false);
-  const [consentStatus, setConsentStatus] = useState('pending');
+  const [consentStatus, setConsentStatus] = useState(null);
   const navigate = useNavigate();
+
+  React.useInsertionEffect(() => {
+    if( user && consentStatus !== "approved") {
+      navigate ("/consent-form");
+    }
+  }, [user, consentStatus]);
   // Check if user signed up through Google (has googleId)
   const isGoogleUser = user?.googleId || user?.authProvider === 'google';
 
@@ -218,6 +224,25 @@ const UserDashboard = () => {
     });
     ensureAuth();
     return () => { if (unsubscribe) unsubscribe(); off && off(); };
+  }, [user]);
+
+  // consent form status
+  React.useEffect(() => {
+    if(!user?.email)return;
+    const q = query(
+      collection(db, "consentForms"),
+      where("email", "==", user.email)
+    );
+
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      if(!snapshot.empty){
+        const data = snapshot.docs[0].data();
+        setConsentStatus(data.status || "pending");
+      } else{
+        setConsentStatus(null);
+      }
+    });
+    return () => unsubscribe();
   }, [user]);
 
   const [profileForm, setProfileForm] = useState({
