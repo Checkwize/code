@@ -4,6 +4,7 @@ import { useLanguage } from "../context/LanguageContext";
 import { db } from "../firebase";
 import { collection, getDocs, doc, deleteDoc, updateDoc, orderBy, query } from "firebase/firestore";
 import toast from "react-hot-toast";
+import CandidateDeclarationForm from "../pages/CandidateDeclarationForm";
 import { 
   FaUser, 
   FaChartBar, 
@@ -34,6 +35,7 @@ const AdminDashboard = () => {
   } = useAuth();
   const { t } = useLanguage();
   const [users, setUsers] = useState([]);
+  const [showConsentForm, setShowConsentForm] = useState(false);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("overview");
   const [showContactView, setShowContactView] = useState(false);
@@ -56,7 +58,7 @@ const AdminDashboard = () => {
   const [viewedApplications, setViewedApplications] = useState(new Set());
   const [showUserView, setShowUserView] = useState(false);
   const [selectedUserRow, setSelectedUserRow] = useState(null);
-
+  
 
 
   // Application management states
@@ -521,6 +523,15 @@ const AdminDashboard = () => {
                   </div>
                 )}
               </div>
+            </div>
+            {/* QUICK ACTIONS */}
+            <div className="bg-white/10 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 p-4 sm:p-6">
+              <h3 className="text-lg font-semibold text-white mb-4">
+                Quick Actions
+              </h3>
+              <button onClick={() => setShowConsentForm(true)} className="w-full px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
+                Open Consent Form
+              </button>
             </div>
           </div>
         )}
@@ -2017,6 +2028,23 @@ const AdminDashboard = () => {
             </div>
           </div>
         )}
+             
+      {showConsentForm && (
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+          <div className="bg-slate-900 p-6 rounded-lg w-[90%] max-h-[90vh] overflow-y-auto">
+            
+            <button
+              onClick={() => setShowConsentForm(false)}
+              className="text-white mb-4"
+            >
+              Close
+            </button>
+
+            <CandidateDeclarationForm />
+
+          </div>
+        </div>
+      )}
       </div>
     </div>
   );
