@@ -75,6 +75,7 @@ const CandidateDeclarationForm = () => {
   };
 
   const handleSubmit = async () => {
+    console.log("User Object:", json.stringify(user));
     if (!form.declaration.agreed) {
       return toast.error("You must accept the declaration to proceed.");
     }
