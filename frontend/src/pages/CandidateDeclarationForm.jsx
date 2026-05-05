@@ -85,7 +85,7 @@ const CandidateDeclarationForm = () => {
     setSubmitting(true);
     try {
       await addDoc(collection(db, "serviceRequests"), {
-        userId: user.uid,
+        userId: user._id || user.uid || user.email,
         userEmail: user.email,
         userName: user.displayName || `${user.firstName || ""} ${user.lastName || ""}`.trim(),
         serviceKey: "consent",
