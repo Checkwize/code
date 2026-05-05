@@ -224,8 +224,9 @@ const UserDashboard = () => {
   React.useEffect(() => {
     if(!user?.email)return;
     const q = query(
-      collection(db, "consentForms"),
-      where("email", "==", user.email)
+      collection(db, "serviceRequests"),
+      where("userEmail", "==", user.email),
+      where("serviceKey", "==", "consent")
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
