@@ -46,12 +46,6 @@ const UserDashboard = () => {
   const [loading, setLoading] = useState(false);
   const [consentStatus, setConsentStatus] = useState(null);
   const navigate = useNavigate();
-
-  React.useInsertionEffect(() => {
-    if( user && consentStatus !== "approved") {
-      navigate ("/consent-form");
-    }
-  }, [user, consentStatus]);
   // Check if user signed up through Google (has googleId)
   const isGoogleUser = user?.googleId || user?.authProvider === 'google';
 
