@@ -122,7 +122,7 @@ const AdminDashboard = () => {
     loadContacts();
     loadViewedStatus();
     loadApplications();
-  }, [users]);
+  }, []);
 
   // Update profile form when user data changes
   useEffect(() => {
@@ -1067,15 +1067,6 @@ const AdminDashboard = () => {
                         reviewedBy: `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'Admin',
                         reviewedAt: new Date()
                       });
-                      
-                      if(selectedApp.serviceKey === "consent"){
-                          await updateDoc(doc(db, 'users', selectedApp.userId),{
-                            consentStatus: toBackend(appUpdate.status),
-                            consentReviewedBy: user._id,
-                            consentReviewedAt: new Date(),
-                            consentGiven: true
-                          });
-                        }
                       toast.success('Application updated');
                       setShowAppView(false);
                       loadApplications();

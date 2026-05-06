@@ -163,7 +163,7 @@ const ServiceRequestForm = () => {
   const [allServicesStep, setAllServicesStep] = useState(1)
 
   const current = useMemo(() => SERVICES[serviceKey], [serviceKey])
-  const [consentFiven, setConsentGiven] = useState(false)
+  const [consentGiven, setConsentGiven] = useState(false)
 
   // Close dropdown when clicking outside
   useEffect(() => {

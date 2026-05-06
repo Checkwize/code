@@ -574,12 +574,39 @@ const UserDashboard = () => {
               {/* Service Request Form with enhanced styling */}
               <div className="bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 p-4 sm:p-6 shadow-xl min-w-0 max-w-full overflow-hidden">
                 <div className="max-w-full">
-                  <ServiceRequestForm />
+                  {consentStatus === 'approved' ? (
+                    <ServiceRequestForm />
+                  ) : (
+                    <div className='text-center py-12'>
+                      <div className="w-16 h-16 mx-auto mb-4 bg-yellow-500/20 rounded-full flex items-center justify-center">
+                        <svg className="w-8 h-8 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                        </svg>
+                      </div>
+                      <h3 className="text-lg font-semibold text-white mb-2">Consent Approval required</h3>
+                      <p className="text-gray-300 text-sm mb-6 max-w-md mx-auto">
+                        You need to submit and get your consent form approved before you can apply for verification services.
+                      </p>
+                      <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                        {consentStatus === null ? (
+                          <button onClick={() => navigate('/consent-form')} className="px-6 py-2 bg-gradient-to-r from-emerald-500 to-slate-600 text-white rounded-lg hover:from-emerald-600 hover:to-slate-700 transition-all duration-200 text-sm font-medium">
+                            Submit Consent Form
+                          </button>
+                        ) : (
+                          <div className="px-4 py-2 bg-yellow-500/20 border border-yellow-500/40 rounded-lg">
+                            <p className="text-yellow-300 text-sm font-medium">
+                              Your Consent form is <span className="capitalize">{consentStatus}</span> --- awaiting admin review.
+                            </p>
+                          </div> 
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
           </div>
-        )}
+            )}
 
         {activeTab === 'applications' && (
           <div className="bg-gradient-to-br from-slate-800/90 via-slate-900/90 to-slate-800/90 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 p-4 sm:p-6 relative overflow-hidden">
