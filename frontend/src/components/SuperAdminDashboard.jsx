@@ -44,6 +44,19 @@ const SuperAdminDashboard = () => {
   const [selectedContact, setSelectedContact] = useState(null);
   const [contactStep, setContactStep] = useState(1);
 
+  // consent form states
+  // Consent form states
+const [consentForms, setConsentForms] = useState([]);
+const [consentSearchTerm, setConsentSearchTerm] = useState('');
+const [consentCurrentPage, setConsentCurrentPage] = useState(1);
+const [consentsPerPage, setConsentsPerPage] = useState(5);
+const [showConsentView, setShowConsentView] = useState(false);
+const [selectedConsent, setSelectedConsent] = useState(null);
+const [consentViewStep, setConsentViewStep] = useState(1);
+const [consentStatusUpdate, setConsentStatusUpdate] = useState({ status: '', remarks: '' });
+const [viewedConsents, setViewedConsents] = useState(new Set());
+const [showConsentDeleteConfirm, setShowConsentDeleteConfirm] = useState(false);
+const [consentDeleteTarget, setConsentDeleteTarget] = useState({ id: '', name: '' });
 
 
   // Check if user signed up through Google (has googleId)
@@ -136,6 +149,7 @@ const SuperAdminDashboard = () => {
     loadContacts();
     loadViewedStatus();
     loadApplications();
+    loadConsentForms();
   }, []);
 
 
@@ -158,6 +172,10 @@ const SuperAdminDashboard = () => {
     if (savedViewedApplications) {
       setViewedApplications(new Set(JSON.parse(savedViewedApplications)));
     }
+    const savedViewedConsents = localStorage.getItem('superAdminViewedConsents');
+      if (savedViewedConsents) {
+      setViewedConsents(new Set(JSON.parse(savedViewedConsents)));
+}
   };
 
   const saveViewedStatus = (type, id) => {
@@ -239,6 +257,79 @@ const SuperAdminDashboard = () => {
       toast.error('Failed to load applications');
     }
   };
+
+  const loadConsentForms = async () => {
+  try {
+    const snap = await getDocs(collection(db, 'serviceRequests'));
+    const items = snap.docs
+      .map(d => ({ id: d.id, ...d.data() }))
+      .filter(d => String(d.serviceKey).toLowerCase() === 'consent');
+    items.sort((a, b) => {
+      const ad = a.submittedAt?.toDate ? a.submittedAt.toDate() : (a.submittedAt ? new Date(a.submittedAt) : 0);
+      const bd = b.submittedAt?.toDate ? b.submittedAt.toDate() : (b.submittedAt ? new Date(b.submittedAt) : 0);
+      return bd - ad;
+    });
+    setConsentForms(items);
+  } catch (e) {
+    console.error('Error loading consent forms:', e);
+    toast.error('Failed to load consent forms');
+  }
+};
+
+const handleViewConsent = (consent) => {
+  setSelectedConsent(consent);
+  setConsentStatusUpdate({
+    status: consent.status || 'pending',
+    remarks: consent.remarks || ''
+  });
+  setConsentViewStep(1);
+  setShowConsentView(true);
+  // Mark as viewed
+  const newViewed = new Set([...viewedConsents, consent.id]);
+  setViewedConsents(newViewed);
+  localStorage.setItem('superAdminViewedConsents', JSON.stringify([...newViewed]));
+};
+
+const handleUpdateConsentStatus = async () => {
+  if (!selectedConsent) return;
+  try {
+    await updateDoc(doc(db, 'serviceRequests', selectedConsent.id), {
+      status: consentStatusUpdate.status,
+      remarks: consentStatusUpdate.remarks || '',
+      reviewedBy: `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'Super Admin',
+      reviewedAt: new Date()
+    });
+    toast.success('Consent form status updated!');
+    setShowConsentView(false);
+    loadConsentForms();
+  } catch (e) {
+    console.error(e);
+    toast.error('Failed to update consent status');
+  }
+};
+
+const handleDeleteConsent = (id, name) => {
+  setConsentDeleteTarget({ id, name });
+  setShowConsentDeleteConfirm(true);
+};
+
+const confirmConsentDelete = async () => {
+  if (!consentDeleteTarget.id) return;
+  try {
+    setLoading(true);
+    await deleteDoc(doc(db, 'serviceRequests', consentDeleteTarget.id));
+    toast.success('Consent form deleted successfully');
+    setShowConsentDeleteConfirm(false);
+    setConsentDeleteTarget({ id: '', name: '' });
+    loadConsentForms();
+  } catch (e) {
+    console.error(e);
+    toast.error('Failed to delete consent form');
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   // New applications indicator (not yet viewed)
   const newApplicationsCount = applications.filter((a) => !viewedApplications.has(a.id)).length;
@@ -485,7 +576,8 @@ const SuperAdminDashboard = () => {
               { id: 'users', name: t('userManagement'), count: newUsersCount, icon: '' },
               { id: 'admins', name: t('adminManagement') || 'Admin Management', count: newContactsCount, icon: '' },
               { id: 'applications', name: t('applicationManagement') || 'Application Management', count: newApplicationsCount, icon: '' },
-              { id: 'contacts', name: t('contactManagement'), count: newContactsCount, icon: '' }
+              { id: 'contacts', name: t('contactManagement'), count: newContactsCount, icon: '' },
+              { id: 'consents', name: 'Consent Forms', count: consentForms.filter(c => !viewedConsents.has(c.id)).length, icon:''}
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -581,6 +673,9 @@ const SuperAdminDashboard = () => {
                   className="w-full px-3 sm:px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors duration-200 text-sm sm:text-base cursor-pointer"
                 >
                   <FaEnvelope className="inline mr-2" /> {t('viewContacts')}
+                </button>
+                <button onClick={() => setActiveTab ('consents')} className="w-full p-3 sm:px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors duration-200 text-sm sm:text-base cursor-pointer">
+                  <FaFileAlt className="inline mr-2" /> View Consent Forms
                 </button>
                 
               </div>
@@ -1047,7 +1142,7 @@ const SuperAdminDashboard = () => {
                   <tbody className="bg-transparent divide-y divide-white/20">
                     {applications
                       .filter(a => {
-                        const typeRaw = (a.serviceKey || 'Verification').replace(/[-_]/g,' ') .replace (/\b\w/g, (c) => c.toUppercase ());
+                        const typeRaw = (a.serviceKey || 'Verification').replace(/[-_]/g,' ') .replace (/\b\w/g, (c) => c.toUpperCase ());
                         const type = (a.serviceKey || '').toLowerCase();
                         const statusVal = String(a.status || 'submitted').replace(/^submitted$/i,'Pending').replace(/_/g,' ');
                         const status = statusVal.toLowerCase();
@@ -1601,6 +1696,461 @@ const SuperAdminDashboard = () => {
           </div>
         )}
       </div>
+      
+      {activeTab === 'consents' && (
+          <div className="bg-white/10 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20">
+            <div className="px-6 py-4 border-b border-white/20">
+              <h3 className="text-lg font-semibold text-white">Consent Form Submissions</h3>
+              <p className="text-sm text-gray-300 mt-1">
+                Review and respond to candidate declaration forms
+              </p>
+            </div>
+
+            {/* Search + per page */}
+            <div className="px-6 py-4 border-b border-white/20">
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div className="w-full md:w-[80%]">
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <FaSearch className="h-4 w-4 text-gray-400" />
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Search by name or email..."
+                      value={consentSearchTerm}
+                      onChange={(e) => { setConsentSearchTerm(e.target.value); setConsentCurrentPage(1); }}
+                      className="block w-full pl-9 pr-3 py-1.5 md:py-2 border border-white/20 rounded-lg bg-white/10 text-white placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-xs md:text-sm"
+                    />
+                  </div>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <label className="text-xs md:text-sm font-medium text-gray-300">Show:</label>
+                  <div className="relative">
+                    <select
+                      value={consentsPerPage}
+                      onChange={(e) => { setConsentsPerPage(Number(e.target.value)); setConsentCurrentPage(1); }}
+                      className="block w-20 pr-7 pl-3 py-1.5 md:py-2 border border-white/20 rounded-lg bg-cyan-700 text-white focus:outline-none text-xs md:text-sm appearance-none"
+                    >
+                      {[5,10,15,20].map(n => <option key={n} value={n}>{n}</option>)}
+                    </select>
+                    <FaChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-gray-300" />
+                  </div>
+                  <span className="text-xs md:text-sm text-gray-300">per page</span>
+                </div>
+              </div>
+            </div>
+
+            {consentForms.length === 0 ? (
+              <div className="p-6 text-center">
+                <FaFileAlt className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                <p className="text-gray-300 text-lg">No consent forms submitted yet.</p>
+              </div>
+            ) : (
+              <>
+                <div className="overflow-x-auto">
+                  <table className="min-w-full divide-y divide-white/20">
+                    <thead className="bg-white/10">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Candidate</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Full Name</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Status</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Submitted</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-transparent divide-y divide-white/20">
+                      {consentForms
+                        .filter(c =>
+                          (c.userName || '').toLowerCase().includes(consentSearchTerm.toLowerCase()) ||
+                          (c.userEmail || '').toLowerCase().includes(consentSearchTerm.toLowerCase()) ||
+                          (c.personal?.fullName || '').toLowerCase().includes(consentSearchTerm.toLowerCase())
+                        )
+                        .slice((consentCurrentPage - 1) * consentsPerPage, consentCurrentPage * consentsPerPage)
+                        .map(consent => (
+                          <tr key={consent.id}>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="flex items-center">
+                                <div className="w-10 h-10 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 flex items-center justify-center text-white font-semibold flex-shrink-0">
+                                  {(consent.userName || consent.userEmail || '?').charAt(0).toUpperCase()}
+                                </div>
+                                <div className="ml-3">
+                                  <div className="text-sm font-medium text-white flex items-center gap-2">
+                                    {consent.userName || consent.userEmail || consent.userId}
+                                    {!viewedConsents.has(consent.id) && (
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-500 text-white">NEW</span>
+                                    )}
+                                  </div>
+                                  <div className="text-xs text-gray-400">{consent.userEmail}</div>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                              {consent.personal?.fullName || consent.consentData?.fullName || '—'}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                                consent.status === 'approved' ? 'bg-green-100 text-green-800' :
+                                consent.status === 'rejected' ? 'bg-red-100 text-red-800' :
+                                'bg-yellow-100 text-yellow-800'
+                              }`}>
+                                {consent.status === 'pending' || !consent.status ? 'Pending' :
+                                 consent.status.charAt(0).toUpperCase() + consent.status.slice(1)}
+                              </span>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                              {formatDate(consent.submittedAt)}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                              <div className="flex items-center space-x-2">
+                                <button
+                                  onClick={() => handleViewConsent(consent)}
+                                  className="text-emerald-400 hover:text-emerald-300 p-2 rounded-full hover:bg-white/10 transition-colors duration-200"
+                                  title="Review Consent Form"
+                                >
+                                  <FaEye className="w-5 h-5" />
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteConsent(consent.id, consent.userName || consent.userEmail)}
+                                  className="text-red-400 hover:text-red-300 p-2 rounded-full hover:bg-white/10 transition-colors duration-200"
+                                  title="Delete"
+                                >
+                                  <FaTrash className="w-5 h-5" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Pagination */}
+                {Math.ceil(consentForms.filter(c =>
+                  (c.userName || '').toLowerCase().includes(consentSearchTerm.toLowerCase()) ||
+                  (c.userEmail || '').toLowerCase().includes(consentSearchTerm.toLowerCase()) ||
+                  (c.personal?.fullName || '').toLowerCase().includes(consentSearchTerm.toLowerCase())
+                ).length / consentsPerPage) > 1 && (
+                  <div className="px-6 py-4 border-t border-white/20">
+                    <div className="flex items-center justify-between">
+                      <div className="text-sm text-gray-300">
+                        Showing {(consentCurrentPage - 1) * consentsPerPage + 1} to{' '}
+                        {Math.min(consentCurrentPage * consentsPerPage, consentForms.length)} of {consentForms.length} results
+                      </div>
+                      <div className="flex space-x-2">
+                        <button onClick={() => setConsentCurrentPage(p => Math.max(1, p - 1))} disabled={consentCurrentPage === 1} className="px-3 py-2 text-sm font-medium text-gray-300 bg-white/10 border border-white/20 rounded-lg hover:bg-white/20 disabled:opacity-50 disabled:cursor-not-allowed">Previous</button>
+                        <button onClick={() => setConsentCurrentPage(p => p + 1)} disabled={consentCurrentPage * consentsPerPage >= consentForms.length} className="px-3 py-2 text-sm font-medium text-gray-300 bg-white/10 border border-white/20 rounded-lg hover:bg-white/20 disabled:opacity-50 disabled:cursor-not-allowed">Next</button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
+
+      {/* Consent Form Review Modal */}
+      {showConsentView && selectedConsent && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm overflow-y-auto h-full w-full z-[9999] flex items-center justify-center">
+          <div className="relative mx-auto p-3 sm:p-0 w-full max-w-3xl">
+            <div className="relative bg-white/10 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20">
+              {/* Header */}
+              <div className="flex items-center justify-between p-4 sm:p-6 border-b border-white/20">
+                <div className="flex items-center">
+                  <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full flex items-center justify-center flex-shrink-0">
+                    <FaFileAlt className="w-5 h-5 text-white" />
+                  </div>
+                  <div className="ml-3">
+                    <h3 className="text-lg font-semibold text-white">Consent Form Review</h3>
+                    <p className="text-sm text-gray-300">{selectedConsent.userName || selectedConsent.userEmail}</p>
+                  </div>
+                </div>
+                <button onClick={() => setShowConsentView(false)} className="text-gray-400 hover:text-white">
+                  <FaTimes className="w-6 h-6" />
+                </button>
+              </div>
+
+              {/* Step tabs */}
+              <div className="flex border-b border-white/20 overflow-x-auto">
+                {['Personal', 'Address', 'Education', 'Employment', 'References', 'Other', 'Decision'].map((label, idx) => (
+                  <button
+                    key={label}
+                    onClick={() => setConsentViewStep(idx + 1)}
+                    className={`flex-1 min-w-max px-3 py-3 text-xs font-medium transition-colors ${
+                      consentViewStep === idx + 1
+                        ? 'text-emerald-300 border-b-2 border-emerald-400 bg-white/5'
+                        : 'text-gray-400 hover:text-white'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Step content */}
+              <div className="px-4 sm:px-6 py-5 max-h-[60vh] overflow-y-auto">
+
+                {consentViewStep === 1 && (
+                  <div className="space-y-3">
+                    <h4 className="text-sm font-semibold text-emerald-300 uppercase tracking-wider mb-3">Personal Details</h4>
+                    {[
+                      ['Full Name', selectedConsent.personal?.fullName],
+                      ["Father's Name", selectedConsent.personal?.fatherName],
+                      ['Date of Birth', selectedConsent.personal?.dob],
+                      ['Phone', selectedConsent.personal?.phone],
+                    ].map(([label, value]) => (
+                      <div key={label} className="flex justify-between p-3 bg-white/5 rounded-lg border border-white/10">
+                        <span className="text-gray-300 text-sm">{label}</span>
+                        <span className="text-white text-sm font-medium">{value || '—'}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {consentViewStep === 2 && (
+                  <div className="space-y-3">
+                    <h4 className="text-sm font-semibold text-emerald-300 uppercase tracking-wider mb-3">Address</h4>
+                    {[
+                      ['Street', selectedConsent.address?.street],
+                      ['City', selectedConsent.address?.city],
+                      ['State', selectedConsent.address?.state],
+                      ['PIN / ZIP', selectedConsent.address?.pin],
+                    ].map(([label, value]) => (
+                      <div key={label} className="flex justify-between p-3 bg-white/5 rounded-lg border border-white/10">
+                        <span className="text-gray-300 text-sm">{label}</span>
+                        <span className="text-white text-sm font-medium">{value || '—'}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {consentViewStep === 3 && (
+                  <div className="space-y-4">
+                    <h4 className="text-sm font-semibold text-emerald-300 uppercase tracking-wider mb-3">Education</h4>
+                    {(selectedConsent.education || []).map((edu, idx) => (
+                      <div key={idx} className="bg-white/5 rounded-xl p-4 border border-white/10">
+                        <p className="text-xs text-gray-400 font-semibold mb-3 uppercase tracking-wider">Education #{idx + 1}</p>
+                        {[
+                          ['Course / Degree', edu.course],
+                          ['University', edu.university],
+                          ['Year of Passing', edu.year],
+                          ['Grade / CGPA', edu.grade],
+                        ].map(([label, value]) => (
+                          <div key={label} className="flex justify-between py-1.5 border-b border-white/5 last:border-0">
+                            <span className="text-gray-400 text-sm">{label}</span>
+                            <span className="text-white text-sm">{value || '—'}</span>
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                    {(!selectedConsent.education || selectedConsent.education.length === 0) && (
+                      <p className="text-gray-400 italic text-sm">No education records provided.</p>
+                    )}
+                  </div>
+                )}
+
+                {consentViewStep === 4 && (
+                  <div className="space-y-4">
+                    <h4 className="text-sm font-semibold text-emerald-300 uppercase tracking-wider mb-3">Employment History</h4>
+                    {(selectedConsent.employment || []).map((emp, idx) => (
+                      <div key={idx} className="bg-white/5 rounded-xl p-4 border border-white/10">
+                        <p className="text-xs text-gray-400 font-semibold mb-3 uppercase tracking-wider">Employment #{idx + 1}</p>
+                        {[
+                          ['Company', emp.company],
+                          ['Designation', emp.designation],
+                          ['From', emp.from],
+                          ['To', emp.to],
+                        ].map(([label, value]) => (
+                          <div key={label} className="flex justify-between py-1.5 border-b border-white/5 last:border-0">
+                            <span className="text-gray-400 text-sm">{label}</span>
+                            <span className="text-white text-sm">{value || '—'}</span>
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                    {(!selectedConsent.employment || selectedConsent.employment.length === 0) && (
+                      <p className="text-gray-400 italic text-sm">No employment records provided.</p>
+                    )}
+                  </div>
+                )}
+
+                {consentViewStep === 5 && (
+                  <div className="space-y-4">
+                    <h4 className="text-sm font-semibold text-emerald-300 uppercase tracking-wider mb-3">References</h4>
+                    {(selectedConsent.references || []).map((ref, idx) => (
+                      <div key={idx} className="bg-white/5 rounded-xl p-4 border border-white/10">
+                        <p className="text-xs text-gray-400 font-semibold mb-3 uppercase tracking-wider">Reference #{idx + 1}</p>
+                        {[
+                          ['Name', ref.name],
+                          ['Email', ref.email],
+                          ['Phone', ref.phone],
+                          ['Relationship', ref.relationship],
+                        ].map(([label, value]) => (
+                          <div key={label} className="flex justify-between py-1.5 border-b border-white/5 last:border-0">
+                            <span className="text-gray-400 text-sm">{label}</span>
+                            <span className="text-white text-sm">{value || '—'}</span>
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                    {(!selectedConsent.references || selectedConsent.references.length === 0) && (
+                      <p className="text-gray-400 italic text-sm">No references provided.</p>
+                    )}
+                  </div>
+                )}
+
+                {consentViewStep === 6 && (
+                  <div className="space-y-3">
+                    <h4 className="text-sm font-semibold text-emerald-300 uppercase tracking-wider mb-3">Other Details</h4>
+                    {[
+                      ['Criminal Case', selectedConsent.other?.criminal],
+                      ['Health Conditions', selectedConsent.other?.health],
+                      ['Additional Remarks', selectedConsent.other?.remarks],
+                    ].map(([label, value]) => (
+                      <div key={label} className="p-3 bg-white/5 rounded-lg border border-white/10">
+                        <p className="text-gray-400 text-xs mb-1">{label}</p>
+                        <p className="text-white text-sm">{value || '—'}</p>
+                      </div>
+                    ))}
+                    <div className="p-3 bg-white/5 rounded-lg border border-white/10">
+                      <p className="text-gray-400 text-xs mb-1">Declaration Agreed</p>
+                      <p className="text-white text-sm">{selectedConsent.consentData?.agreed ? 'Yes' : 'No'}</p>
+                    </div>
+                    <div className="p-3 bg-white/5 rounded-lg border border-white/10">
+                      <p className="text-gray-400 text-xs mb-1">Signature</p>
+                      <p className="text-white text-sm font-medium italic">{selectedConsent.consentData?.signature || '—'}</p>
+                    </div>
+                  </div>
+                )}
+
+                {consentViewStep === 7 && (
+                  <div className="space-y-5">
+                    <h4 className="text-sm font-semibold text-emerald-300 uppercase tracking-wider mb-3">Review Decision</h4>
+                    <div className="p-4 bg-white/5 rounded-xl border border-white/10 space-y-4">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-300 mb-2">Set Status</label>
+                        <div className="flex gap-3 flex-wrap">
+                          {['pending', 'approved', 'rejected'].map(s => (
+                            <button
+                              key={s}
+                              onClick={() => setConsentStatusUpdate(prev => ({ ...prev, status: s }))}
+                              className={`px-4 py-2 rounded-lg text-sm font-medium border transition-all duration-200 ${
+                                consentStatusUpdate.status === s
+                                  ? s === 'approved' ? 'bg-green-600 border-green-500 text-white' :
+                                    s === 'rejected' ? 'bg-red-600 border-red-500 text-white' :
+                                    'bg-yellow-600 border-yellow-500 text-white'
+                                  : 'bg-white/10 border-white/20 text-gray-300 hover:bg-white/20'
+                              }`}
+                            >
+                              {s.charAt(0).toUpperCase() + s.slice(1)}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-300 mb-2">Remarks (optional)</label>
+                        <textarea
+                          rows={3}
+                          value={consentStatusUpdate.remarks}
+                          onChange={e => setConsentStatusUpdate(prev => ({ ...prev, remarks: e.target.value }))}
+                          placeholder="Add any notes for this candidate..."
+                          className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-sm resize-none"
+                        />
+                      </div>
+                      {consentStatusUpdate.status === 'approved' && (
+                        <div className="p-3 bg-green-500/10 border border-green-500/20 rounded-lg">
+                          <p className="text-green-300 text-sm">
+                            ✅ Approving this form will allow the candidate to submit documents for verification.
+                          </p>
+                        </div>
+                      )}
+                      {consentStatusUpdate.status === 'rejected' && (
+                        <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
+                          <p className="text-red-300 text-sm">
+                            ❌ Rejecting this form will prevent the candidate from submitting documents.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Footer */}
+              <div className="flex items-center justify-between px-4 sm:px-6 py-4 bg-white/5 rounded-b-2xl border-t border-white/20">
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setConsentViewStep(s => Math.max(1, s - 1))}
+                    disabled={consentViewStep === 1}
+                    className="px-3 py-2 text-xs font-medium text-gray-300 bg-white/10 border border-white/20 rounded-lg disabled:opacity-50"
+                  >
+                    Previous
+                  </button>
+                  <button
+                    onClick={() => setConsentViewStep(s => Math.min(7, s + 1))}
+                    disabled={consentViewStep === 7}
+                    className="px-3 py-2 text-xs font-medium text-white bg-gradient-to-r from-emerald-600 to-teal-600 rounded-lg disabled:opacity-50"
+                  >
+                    Next
+                  </button>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setShowConsentView(false)}
+                    className="px-4 py-2 text-sm font-medium text-gray-300 bg-white/10 border border-white/20 rounded-lg hover:bg-white/20"
+                  >
+                    Close
+                  </button>
+                  {consentViewStep === 7 && (
+                    <button
+                      onClick={handleUpdateConsentStatus}
+                      className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-emerald-500 to-teal-600 rounded-lg hover:from-emerald-600 hover:to-teal-700"
+                    >
+                      Save Decision
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Consent Delete Confirmation Modal */}
+      {showConsentDeleteConfirm && consentDeleteTarget.id && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm overflow-y-auto h-full w-full z-[9999] flex items-center justify-center">
+          <div className="relative mx-auto p-3 sm:p-0 w-full max-w-md">
+            <div className="relative bg-white/10 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20">
+              <div className="flex items-center justify-between p-6 border-b border-white/20">
+                <div className="flex items-center">
+                  <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-red-600 rounded-full flex items-center justify-center">
+                    <FaTrash className="w-5 h-5 text-white" />
+                  </div>
+                  <div className="ml-3">
+                    <h3 className="text-lg font-semibold text-white">Delete Consent Form</h3>
+                    <p className="text-sm text-gray-300">This action cannot be undone</p>
+                  </div>
+                </div>
+                <button onClick={() => setShowConsentDeleteConfirm(false)} className="text-gray-400 hover:text-white">
+                  <FaTimes className="w-6 h-6" />
+                </button>
+              </div>
+              <div className="px-6 py-4">
+                <p className="text-white text-center">
+                  Are you sure you want to delete the consent form submitted by{' '}
+                  <span className="font-semibold">{consentDeleteTarget.name}</span>?
+                </p>
+                <div className="mt-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
+                  <p className="text-red-300 text-sm">This will permanently delete the candidate's declaration form and all associated data.</p>
+                </div>
+              </div>
+              <div className="flex items-center justify-end space-x-3 px-6 py-4 bg-white/5 rounded-b-2xl">
+                <button onClick={() => setShowConsentDeleteConfirm(false)} className="px-4 py-2 text-sm font-medium text-gray-300 bg-white/10 border border-white/20 rounded-lg hover:bg-white/20">Cancel</button>
+                <button onClick={confirmConsentDelete} className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-red-500 to-red-600 rounded-lg hover:from-red-600 hover:to-red-700">Delete</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Create Admin Modal */}
       {showCreateAdmin && (
@@ -1624,6 +2174,7 @@ const SuperAdminDashboard = () => {
                 >
                   <FaTimes className="w-6 h-6" />
                 </button>
+
               </div>
 
               {/* Content */}

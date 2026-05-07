@@ -172,7 +172,8 @@ const UserDashboard = () => {
             console.error('UserDashboard - Email fallback failed:', emailErr);
           }
         }
-        
+        // Fliter out consent forms from user-facing application list
+        items = items.filter(item => item.rawServiceKey !== 'consent' );
         // Sort client-side by createdAt desc to avoid composite index
         items.sort((a, b) => {
           const toDate = (v) => (v?.toDate ? v.toDate() : (v ? new Date(v) : 0));
@@ -439,17 +440,15 @@ const UserDashboard = () => {
                 <div className="flex items-center justify-between p-2 bg-white/5 rounded-lg">
                   <span className="text-gray-300 text-sm sm:text-base">Consent:</span>
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                    consentStatus === 'approved'
-                    ? 'bg-green-100 text-green-800'
-                    : consentStatus === 'rejected'
-                    ? 'bg-red-100 text-red-800'
-                    : 'bg-yellow-100 text-yellow-800'
+                    consentStatus === 'approved' ? 'bg-green-100 text-green-800' :
+                    consentStatus === 'rejected' ? 'bg-red-100 text-red-800' :
+                    consentStatus === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                    'bg-gray-100 text-gray-500'
                   }`}>
-                    {consentStatus === 'approved'
-                    ? 'Approved' 
-                    : consentStatus === 'rejected' 
-                    ? 'Rejected'
-                    : 'Pending' }
+                    {consentStatus === 'approved' ? 'Approved' : 
+                     consentStatus === 'rejected' ? 'Rejected' : 
+                     consentStatus === 'pending'  ? 'Pending review' :
+                     'Not Submitted' }
                   </span>
                 </div>      
              
@@ -473,15 +472,20 @@ const UserDashboard = () => {
                 >
                   Edit Profile
                 </button>
-
-                <button onClick={() => navigate ( "/consent-form")}
-                        className="w-full px-3 py-2 text-sm font-medium text-white bg-gradient-to-r from-yellow-500 to-orange-600 rounded-lg hover:from-yellow-600 hover:to-orange-700 transition-all duration-200 cursor-pointer">
-                        { consentStatus === "approved"
-                        ? "Consent Completed"
-                        : consentStatus === "rejected" 
-                        ? "Re-submit Consent"
-                        : "Fill Consent Form"}
+                
+                <button onClick={() => consentStatus !== 'approved' && navigate("/consent-form")}
+                  disabled={consentStatus === 'approved'} className={`w-full px-3 py-2 text-sm font-medium text-white rounded-lg transition-all duration-200 ${
+                    consentStatus === 'approved'
+                    ? 'bg-green-600 cursor-not-allowed opacity-80'
+                    : 'bg-gradient-to-r from-yellow-500 to-orange-600 hover:from-yellow-600 hover:to-orange-700 cursor-pointer'
+                  }`}>
+                  {consentStatus === 'approved'
+                    ? '✅ Consent Completed'
+                    : consentStatus === 'rejected'
+                    ? 'Re-submit Consent'
+                    : 'Fill Consent Form'}
                 </button>
+
                 {!isGoogleUser && (
                   <button
                     onClick={() => setShowPasswordChange(true)}
