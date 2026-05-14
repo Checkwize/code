@@ -3,17 +3,12 @@ import { db } from '../firebaseAdmin.js';
 import { authenticateToken, requireSuperAdmin, requireAdmin, canAccessUser } from '../middleware/auth.js';
 import { getStorage } from 'firebase-admin/storage';
 import UserModel from '../models/User.js';
-import nodemailer from 'nodemailer';
+import { Resend } from 'resend';
+
 
 const router = express.Router();
 
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 // Delete service request and associated documents
 router.delete('/:id', authenticateToken, requireSuperAdmin, async (req, res) => {
@@ -167,30 +162,25 @@ router.post('/contact/send-email', async(req, res)=> {
       companyInfo
     } = req.body;
 
-    await transporter.sendMail({
-      from: process.env.EMAIL_USER,
-      to: process.env. EMAIL_USER,
+    await resend.emails.send({
+      from: 'Checkwize <onboarding@resend.dev>',
+      to: 'checkwize29@gmail.com',
       subject: `New Contact Message from ${name}`,
       html: `
-      <h2>New Contact Form Submission</h2>
-      <p><strong>Name:</strong> ${name}</p>
-      <p><strong>Email:</strong> ${email}</p>
-      <p><strong>Phone:</strong> ${phone}</p>
-      
-      <h3>Message</h3>
-      <p>${message}</p>
-      
-      <h3>Company Information</h3>
-      
-      <p><strong>Company Name:</strong> ${companyInfo?.companyName || 'N/A'}</p>
-      
-      <p><strong>Company Phone:</strong> ${companyInfo?.companyPhone || 'N/A'}</p>
-      
-      <p><strong>Company Email:</strong> ${companyInfo?.companyEmail || 'N/A'}</p>
-      
-      <p><strong>Company Address:</strong> ${companyInfo?.companyAddress || 'N/A'}</p>
+        <h2>New Contact Form Submission</h2>
+        <p><strong>Name:</strong> ${name}</p>
+        <p><strong>Email:</strong> ${email}</p>
+        <p><strong>Phone:</strong> ${phone}</p>
+        <h3>Message</h3>
+        <p>${message}</p>
+        <h3>Company Information</h3>
+        <p><strong>Company Name:</strong> ${companyInfo?.companyName || 'N/A'}</p>
+        <p><strong>Company Phone:</strong> ${companyInfo?.companyPhone || 'N/A'}</p>
+        <p><strong>Company Email:</strong> ${companyInfo?.companyEmail || 'N/A'}</p>
+        <p><strong>Company Address:</strong> ${companyInfo?.companyAddress || 'N/A'}</p>
       `,
     });
+    
     res.status(200).json({
       success:true,
       message: 'Email sent successfully',
