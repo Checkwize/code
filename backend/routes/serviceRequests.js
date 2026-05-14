@@ -3,9 +3,19 @@ import { db } from '../firebaseAdmin.js';
 import { authenticateToken, requireSuperAdmin, requireAdmin, canAccessUser } from '../middleware/auth.js';
 import { getStorage } from 'firebase-admin/storage';
 import UserModel from '../models/User.js';
-
+import nodemailer from 'nodemailer';
 
 const router = express.Router();
+
+const transporter = nodemailer.createTransport({
+  host: 'smtp.titan.email',
+  port: 587,
+  secure: false,
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIAL_PASS,
+  },
+});
 
 // Delete service request and associated documents
 router.delete('/:id', authenticateToken, requireSuperAdmin, async (req, res) => {
@@ -144,6 +154,55 @@ router.get('/consent/status/:userId', authenticateToken, canAccessUser, async(re
     });
   } catch(err) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+// Contact form email route
+
+router.post('/contact/send-email', async(req, res)=> {
+  try{
+    const{
+      name,
+      email,
+      phone,
+      message,
+      companyInfo
+    } = req.body;
+
+    await transporter.sendMail({
+      from: process.env.EMAIL_USER,
+      to: process.env. EMAIL_USER,
+      subject: `New Contact Message from ${name}`,
+      html: `
+      <h2>New Contact Form Submission</h2>
+      <p><strong>Name:</strong> ${name}</p>
+      <p><strong>Email:</strong> ${email}</p>
+      <p><strong>Phone:</strong> ${phone}</p>
+      
+      <h3>Message</h3>
+      <p>${message}</p>
+      
+      <h3>Company Information</h3>
+      
+      <p><strong>Company Name:</strong> ${companyInfo?.companyName || 'N/A'}</p>
+      
+      <p><strong>Company Phone:</strong> ${companyInfo?.companyPhone || 'N/A'}</p>
+      
+      <p><strong>Company Email:</strong> ${companyInfo?.companyEmail || 'N/A'}</p>
+      
+      <p><strong>Company Address:</strong> ${companyInfo?.companyAddress || 'N/A'}</p>
+      `,
+    });
+    res.status(200).json({
+      success:true,
+      message: 'Email sent successfully',
+    });
+  } catch (error) {
+    console.error('Email send error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to send email',
+    });
   }
 });
 
