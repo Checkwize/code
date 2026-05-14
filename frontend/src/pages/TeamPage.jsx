@@ -50,14 +50,14 @@ const TeamPage = () => {
       name: t('kumarJagannathName'),
       title: t('kumarJagannathTitle'),
       phone: '7996969355',
-      email: 'kumar.cw@outlook.com',
+      email: 'kumar.jagannath@checkwize.com',
       bio: t('kumarJagannathBio')
     },
     {
       name: t('divyaMuruganName'),
       title: t('divyaMuruganTitle'),
       phone: '8105159428',
-      email: 'divya.cw1@outlook.com',
+      email: 'divya.murugan@checkwize.com',
       bio: t('divyaMuruganBio')
     }
   ]

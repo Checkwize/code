@@ -101,6 +101,14 @@ const ContactPage = () => {
       // Save contact form data to Firebase "Contact" collection
       const docRef = await addDoc(collection(db, 'Contact'), contactData);
       
+      // send email notification
+      await fetch('http://localhost:5000/api/service-requests/contact/send-email', {
+        method: 'POST',
+        headers: {
+          'content-Type': 'application/json',
+        },
+        body: JSON.stringify(contactData),
+      });
       
       // Dispatch event to update admin dashboards
       window.dispatchEvent(new Event('contactUpdated'));
