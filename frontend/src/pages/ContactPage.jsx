@@ -102,14 +102,16 @@ const ContactPage = () => {
       const docRef = await addDoc(collection(db, 'Contact'), contactData);
       
       // send email notification
+      try{
       await fetch('http://localhost:5000/api/service-requests/contact/send-email', {
         method: 'POST',
-        headers: {
-          'content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json'},
         body: JSON.stringify(contactData),
-      });
-      
+        });
+      } catch (emailErr){
+        console.error('Email failed but form was saved:', emailErr);
+      }
+      toast.success(t('contactSubmitted'))
       // Dispatch event to update admin dashboards
       window.dispatchEvent(new Event('contactUpdated'));
       
