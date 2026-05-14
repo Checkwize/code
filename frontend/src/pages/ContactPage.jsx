@@ -102,15 +102,14 @@ const ContactPage = () => {
       const docRef = await addDoc(collection(db, 'Contact'), contactData);
       
       // send email notification
-      try{
-      await fetch('https://hire-shield-backend.onrender.com/api/service-requests/contact/send-email',{
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json'},
-        body: JSON.stringify(contactData),
-        });
-      } catch (emailErr){
-        console.error('Email failed but form was saved:', emailErr);
-      }
+      // NEW - fire and forget, don't await
+      fetch('https://hire-shield-backend.onrender.com/api/service-requests/contact/send-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json'},
+      body: JSON.stringify(contactData),
+      }).catch(err => console.error('Email failed but form was saved:', err));
+
+      
       toast.success(t('contactSubmitted'))
       // Dispatch event to update admin dashboards
       window.dispatchEvent(new Event('contactUpdated'));
